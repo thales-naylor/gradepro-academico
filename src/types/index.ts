@@ -85,6 +85,8 @@ export interface Scenario {
 
 export type RecommendedOrderWeight = 'low' | 'medium' | 'high';
 
+export type DayCondensationBias = 'none' | 'moderate' | 'strong';
+
 export interface AutoBalanceConfig {
   maxCreditsPerSemester: number;
   maxCoursesPerSemester: number;
@@ -104,6 +106,8 @@ export interface AutoBalanceConfig {
   respectRecommendedOrder: RecommendedOrderWeight;
   /** Check active classOffers for 0 schedule conflicts and auto-assign valid offers */
   respectSchedules: boolean;
+  /** Bias toward grouping courses/offers into fewer days of the week */
+  dayCondensationBias: DayCondensationBias;
 }
 
 export interface AppSettings {

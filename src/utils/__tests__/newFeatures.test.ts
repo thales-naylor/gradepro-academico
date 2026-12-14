@@ -403,4 +403,90 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(dossier).toContain('EEL535');
     expect(dossier).toContain('Não cursar juntas no mesmo semestre');
   });
+
+  it('prefers grouping courses onto the same weekdays when dayCondensationBias is strong', () => {
+    const state = createDefaultState(true);
+    const threeCourses = [
+      {
+        id: 'BASE',
+        code: 'BASE',
+        name: 'Matéria Base (TER/QUI)',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 3,
+      },
+      {
+        id: 'SPREAD',
+        code: 'SPREAD',
+        name: 'Matéria Espalhada (SEG/SEX)',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 3,
+      },
+      {
+        id: 'COMPACT',
+        code: 'COMPACT',
+        name: 'Matéria Condensada (TER/QUI)',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 3,
+      },
+    ];
+    const offers: ClassOffer[] = [
+      {
+        id: 'off-base',
+        courseCode: 'BASE',
+        name: 'T1',
+        active: true,
+        slots: [
+          { id: 'b1', day: 'TER', startMinutes: 480, endMinutes: 600, type: 'Teórica' },
+          { id: 'b2', day: 'QUI', startMinutes: 480, endMinutes: 600, type: 'Teórica' },
+        ],
+      },
+      {
+        id: 'off-spread',
+        courseCode: 'SPREAD',
+        name: 'T1',
+        active: true,
+        slots: [
+          { id: 's1', day: 'SEG', startMinutes: 600, endMinutes: 720, type: 'Teórica' },
+          { id: 's2', day: 'SEX', startMinutes: 600, endMinutes: 720, type: 'Teórica' },
+        ],
+      },
+      {
+        id: 'off-compact',
+        courseCode: 'COMPACT',
+        name: 'T1',
+        active: true,
+        slots: [
+          { id: 'c1', day: 'TER', startMinutes: 600, endMinutes: 720, type: 'Teórica' },
+          { id: 'c2', day: 'QUI', startMinutes: 600, endMinutes: 720, type: 'Teórica' },
+        ],
+      },
+    ];
+
+    const res = generateBalancedScenario(threeCourses, state.settings, {
+      classOffers: offers,
+      maxCoursesPerSemester: 2,
+      respectSchedules: true,
+      dayCondensationBias: 'strong',
+      prioritizeCriticalPath: false,
+      lowPriorityNoUnlock: false,
+    });
+
+    const firstSemCodes = res.scenario.semesters[0].selectedCourses.map((c) => c.courseCode).sort();
+    expect(firstSemCodes).toEqual(['BASE', 'COMPACT']);
+  });
 });

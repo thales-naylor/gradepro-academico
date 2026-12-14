@@ -3,6 +3,8 @@ import type {
   AutoBalanceConfig,
   ClassOffer,
   Course,
+  DayCondensationBias,
+  DayOfWeek,
   PlannedSemester,
   Scenario,
 } from '../types';
@@ -47,18 +49,20 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     lowPriorityNoUnlock: saved.lowPriorityNoUnlock ?? true,
     respectRecommendedOrder: saved.respectRecommendedOrder ?? 'medium',
     respectSchedules: saved.respectSchedules ?? true,
+    dayCondensationBias: saved.dayCondensationBias ?? 'moderate',
   };
 }
 
 /**
  * Finds a zero-conflict offer assignment for the given course codes (among those with active offers).
- * Prefers lower total effective difficulty (honoring offer.difficultyOverride), fewer days, and fewer gaps.
- * Returns null if no conflict-free schedule exists.
+ * Prefers lower total effective difficulty (honoring offer.difficultyOverride), fewer days (weighted by
+ * dayCondensationBias), and fewer gaps. Returns null if no conflict-free schedule exists.
  */
 export function findConflictFreeAssignment(
   courseCodes: string[],
   activeOffersByCourse: Map<string, ClassOffer[]>,
-  difficultyByCourse: Map<string, number>
+  difficultyByCourse: Map<string, number>,
+  dayCondensationBias: DayCondensationBias = 'moderate'
 ): Map<string, ClassOffer> | null {
   const withOffers = courseCodes
     .filter((code) => (activeOffersByCourse.get(code)?.length ?? 0) > 0)
@@ -69,6 +73,10 @@ export function findConflictFreeAssignment(
     );
 
   if (withOffers.length === 0) return new Map();
+
+  const dayWeight =
+    dayCondensationBias === 'strong' ? 650 : dayCondensationBias === 'moderate' ? 220 : 20;
+  const gapWeight = dayCondensationBias === 'strong' ? 0.5 : 0.15;
 
   let bestAssignment: ClassOffer[] | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
@@ -83,7 +91,9 @@ export function findConflictFreeAssignment(
     if (idx === withOffers.length) {
       const metrics = computeScheduleMetrics(current, difficultyByCourse);
       const rank =
-        metrics.totalDifficulty * 1000 + metrics.daysCount * 20 + metrics.gapMinutes * 0.1;
+        metrics.totalDifficulty * 1000 +
+        metrics.daysCount * dayWeight +
+        metrics.gapMinutes * gapWeight;
       if (rank < bestRank) {
         bestRank = rank;
         bestAssignment = [...current];
@@ -155,6 +165,7 @@ export function generateBalancedScenario(
     respectRecommendedOrder:
       options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
     respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
+    dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
   };
 
   const pending = courses.filter((c) => c.status === 'pendente');
@@ -381,7 +392,8 @@ export function generateBalancedScenario(
         const solved = findConflictFreeAssignment(
           nextChosen.map((x) => x.code),
           activeOffersByCourse,
-          difficultyByCourse
+          difficultyByCourse,
+          config.dayCondensationBias
         );
         if (!solved) return false;
         nextAssignments = solved;
@@ -447,6 +459,35 @@ export function generateBalancedScenario(
         (c) => getEffectiveDiffForCourse(c, currentAssignments) >= config.hardCourseThreshold
       ).length;
 
+      // Current weekdays occupied by already-assigned offers in this semester
+      const occupiedDays = new Set<DayOfWeek>();
+      if (respectSchedules && config.dayCondensationBias !== 'none') {
+        for (const off of currentAssignments.values()) {
+          for (const sl of off.slots) occupiedDays.add(sl.day);
+        }
+      }
+      const condensationWeight =
+        config.dayCondensationBias === 'strong'
+          ? 48
+          : config.dayCondensationBias === 'moderate'
+            ? 20
+            : 0;
+
+      const minAddedDaysFor = (code: string): number => {
+        if (condensationWeight === 0 || occupiedDays.size === 0) return 0;
+        const offers = activeOffersByCourse.get(code);
+        if (!offers || offers.length === 0) return 0;
+        let bestAdded = Number.POSITIVE_INFINITY;
+        for (const off of offers) {
+          const newDays = new Set<DayOfWeek>();
+          for (const sl of off.slots) {
+            if (!occupiedDays.has(sl.day)) newDays.add(sl.day);
+          }
+          if (newDays.size < bestAdded) bestAdded = newDays.size;
+        }
+        return Number.isFinite(bestAdded) ? bestAdded : 0;
+      };
+
       available.sort((a, b) => {
         const diffA = getMinCourseDiff(a);
         const diffB = getMinCourseDiff(b);
@@ -463,13 +504,17 @@ export function generateBalancedScenario(
         // Credits warning (e.g. > 26 cr) is only a mild tie-breaker; difficulty ★ & course count dominate
         const softCreditPenaltyA = semCredits + a.credits.total > softCreditWarning ? 6 : 0;
         const softCreditPenaltyB = semCredits + b.credits.total > softCreditWarning ? 6 : 0;
+        const dayPenaltyA = minAddedDaysFor(a.code) * condensationWeight;
+        const dayPenaltyB = minAddedDaysFor(b.code) * condensationWeight;
         const penaltyA =
           softHardPenaltyA +
           softCreditPenaltyA +
+          dayPenaltyA +
           Math.abs(diffA - Math.min(3.5, remainingDiffBudget)) * 12;
         const penaltyB =
           softHardPenaltyB +
           softCreditPenaltyB +
+          dayPenaltyB +
           Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 12;
         const scoreA = urgencyScore(a) * 0.45 - penaltyA;
         const scoreB = urgencyScore(b) * 0.45 - penaltyB;

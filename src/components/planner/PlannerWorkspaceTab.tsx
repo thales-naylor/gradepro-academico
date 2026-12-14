@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowDown,
-  ArrowUp,
+  ArrowLeft,
+  ArrowRight,
   Ban,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  ChevronUp,
   Download,
-  PanelRightClose,
-  PanelRightOpen,
   PauseCircle,
   Plus,
   PlusCircle,
+  SlidersHorizontal,
   Sparkles,
   Star,
   Trash2,
@@ -21,7 +21,14 @@ import {
   X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import type { BlockedSlot, ClassOffer, DayOfWeek, PlannedSemester } from '../../types';
+import type {
+  AutoBalanceConfig,
+  BlockedSlot,
+  ClassOffer,
+  DayCondensationBias,
+  DayOfWeek,
+  PlannedSemester,
+} from '../../types';
 import {
   type CourseValidationIssue,
   computeGraduationForecast,
@@ -37,6 +44,10 @@ import {
   solveSchedules,
 } from '../../utils/scheduleSolver';
 import {
+  generateBalancedScenario,
+  getDefaultAutoBalanceConfig,
+} from '../../utils/semesterBalancer';
+import {
   DAY_ORDER,
   formatDuration,
   formatMinutes,
@@ -49,14 +60,16 @@ import { ClassOfferFormModal } from '../classes/ClassOfferFormModal';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 import { CoursePickerModal } from '../simulator/CoursePickerModal';
 import { ScenarioManagerBar } from '../simulator/ScenarioManagerBar';
+import { AutoBalanceModal } from './AutoBalanceModal';
 
 type ControlsSideTab = 'manual' | 'optimizer' | 'blocked';
 
 /**
- * Unified Planner & Schedule Workspace:
- * - Left: Vertical collapsible/expandable semesters stack (click a semester to load its schedule).
- * - Center: Live Weekly Calendar Grid for the active semester.
- * - Right: Schedule manipulation (Manual class selection, Branch-and-Bound Optimizer, Blocked slots).
+ * Clean 3-Column + Collapsible Top Horizontal Semesters Bar Layout:
+ * - Top Strip: Thin horizontal semesters bar (entire bar expands/collapses cleanly).
+ * - Left Column: Quick Auto-Balance preferences + Confirm button (+ Advanced modal link).
+ * - Center Column: Spacious Weekly Schedule Grid for the selected semester.
+ * - Right Column: Class selection, per-semester Optimizer, and Blocked slots.
  */
 export const PlannerWorkspaceTab: React.FC = () => {
   const {
@@ -75,17 +88,26 @@ export const PlannerWorkspaceTab: React.FC = () => {
     applyScheduleToSemester,
     updateSemesterBlockedSlots,
     updateSettings,
+    createAutoBalancedScenario,
     pushToast,
   } = useAppState();
 
   const [selectedSemesterId, setSelectedSemesterId] = useState<string>(
     focusedSemesterForBuilder ?? activeScenario.semesters[0]?.id ?? ''
   );
-  const [expandedSemesters, setExpandedSemesters] = useState<Record<string, boolean>>(() => {
-    const firstId = focusedSemesterForBuilder ?? activeScenario.semesters[0]?.id;
-    return firstId ? { [firstId]: true } : {};
-  });
-  const [rightPanelOpen, setRightPanelOpen] = useState(true);
+  // Entire horizontal semesters bar can expand/collapse
+  const [semestersBarExpanded, setSemestersBarExpanded] = useState(false);
+
+  // Quick left auto-balance config state (synced with saved settings)
+  const [balanceCfg, setBalanceCfg] = useState<AutoBalanceConfig>(() =>
+    getDefaultAutoBalanceConfig(state.settings)
+  );
+  const [advancedBalanceOpen, setAdvancedBalanceOpen] = useState(false);
+
+  // Keep quick left panel synced when user edits via Advanced modal
+  useEffect(() => {
+    setBalanceCfg(getDefaultAutoBalanceConfig(state.settings));
+  }, [state.settings.autoBalanceConfig, state.settings.maxCreditsLimit]);
 
   // Course Picker & Drag-and-drop state
   const [pickerTarget, setPickerTarget] = useState<{
@@ -128,12 +150,10 @@ export const PlannerWorkspaceTab: React.FC = () => {
   useEffect(() => {
     if (focusedSemesterForBuilder) {
       setSelectedSemesterId(focusedSemesterForBuilder);
-      setExpandedSemesters((prev) => ({ ...prev, [focusedSemesterForBuilder]: true }));
       setFocusedSemesterForBuilder(null);
     }
   }, [focusedSemesterForBuilder, setFocusedSemesterForBuilder]);
 
-  // Keep selectedSemesterId valid when switching scenarios/catalogs
   const currentSemester = useMemo(() => {
     return (
       activeScenario.semesters.find((s) => s.id === selectedSemesterId) ??
@@ -142,14 +162,20 @@ export const PlannerWorkspaceTab: React.FC = () => {
     );
   }, [activeScenario.semesters, selectedSemesterId]);
 
+  const currentSemesterIndex = useMemo(() => {
+    if (!currentSemester) return 0;
+    return Math.max(
+      0,
+      activeScenario.semesters.findIndex((s) => s.id === currentSemester.id)
+    );
+  }, [activeScenario.semesters, currentSemester]);
+
   useEffect(() => {
     if (currentSemester && currentSemester.id !== selectedSemesterId) {
       setSelectedSemesterId(currentSemester.id);
-      setExpandedSemesters((prev) => ({ ...prev, [currentSemester.id]: true }));
     }
   }, [currentSemester, selectedSemesterId]);
 
-  // Sync optimizer candidate list when switching semester or adding/removing courses in the semester
   const currentSemCoursesKey = currentSemester
     ? currentSemester.selectedCourses.map((c) => c.courseCode).join(',')
     : '';
@@ -198,7 +224,14 @@ export const PlannerWorkspaceTab: React.FC = () => {
     [state.courses, activeScenario, state.settings]
   );
 
-  // Per-semester stats for the vertical list
+  // Instant compact preview for the left quick auto-balance panel
+  const balancePreview = useMemo(() => {
+    return generateBalancedScenario(state.courses, state.settings, {
+      ...balanceCfg,
+      classOffers: state.classOffers,
+    });
+  }, [state.courses, state.settings, state.classOffers, balanceCfg]);
+
   const getSelectedDifficulty = (sel: PlannedSemester['selectedCourses'][number]): number => {
     if (sel.classOfferId) {
       const offer = offersById.get(sel.classOfferId);
@@ -243,28 +276,8 @@ export const PlannerWorkspaceTab: React.FC = () => {
     );
   }, [state.courses, activeOffersByCourse, priorities]);
 
-  const allExpanded =
-    activeScenario.semesters.length > 0 &&
-    activeScenario.semesters.every((s) => Boolean(expandedSemesters[s.id]));
-
-  const toggleAllExpanded = () => {
-    if (allExpanded) {
-      setExpandedSemesters({});
-    } else {
-      const map: Record<string, boolean> = {};
-      for (const s of activeScenario.semesters) map[s.id] = true;
-      setExpandedSemesters(map);
-    }
-  };
-
-  const handleSelectSemester = (semId: string) => {
-    setSelectedSemesterId(semId);
-    setExpandedSemesters((prev) => ({ ...prev, [semId]: true }));
-  };
-
-  const handleToggleExpand = (e: React.MouseEvent, semId: string) => {
-    e.stopPropagation();
-    setExpandedSemesters((prev) => ({ ...prev, [semId]: !prev[semId] }));
+  const handleConfirmAutoBalance = () => {
+    createAutoBalancedScenario(balanceCfg);
   };
 
   const handleRunOptimizer = () => {
@@ -372,142 +385,211 @@ export const PlannerWorkspaceTab: React.FC = () => {
 
   const maxWarn = state.settings.maxCreditsWarning;
   const maxLimit = state.settings.maxCreditsLimit ?? 32;
+  const previewLastTerm =
+    balancePreview.scenario.semesters[balancePreview.scenario.semesters.length - 1]?.termCode ??
+    '—';
 
   return (
-    <div>
-      {/* Scenario Bar + Auto-Balance + Forecast */}
+    <div className="space-y-3">
+      {/* 1. Compact Scenario Bar */}
       <ScenarioManagerBar forecast={forecast} totalIssues={validation.totalIssues} />
 
-      {/* 3-Column Unified Workspace: Vertical Semesters | Weekly Schedule | Grade Controls */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        {/* LEFT COLUMN: Vertical Collapsible Semesters Stack */}
-        <div className="lg:col-span-3 space-y-2.5 lg:max-h-[calc(100vh-170px)] lg:overflow-y-auto lg:pr-1">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Semestres ({activeScenario.semesters.length})
-            </span>
+      {/* 2. Top Horizontal Semesters Bar (thin by default, entire bar expands/collapses) */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
+        {/* Thin Compact Strip */}
+        <div className="px-2.5 py-1.5 flex items-center gap-2">
+          <div className="flex-1 overflow-x-auto flex items-center gap-1.5 py-0.5">
+            {activeScenario.semesters.map((semester) => {
+              const isSelected = currentSemester?.id === semester.id;
+              const issuesMap =
+                validation.issuesBySemesterAndCourse.get(semester.id) ??
+                new Map<string, CourseValidationIssue[]>();
+              const issueCount = Array.from(issuesMap.values()).reduce(
+                (acc, arr) => acc + arr.length,
+                0
+              );
+              const semOffers: { courseCode: string; offer: ClassOffer }[] = [];
+              for (const sel of semester.selectedCourses) {
+                if (!sel.classOfferId) continue;
+                const off = offersById.get(sel.classOfferId);
+                if (off) semOffers.push({ courseCode: sel.courseCode, offer: off });
+              }
+              const conflictCount = detectScheduleConflicts(
+                semOffers,
+                semester.blockedSlots
+              ).conflicts.length;
+
+              const totalCredits = semester.selectedCourses.reduce(
+                (sum, sel) => sum + (coursesMap.get(sel.courseCode)?.credits.total ?? 0),
+                0
+              );
+              const totalDifficulty =
+                Math.round(
+                  semester.selectedCourses.reduce(
+                    (sum, sel) => sum + getSelectedDifficulty(sel),
+                    0
+                  ) * 10
+                ) / 10;
+              const isOverLimit = totalCredits > maxLimit;
+              const isHighLoad = !isOverLimit && totalCredits > maxWarn;
+
+              return (
+                <button
+                  key={semester.id}
+                  type="button"
+                  onClick={() => setSelectedSemesterId(semester.id)}
+                  title={`${semester.label} · ${semester.selectedCourses.length} matérias · ${totalCredits}/${maxLimit} créditos · ${formatDifficultyValue(totalDifficulty)}★`}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border transition-all cursor-pointer tabular-nums ${
+                    isSelected
+                      ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs font-semibold'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/70 hover:border-zinc-300 dark:hover:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                  }`}
+                >
+                  <span>{semester.termCode}</span>
+                  <span
+                    className={`text-[10px] ${
+                      isSelected ? 'text-indigo-100' : 'text-zinc-400'
+                    }`}
+                  >
+                    {semester.selectedCourses.length}m · {formatDifficultyValue(totalDifficulty)}★
+                  </span>
+                  {(isOverLimit || isHighLoad) && (
+                    <span
+                      className={`text-[9px] font-bold px-1 rounded ${
+                        isOverLimit
+                          ? 'bg-rose-500 text-white'
+                          : isSelected
+                            ? 'bg-amber-400 text-zinc-950'
+                            : 'bg-amber-500/20 text-amber-600 dark:text-amber-300'
+                      }`}
+                    >
+                      {totalCredits}cr
+                    </span>
+                  )}
+                  {(issueCount > 0 || conflictCount > 0) && (
+                    <AlertTriangle
+                      className={`w-3 h-3 ${
+                        isSelected ? 'text-amber-300' : 'text-rose-500'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
+
             <button
               type="button"
-              onClick={toggleAllExpanded}
-              className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              onClick={addSemester}
+              title="Adicionar novo semestre"
+              className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-300 cursor-pointer"
             >
-              {allExpanded ? 'Recolher todos' : 'Expandir todos'}
+              <Plus className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {activeScenario.semesters.map((semester, semIdx) => {
-            const isSelected = currentSemester?.id === semester.id;
-            const isExpanded = Boolean(expandedSemesters[semester.id]);
-            const issuesMap =
-              validation.issuesBySemesterAndCourse.get(semester.id) ??
-              new Map<string, CourseValidationIssue[]>();
-            const issueCount = Array.from(issuesMap.values()).reduce(
-              (acc, arr) => acc + arr.length,
-              0
-            );
+          <button
+            type="button"
+            onClick={() => setSemestersBarExpanded((v) => !v)}
+            className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
+          >
+            {semestersBarExpanded ? (
+              <>
+                <ChevronUp className="w-3.5 h-3.5" />
+                Recolher
+              </>
+            ) : (
+              <>
+                <ChevronDown className="w-3.5 h-3.5" />
+                Expandir ({activeScenario.semesters.length})
+              </>
+            )}
+          </button>
+        </div>
 
-            const semSelectedOffers: { courseCode: string; offer: ClassOffer }[] = [];
-            for (const sel of semester.selectedCourses) {
-              if (!sel.classOfferId) continue;
-              const off = offersById.get(sel.classOfferId);
-              if (off) semSelectedOffers.push({ courseCode: sel.courseCode, offer: off });
-            }
-            const conflictCount = detectScheduleConflicts(
-              semSelectedOffers,
-              semester.blockedSlots
-            ).conflicts.length;
-
-            const totalCredits = semester.selectedCourses.reduce(
-              (sum, sel) => sum + (coursesMap.get(sel.courseCode)?.credits.total ?? 0),
-              0
-            );
-            const totalDifficulty =
-              Math.round(
-                semester.selectedCourses.reduce(
-                  (sum, sel) => sum + getSelectedDifficulty(sel),
+        {/* Expanded Full Semesters Matrix (Horizontal Drag & Drop) */}
+        {semestersBarExpanded && (
+          <div className="border-t border-zinc-200 dark:border-zinc-800 p-3 bg-zinc-50/60 dark:bg-zinc-950/40 overflow-x-auto">
+            <div className="inline-flex items-stretch gap-2.5 min-w-full">
+              {activeScenario.semesters.map((semester, semIdx) => {
+                const isSelected = currentSemester?.id === semester.id;
+                const issuesMap =
+                  validation.issuesBySemesterAndCourse.get(semester.id) ??
+                  new Map<string, CourseValidationIssue[]>();
+                const totalCredits = semester.selectedCourses.reduce(
+                  (sum, sel) => sum + (coursesMap.get(sel.courseCode)?.credits.total ?? 0),
                   0
-                ) * 10
-              ) / 10;
-            const avgDifficulty =
-              semester.selectedCourses.length > 0
-                ? Math.round((totalDifficulty / semester.selectedCourses.length) * 10) / 10
-                : 0;
+                );
+                const totalDifficulty =
+                  Math.round(
+                    semester.selectedCourses.reduce(
+                      (sum, sel) => sum + getSelectedDifficulty(sel),
+                      0
+                    ) * 10
+                  ) / 10;
+                const avgDifficulty =
+                  semester.selectedCourses.length > 0
+                    ? Math.round((totalDifficulty / semester.selectedCourses.length) * 10) / 10
+                    : 0;
+                const isOverLimit = totalCredits > maxLimit;
+                const isHighLoad = !isOverLimit && totalCredits > maxWarn;
+                const prevSem = semIdx > 0 ? activeScenario.semesters[semIdx - 1] : null;
+                const nextSem =
+                  semIdx < activeScenario.semesters.length - 1
+                    ? activeScenario.semesters[semIdx + 1]
+                    : null;
 
-            const isOverLimit = totalCredits > maxLimit;
-            const isHighLoad = !isOverLimit && totalCredits > maxWarn;
-            const loadRatio = Math.min(
-              100,
-              Math.round((totalCredits / Math.max(1, maxLimit)) * 100)
-            );
-
-            const prevSem = semIdx > 0 ? activeScenario.semesters[semIdx - 1] : null;
-            const nextSem =
-              semIdx < activeScenario.semesters.length - 1
-                ? activeScenario.semesters[semIdx + 1]
-                : null;
-
-            return (
-              <div
-                key={semester.id}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragOverSemId(semester.id);
-                }}
-                onDragLeave={() => setDragOverSemId(null)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOverSemId(null);
-                  if (dragPayload) {
-                    moveCourseBetweenSemesters(
-                      dragPayload.fromSemesterId,
-                      semester.id,
-                      dragPayload.courseCode
-                    );
-                    setDragPayload(null);
-                  }
-                }}
-                className={`rounded-xl border transition-all ${
-                  dragOverSemId === semester.id
-                    ? 'border-indigo-500 ring-2 ring-indigo-500/30 bg-indigo-500/5'
-                    : isSelected
-                      ? 'border-indigo-500/80 bg-white dark:bg-zinc-900 shadow-sm ring-1 ring-indigo-500/20'
-                      : 'border-zinc-200 dark:border-zinc-800 bg-white/75 dark:bg-zinc-900/50 hover:border-zinc-300 dark:hover:border-zinc-700'
-                }`}
-              >
-                {/* Clickable Semester Header */}
-                <div
-                  onClick={() => handleSelectSemester(semester.id)}
-                  className="p-2.5 cursor-pointer select-none space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <button
-                        type="button"
-                        onClick={(e) => handleToggleExpand(e, semester.id)}
-                        title={isExpanded ? 'Recolher semestre' : 'Expandir semestre'}
-                        className="p-0.5 rounded hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-500 cursor-pointer shrink-0"
-                      >
-                        {isExpanded ? (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronRight className="w-3.5 h-3.5" />
-                        )}
-                      </button>
-                      <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                        {semester.label}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1 shrink-0">
-                      {(issueCount > 0 || conflictCount > 0) && (
-                        <span
-                          title={`${issueCount} alerta(s) de pré-requisito · ${conflictCount} choque(s) de horário`}
-                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-600 dark:text-rose-400 text-[10px] font-semibold tabular-nums"
-                        >
-                          <AlertTriangle className="w-2.5 h-2.5" />
-                          {issueCount + conflictCount}
-                        </span>
-                      )}
+                return (
+                  <div
+                    key={semester.id}
+                    onClick={() => setSelectedSemesterId(semester.id)}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragOverSemId(semester.id);
+                    }}
+                    onDragLeave={() => setDragOverSemId(null)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragOverSemId(null);
+                      if (dragPayload) {
+                        moveCourseBetweenSemesters(
+                          dragPayload.fromSemesterId,
+                          semester.id,
+                          dragPayload.courseCode
+                        );
+                        setDragPayload(null);
+                      }
+                    }}
+                    className={`w-60 shrink-0 rounded-xl border p-2.5 flex flex-col transition-all ${
+                      dragOverSemId === semester.id
+                        ? 'border-indigo-500 ring-2 ring-indigo-500/30 bg-indigo-500/5'
+                        : isSelected
+                          ? 'border-indigo-500 bg-white dark:bg-zinc-900 shadow-xs'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/60'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-1 pb-2 mb-2 border-b border-zinc-200 dark:border-zinc-800">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                          {semester.label}
+                        </div>
+                        <div className="text-[10px] text-zinc-500 tabular-nums flex items-center gap-1.5 mt-0.5">
+                          <span
+                            className={
+                              isOverLimit
+                                ? 'text-rose-500 font-semibold'
+                                : isHighLoad
+                                  ? 'text-amber-500 font-semibold'
+                                  : ''
+                            }
+                          >
+                            {totalCredits}/{maxLimit} cr
+                          </span>
+                          <span>·</span>
+                          <span>
+                            {avgDifficulty.toFixed(1)}★ ({formatDifficultyValue(totalDifficulty)}★)
+                          </span>
+                        </div>
+                      </div>
                       {activeScenario.semesters.length > 1 && (
                         <button
                           type="button"
@@ -516,258 +598,439 @@ export const PlannerWorkspaceTab: React.FC = () => {
                             removeSemester(semester.id);
                           }}
                           title="Remover semestre"
-                          className="p-1 rounded text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                          className="p-1 rounded text-zinc-400 hover:text-rose-500 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
                       )}
                     </div>
-                  </div>
 
-                  {/* Compact Metrics Row */}
-                  <div className="flex items-center justify-between gap-2 text-[10px] tabular-nums pl-5">
-                    <span className="text-zinc-500 dark:text-zinc-400">
-                      {semester.selectedCourses.length} mat ·{' '}
-                      <span
-                        title={
-                          isOverLimit
-                            ? `Acima do teto máximo permitido (${maxLimit} cr)`
-                            : isHighLoad
-                              ? `Alerta de carga alta: acima de ${maxWarn} cr (teto real: ${maxLimit} cr)`
-                              : `Dentro da carga recomendada (alerta > ${maxWarn} cr · teto ${maxLimit} cr)`
-                        }
-                        className={
-                          isOverLimit
-                            ? 'text-rose-500 font-semibold'
-                            : isHighLoad
-                              ? 'text-amber-500 font-semibold'
-                              : ''
-                        }
-                      >
-                        {totalCredits}/{maxLimit} cr{isHighLoad ? ' ⚠' : ''}
-                      </span>
-                    </span>
-                    {semester.selectedCourses.length > 0 && (
-                      <span
-                        className={`inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded border font-medium ${getDifficultyBadgeColors(
-                          avgDifficulty
-                        )}`}
-                      >
-                        <Star className="w-2.5 h-2.5 fill-current" />
-                        {avgDifficulty.toFixed(1)} ({formatDifficultyValue(totalDifficulty)}★)
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Mini Workload Bar */}
-                  <div className="pl-5">
-                    <div className="h-1 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                      <div
-                        className={`h-full transition-all ${
-                          isOverLimit
-                            ? 'bg-rose-500'
-                            : isHighLoad
-                              ? 'bg-amber-500'
-                              : isSelected
-                                ? 'bg-indigo-500'
-                                : 'bg-zinc-400 dark:bg-zinc-600'
-                        }`}
-                        style={{ width: `${loadRatio}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Expanded Courses Stack */}
-                {isExpanded && (
-                  <div className="px-2.5 pb-2.5 pt-1 border-t border-zinc-100 dark:border-zinc-800/80 space-y-1.5">
-                    {semester.selectedCourses.length === 0 ? (
-                      <div className="py-3 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-400 text-center">
-                        Arraste matérias ou adicione abaixo
-                      </div>
-                    ) : (
-                      semester.selectedCourses.map((sel) => {
-                        const course = coursesMap.get(sel.courseCode);
-                        const issues = issuesMap.get(sel.courseCode) ?? [];
-                        const assignedOffer = sel.classOfferId
-                          ? offersById.get(sel.classOfferId)
-                          : null;
-                        const effDiff = getSelectedDifficulty(sel);
-
-                        return (
-                          <div
-                            key={sel.courseCode}
-                            draggable
-                            onDragStart={() =>
-                              setDragPayload({
-                                courseCode: sel.courseCode,
-                                fromSemesterId: semester.id,
-                              })
-                            }
-                            className={`group rounded-lg border p-2 bg-zinc-50/70 dark:bg-zinc-950/50 cursor-grab active:cursor-grabbing ${
-                              issues.length > 0
-                                ? 'border-rose-500/50 bg-rose-500/5'
-                                : 'border-zinc-200/80 dark:border-zinc-800'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-1">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span className="font-mono text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
-                                    {sel.courseCode}
-                                  </span>
-                                  <span className="text-[10px] text-zinc-400 tabular-nums">
-                                    {course?.credits.total ?? 0}cr · {formatDifficultyValue(effDiff)}★
-                                  </span>
-                                  {assignedOffer && (
-                                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-medium truncate max-w-[85px]">
-                                      {assignedOffer.name}
+                    <div className="space-y-1.5 flex-1 max-h-56 overflow-y-auto pr-0.5">
+                      {semester.selectedCourses.length === 0 ? (
+                        <div className="py-5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 text-[11px] text-zinc-400 text-center">
+                          Arraste ou adicione
+                        </div>
+                      ) : (
+                        semester.selectedCourses.map((sel) => {
+                          const course = coursesMap.get(sel.courseCode);
+                          const issues = issuesMap.get(sel.courseCode) ?? [];
+                          const effDiff = getSelectedDifficulty(sel);
+                          return (
+                            <div
+                              key={sel.courseCode}
+                              draggable
+                              onDragStart={() =>
+                                setDragPayload({
+                                  courseCode: sel.courseCode,
+                                  fromSemesterId: semester.id,
+                                })
+                              }
+                              className={`group rounded-lg border p-1.5 bg-zinc-50 dark:bg-zinc-950/60 cursor-grab active:cursor-grabbing ${
+                                issues.length > 0
+                                  ? 'border-rose-500/50 bg-rose-500/5'
+                                  : 'border-zinc-200/80 dark:border-zinc-800'
+                              }`}
+                            >
+                              <div className="flex items-start justify-between gap-1">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-1 text-[10px]">
+                                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                                      {sel.courseCode}
                                     </span>
-                                  )}
-                                </div>
-                                <div className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-tight truncate mt-0.5">
-                                  {course?.name ?? sel.courseCode}
-                                </div>
-                              </div>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  removeCourseFromSemester(semester.id, sel.courseCode)
-                                }
-                                title="Remover deste semestre"
-                                className="p-0.5 rounded text-zinc-400 hover:text-rose-500 opacity-70 group-hover:opacity-100 cursor-pointer shrink-0"
-                              >
-                                <X className="w-3 h-3" />
-                              </button>
-                            </div>
-
-                            {issues.length > 0 && (
-                              <div className="mt-1.5 space-y-1">
-                                {issues.map((issue, idx) => (
-                                  <div
-                                    key={idx}
-                                    className="rounded bg-rose-500/10 px-1.5 py-1 text-[10px] text-rose-600 dark:text-rose-300 flex items-center justify-between gap-1"
-                                  >
-                                    <span className="truncate">{issue.message}</span>
-                                    {issue.type === 'missing_coreq' && issue.relatedCode && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          addCourseToSemester(semester.id, issue.relatedCode!)
-                                        }
-                                        className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-indigo-600 text-white font-medium cursor-pointer"
-                                      >
-                                        <PlusCircle className="w-2.5 h-2.5" />
-                                        +{issue.relatedCode}
-                                      </button>
-                                    )}
+                                    <span className="text-zinc-400 tabular-nums">
+                                      {formatDifficultyValue(effDiff)}★
+                                    </span>
                                   </div>
-                                ))}
-                              </div>
-                            )}
-
-                            {/* Move Up/Down & Postpone */}
-                            <div className="mt-1.5 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/70 flex items-center justify-between">
-                              <div className="flex items-center gap-0.5">
+                                  <div className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
+                                    {course?.name ?? sel.courseCode}
+                                  </div>
+                                </div>
                                 <button
                                   type="button"
-                                  disabled={!prevSem}
-                                  onClick={() =>
-                                    prevSem &&
-                                    moveCourseBetweenSemesters(
-                                      semester.id,
-                                      prevSem.id,
-                                      sel.courseCode
-                                    )
-                                  }
-                                  title="Mover para semestre anterior"
-                                  className="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-25 cursor-pointer"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeCourseFromSemester(semester.id, sel.courseCode);
+                                  }}
+                                  className="p-0.5 text-zinc-400 hover:text-rose-500 cursor-pointer"
                                 >
-                                  <ArrowUp className="w-3 h-3" />
-                                </button>
-                                <button
-                                  type="button"
-                                  disabled={!nextSem}
-                                  onClick={() =>
-                                    nextSem &&
-                                    moveCourseBetweenSemesters(
-                                      semester.id,
-                                      nextSem.id,
-                                      sel.courseCode
-                                    )
-                                  }
-                                  title="Mover para próximo semestre"
-                                  className="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-25 cursor-pointer"
-                                >
-                                  <ArrowDown className="w-3 h-3" />
+                                  <X className="w-3 h-3" />
                                 </button>
                               </div>
 
-                              <button
-                                type="button"
-                                onClick={() => postponeCourseAndSimulate(semIdx, sel.courseCode)}
-                                title="Simular trancamento ou reprovação nesta disciplina"
-                                className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 cursor-pointer"
-                              >
-                                <PauseCircle className="w-2.5 h-2.5" />
-                                Trancar
-                              </button>
+                              {issues.length > 0 && (
+                                <div className="mt-1 space-y-0.5">
+                                  {issues.map((issue, idx) => (
+                                    <div
+                                      key={idx}
+                                      className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10px] text-rose-600 dark:text-rose-300 flex items-center justify-between gap-1"
+                                    >
+                                      <span className="truncate">{issue.message}</span>
+                                      {issue.type === 'missing_coreq' && issue.relatedCode && (
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.stopPropagation();
+                                            addCourseToSemester(semester.id, issue.relatedCode!);
+                                          }}
+                                          className="shrink-0 inline-flex items-center gap-0.5 px-1 rounded bg-indigo-600 text-white cursor-pointer"
+                                        >
+                                          <PlusCircle className="w-2.5 h-2.5" />
+                                        </button>
+                                      )}
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+
+                              <div className="mt-1 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/70 flex items-center justify-between">
+                                <div className="flex items-center gap-0.5">
+                                  <button
+                                    type="button"
+                                    disabled={!prevSem}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (prevSem) {
+                                        moveCourseBetweenSemesters(
+                                          semester.id,
+                                          prevSem.id,
+                                          sel.courseCode
+                                        );
+                                      }
+                                    }}
+                                    title="Semestre anterior"
+                                    className="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-25 cursor-pointer"
+                                  >
+                                    <ArrowLeft className="w-3 h-3" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    disabled={!nextSem}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      if (nextSem) {
+                                        moveCourseBetweenSemesters(
+                                          semester.id,
+                                          nextSem.id,
+                                          sel.courseCode
+                                        );
+                                      }
+                                    }}
+                                    title="Próximo semestre"
+                                    className="p-0.5 rounded hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-500 disabled:opacity-25 cursor-pointer"
+                                  >
+                                    <ArrowRight className="w-3 h-3" />
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    postponeCourseAndSimulate(semIdx, sel.courseCode);
+                                  }}
+                                  className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-medium text-amber-700 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 cursor-pointer"
+                                >
+                                  <PauseCircle className="w-2.5 h-2.5" />
+                                  Trancar
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        );
-                      })
-                    )}
+                          );
+                        })
+                      )}
+                    </div>
 
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setPickerTarget({
                           semesterId: semester.id,
                           semesterIndex: semIdx,
                           label: semester.label,
-                        })
-                      }
-                      className="w-full flex items-center justify-center gap-1 py-1.5 rounded-lg text-[11px] font-medium border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 hover:bg-indigo-500/5 text-zinc-600 dark:text-zinc-300 cursor-pointer transition-colors"
+                        });
+                      }}
+                      className="mt-2 w-full flex items-center justify-center gap-1 py-1 rounded-lg text-[11px] font-medium border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 text-zinc-600 dark:text-zinc-300 cursor-pointer"
                     >
                       <Plus className="w-3 h-3" />
-                      Adicionar Disciplina
+                      Disciplina
                     </button>
                   </div>
-                )}
-              </div>
-            );
-          })}
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
 
-          <button
-            type="button"
-            onClick={addSemester}
-            className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-800 hover:border-indigo-500/60 hover:bg-indigo-500/5 text-xs font-medium text-zinc-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Adicionar Semestre
-          </button>
+      {/* 3. Main 3-Column Area: Left Quick Auto-Balance | Center Schedule Grid | Right Class Options */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        {/* LEFT COLUMN: Quick Auto-Balance Preferences + Confirm Button */}
+        <div className="lg:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-3.5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+              <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+              Auto-Balancear
+            </div>
+            <button
+              type="button"
+              onClick={() => setAdvancedBalanceOpen(true)}
+              title="Abrir regras avançadas (pares proibidos, critérios detalhados)"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3 h-3" />
+              Avançado
+            </button>
+          </div>
+
+          <div className="space-y-2.5 text-xs">
+            {/* Target ★ (Primary) */}
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                Meta de dificuldade (★) / semestre
+              </label>
+              <select
+                value={
+                  balanceCfg.targetDifficultyPerSemester === null
+                    ? 'auto'
+                    : String(balanceCfg.targetDifficultyPerSemester)
+                }
+                onChange={(e) =>
+                  setBalanceCfg((p) => ({
+                    ...p,
+                    targetDifficultyPerSemester:
+                      e.target.value === 'auto' ? null : Number(e.target.value),
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+              >
+                <option value="auto">
+                  Automático (~{formatDifficultyValue(balancePreview.effectiveTargetDifficulty)}★)
+                </option>
+                <option value="10">Leve (~10★)</option>
+                <option value="12">Moderado-Leve (~12★)</option>
+                <option value="14">Equilibrado (~14★)</option>
+                <option value="16">Padrão (~16★)</option>
+                <option value="18">Intenso (~18★)</option>
+                <option value="20">Pesado (~20★)</option>
+              </select>
+            </div>
+
+            {/* Max courses & Max credits */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  Máx. matérias
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={balanceCfg.maxCoursesPerSemester}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({
+                      ...p,
+                      maxCoursesPerSemester: Math.max(1, Math.min(10, Number(e.target.value) || 6)),
+                    }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  Teto créditos
+                </label>
+                <input
+                  type="number"
+                  min={8}
+                  max={60}
+                  value={balanceCfg.maxCreditsPerSemester}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({
+                      ...p,
+                      maxCreditsPerSemester: Math.max(8, Number(e.target.value) || 32),
+                    }))
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+                />
+              </div>
+            </div>
+
+            {/* Hard course threshold & max */}
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  Difícil a partir
+                </label>
+                <select
+                  value={String(balanceCfg.hardCourseThreshold)}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({ ...p, hardCourseThreshold: Number(e.target.value) }))
+                  }
+                  className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+                >
+                  <option value="3.5">3.5★+</option>
+                  <option value="4">4.0★+</option>
+                  <option value="4.5">4.5★+</option>
+                  <option value="5">5.0★</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                  Máx. difíceis
+                </label>
+                <select
+                  value={
+                    balanceCfg.maxHardCoursesPerSemester === null
+                      ? 'none'
+                      : String(balanceCfg.maxHardCoursesPerSemester)
+                  }
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({
+                      ...p,
+                      maxHardCoursesPerSemester:
+                        e.target.value === 'none' ? null : Number(e.target.value),
+                    }))
+                  }
+                  className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+                >
+                  <option value="1">Até 1</option>
+                  <option value="2">Até 2</option>
+                  <option value="3">Até 3</option>
+                  <option value="none">Livre</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Day Condensation Bias */}
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                Condensação de dias (viés)
+              </label>
+              <div className="grid grid-cols-3 rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-[11px]">
+                {(
+                  [
+                    { id: 'none', label: 'Off' },
+                    { id: 'moderate', label: 'Moderado' },
+                    { id: 'strong', label: 'Forte' },
+                  ] as { id: DayCondensationBias; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() =>
+                      setBalanceCfg((p) => ({ ...p, dayCondensationBias: opt.id }))
+                    }
+                    className={`py-1.5 font-medium cursor-pointer transition-colors ${
+                      balanceCfg.dayCondensationBias === opt.id
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Quick Checkboxes */}
+            <div className="space-y-1.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+              <label className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={balanceCfg.respectSchedules}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({ ...p, respectSchedules: e.target.checked }))
+                  }
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                />
+                Viabilidade de horários (0 choques)
+              </label>
+              <label className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={balanceCfg.prioritizeCriticalPath}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({ ...p, prioritizeCriticalPath: e.target.checked }))
+                  }
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                />
+                Priorizar Caminho Crítico
+              </label>
+              <label className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={balanceCfg.lowPriorityNoUnlock}
+                  onChange={(e) =>
+                    setBalanceCfg((p) => ({ ...p, lowPriorityNoUnlock: e.target.checked }))
+                  }
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                />
+                Baixa prioridade p/ Destrava 0
+              </label>
+            </div>
+
+            {balanceCfg.avoidPairs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setAdvancedBalanceOpen(true)}
+                className="w-full text-left px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-[11px] text-rose-700 dark:text-rose-300 hover:bg-rose-500/15 cursor-pointer"
+              >
+                {balanceCfg.avoidPairs.length} par(es) proibido(s) junto · editar
+              </button>
+            )}
+
+            {/* Mini Live Preview + Confirm Button */}
+            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-2">
+              <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                <span>Prévia: {balancePreview.scenario.semesters.length} semestres</span>
+                <span className="font-semibold text-zinc-700 dark:text-zinc-200">
+                  Fim: {previewLastTerm}
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleConfirmAutoBalance}
+                className="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <Check className="w-3.5 h-3.5" />
+                Confirmar e Balancear
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* CENTER COLUMN: Weekly Schedule Grid */}
-        <div className={rightPanelOpen ? 'lg:col-span-5 xl:col-span-6 space-y-2.5' : 'lg:col-span-9 space-y-2.5'}>
+        {/* CENTER COLUMN: Spacious Weekly Schedule Grid */}
+        <div className="lg:col-span-6 space-y-2.5">
           {currentSemester ? (
             <>
-              {/* Schedule Header Strip */}
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                    Grade — {currentSemester.label}
-                  </div>
-                  <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                    {manualSelectedOffers.length}/{currentSemester.selectedCourses.length} matéria(s) com turma atribuída
-                    {currentSemester.blockedSlots.length > 0 &&
-                      ` · ${currentSemester.blockedSlots.length} bloqueio(s)`}
-                  </div>
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0 flex items-center gap-2">
+                  <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                    {currentSemester.label}
+                  </span>
+                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+                    {manualSelectedOffers.length}/{currentSemester.selectedCourses.length} turmas
+                  </span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPickerTarget({
+                        semesterId: currentSemester.id,
+                        semesterIndex: currentSemesterIndex,
+                        label: currentSemester.label,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    Matéria
+                  </button>
+
+                  <label className="inline-flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-300 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={state.settings.showSaturday}
@@ -781,27 +1044,11 @@ export const PlannerWorkspaceTab: React.FC = () => {
                     type="button"
                     onClick={handleExportIcs}
                     disabled={manualSelectedOffers.length === 0}
-                    title="Exportar horários deste semestre para Google Calendar / Outlook (.ics)"
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                    title="Exportar horários deste semestre (.ics)"
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-700 dark:text-zinc-300 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-indigo-500" />
                     .ics
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setRightPanelOpen((v) => !v)}
-                    title={rightPanelOpen ? 'Ocultar painel de manipulação' : 'Mostrar painel de manipulação'}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 cursor-pointer"
-                  >
-                    {rightPanelOpen ? (
-                      <PanelRightClose className="w-3.5 h-3.5" />
-                    ) : (
-                      <PanelRightOpen className="w-3.5 h-3.5" />
-                    )}
-                    <span className="hidden sm:inline">
-                      {rightPanelOpen ? 'Recolher' : 'Manipular'}
-                    </span>
                   </button>
                 </div>
               </div>
@@ -809,7 +1056,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
               {previewActive && activeSolution && (
                 <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-medium text-indigo-800 dark:text-indigo-200">
-                    Pré-visualizando <strong>Opção {activeOptionIdx + 1}</strong> (
+                    Preview <strong>Opção {activeOptionIdx + 1}</strong> (
                     {activeSolution.explanation})
                   </span>
                   <div className="flex items-center gap-2">
@@ -825,7 +1072,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
                       onClick={handleApplySolution}
                       className="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white font-medium cursor-pointer"
                     >
-                      Aplicar ao semestre
+                      Aplicar
                     </button>
                   </div>
                 </div>
@@ -841,15 +1088,14 @@ export const PlannerWorkspaceTab: React.FC = () => {
             </>
           ) : (
             <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-800 p-10 text-center text-sm text-zinc-500">
-              Clique em "+ Adicionar Semestre" à esquerda para começar.
+              Clique em "+" na barra de semestres acima para criar um semestre.
             </div>
           )}
         </div>
 
-        {/* RIGHT COLUMN: Schedule Manipulation (Manual / Optimizer / Blocked) */}
-        {rightPanelOpen && currentSemester && (
-          <div className="lg:col-span-4 xl:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
-            {/* Sub-tabs */}
+        {/* RIGHT COLUMN: Class Options (Turmas / Otimizador / Bloqueios) */}
+        {currentSemester && (
+          <div className="lg:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
             <div className="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
               <button
                 type="button"
@@ -857,7 +1103,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
                   setSideTab('manual');
                   setPreviewActive(false);
                 }}
-                className={`py-2.5 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
                   sideTab === 'manual'
                     ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900/80'
                     : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
@@ -868,19 +1114,19 @@ export const PlannerWorkspaceTab: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSideTab('optimizer')}
-                className={`py-2.5 text-xs font-medium border-b-2 transition-colors inline-flex items-center justify-center gap-1 cursor-pointer ${
+                className={`py-2 text-xs font-medium border-b-2 transition-colors inline-flex items-center justify-center gap-1 cursor-pointer ${
                   sideTab === 'optimizer'
                     ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900/80'
                     : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
-                <Sparkles className="w-3 h-3" />
+                <Wand2 className="w-3 h-3" />
                 Otimizar
               </button>
               <button
                 type="button"
                 onClick={() => setSideTab('blocked')}
-                className={`py-2.5 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
+                className={`py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
                   sideTab === 'blocked'
                     ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900/80'
                     : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
@@ -890,13 +1136,13 @@ export const PlannerWorkspaceTab: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-3 space-y-3 max-h-[calc(100vh-225px)] overflow-y-auto">
-              {/* RIGHT SUB-TAB 1: MANUAL CLASS SELECTION */}
+            <div className="p-3 space-y-2.5 max-h-[calc(100vh-240px)] overflow-y-auto">
+              {/* TAB 1: TURMAS */}
               {sideTab === 'manual' && (
                 <>
                   {currentSemester.selectedCourses.length === 0 ? (
                     <div className="py-8 text-center text-xs text-zinc-500">
-                      Adicione disciplinas neste semestre à esquerda para escolher turmas ou rodar o Otimizador.
+                      Nenhuma matéria neste semestre. Clique em <strong>+ Matéria</strong> acima.
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -917,17 +1163,29 @@ export const PlannerWorkspaceTab: React.FC = () => {
                                 <span className="font-mono text-xs font-bold text-zinc-900 dark:text-zinc-100">
                                   {sel.courseCode}
                                 </span>{' '}
-                                <span className="text-[11px] text-zinc-600 dark:text-zinc-400 truncate">
-                                  — {course?.name ?? sel.courseCode}
+                                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                                  {course?.name}
                                 </span>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setQuickAddOfferCourse(sel.courseCode)}
-                                className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 cursor-pointer"
-                              >
-                                + Turma
-                              </button>
+                              <div className="flex items-center gap-1 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setQuickAddOfferCourse(sel.courseCode)}
+                                  className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                                >
+                                  +Turma
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    removeCourseFromSemester(currentSemester.id, sel.courseCode)
+                                  }
+                                  title="Remover matéria deste semestre"
+                                  className="p-0.5 text-zinc-400 hover:text-rose-500 cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </div>
                             </div>
 
                             {offers.length === 0 ? (
@@ -954,7 +1212,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
                                 aria-label={`Turma para ${sel.courseCode}`}
                                 className="w-full px-2 py-1.5 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
                               >
-                                <option value="">— Sem turma selecionada —</option>
+                                <option value="">— Sem turma —</option>
                                 {offers.map((off) => {
                                   const collidesCourse = otherSelectedOffers.some((other) =>
                                     offersConflict(off, other.offer)
@@ -986,15 +1244,20 @@ export const PlannerWorkspaceTab: React.FC = () => {
                               </select>
                             )}
 
-                            {/* Inline quick difficulty tweak */}
                             {course && (
                               <div className="flex items-center justify-between pt-1 border-t border-zinc-200/60 dark:border-zinc-800/60">
-                                <span className="text-[10px] text-zinc-500">Dificuldade:</span>
+                                <span
+                                  className={`text-[10px] px-1.5 py-0.2 rounded border font-medium ${getDifficultyBadgeColors(
+                                    course.difficulty
+                                  )}`}
+                                >
+                                  <Star className="w-2.5 h-2.5 inline fill-current mr-0.5" />
+                                  {formatDifficultyValue(course.difficulty)}
+                                </span>
                                 <StarRating
                                   value={course.difficulty}
                                   onChange={(val) => setCourseDifficulty(course.code, val)}
                                   size="xs"
-                                  showNumericValue
                                 />
                               </div>
                             )}
@@ -1006,244 +1269,200 @@ export const PlannerWorkspaceTab: React.FC = () => {
                 </>
               )}
 
-              {/* RIGHT SUB-TAB 2: SCHEDULE OPTIMIZER */}
+              {/* TAB 2: OPTIMIZER */}
               {sideTab === 'optimizer' && (
-                <div className="space-y-3">
-                  <div>
-                    <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1.5">
-                      1. Candidatas e Prioridade
-                    </div>
-                    <div className="space-y-1.5">
-                      {Object.keys(priorities).map((code) => {
-                        const course = coursesMap.get(code);
-                        const offerCount = activeOffersByCourse.get(code)?.length ?? 0;
-                        const prio = priorities[code];
-                        const difficulty = course?.difficulty ?? 3;
-                        return (
-                          <div
-                            key={code}
-                            className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40 px-2.5 py-2 space-y-1.5"
-                          >
-                            <div className="flex items-center justify-between gap-1.5">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1">
-                                  <span className="font-mono text-[11px] font-bold text-zinc-900 dark:text-zinc-100">
-                                    {code}
-                                  </span>
-                                  <span className="text-[10px] text-zinc-400">
-                                    ({offerCount}t)
-                                  </span>
-                                </div>
-                                <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
-                                  {course?.name}
-                                </div>
-                              </div>
-
-                              <div className="flex rounded-md border border-zinc-200 dark:border-zinc-700 overflow-hidden shrink-0 text-[10px] font-medium">
-                                {(['required', 'optional', 'ignore'] as const).map((opt) => (
-                                  <button
-                                    key={opt}
-                                    type="button"
-                                    onClick={() =>
-                                      setPriorities((p) => ({ ...p, [code]: opt }))
-                                    }
-                                    className={`px-1.5 py-1 cursor-pointer transition-colors ${
-                                      prio === opt
-                                        ? opt === 'required'
-                                          ? 'bg-indigo-600 text-white'
-                                          : opt === 'optional'
-                                            ? 'bg-sky-600 text-white'
-                                            : 'bg-zinc-600 text-white'
-                                        : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                                    }`}
-                                  >
-                                    {opt === 'required'
-                                      ? 'Obrig.'
-                                      : opt === 'optional'
-                                        ? 'Desej.'
-                                        : 'Ign.'}
-                                  </button>
-                                ))}
-                              </div>
+                <div className="space-y-2.5">
+                  <div className="space-y-1.5">
+                    {Object.keys(priorities).map((code) => {
+                      const course = coursesMap.get(code);
+                      const offerCount = activeOffersByCourse.get(code)?.length ?? 0;
+                      const prio = priorities[code];
+                      return (
+                        <div
+                          key={code}
+                          className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40 px-2 py-1.5 flex items-center justify-between gap-1.5"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[11px] font-mono font-bold text-zinc-900 dark:text-zinc-100 truncate">
+                              {code}{' '}
+                              <span className="font-sans font-normal text-[10px] text-zinc-400">
+                                ({offerCount}t)
+                              </span>
                             </div>
-
-                            <div className="flex items-center justify-between pt-1 border-t border-zinc-200/60 dark:border-zinc-800/70">
-                              <span className="text-[10px] text-zinc-500">Peso:</span>
-                              <StarRating
-                                value={difficulty}
-                                onChange={(val) => setCourseDifficulty(code, val)}
-                                size="xs"
-                                showNumericValue
-                              />
+                            <div className="text-[10px] text-zinc-500 truncate">
+                              {course?.name}
                             </div>
                           </div>
-                        );
-                      })}
-                    </div>
-
-                    {extraCoursesWithOffers.length > 0 && (
-                      <div className="mt-2 flex gap-1.5">
-                        <select
-                          value={extraCourseToAdd}
-                          onChange={(e) => setExtraCourseToAdd(e.target.value)}
-                          className="flex-1 px-2 py-1.5 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100"
-                        >
-                          <option value="">+ Testar outra matéria...</option>
-                          {extraCoursesWithOffers.map((c) => (
-                            <option key={c.code} value={c.code}>
-                              {c.code} — {c.name}
-                            </option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          disabled={!extraCourseToAdd}
-                          onClick={() => {
-                            if (!extraCourseToAdd) return;
-                            setPriorities((p) => ({
-                              ...p,
-                              [extraCourseToAdd]: 'optional',
-                            }));
-                            setExtraCourseToAdd('');
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-200 dark:bg-zinc-800 disabled:opacity-40 cursor-pointer"
-                        >
-                          Add
-                        </button>
-                      </div>
-                    )}
+                          <div className="flex rounded border border-zinc-200 dark:border-zinc-700 overflow-hidden shrink-0 text-[10px]">
+                            {(['required', 'optional', 'ignore'] as const).map((opt) => (
+                              <button
+                                key={opt}
+                                type="button"
+                                onClick={() => setPriorities((p) => ({ ...p, [code]: opt }))}
+                                className={`px-1.5 py-0.5 cursor-pointer ${
+                                  prio === opt
+                                    ? opt === 'required'
+                                      ? 'bg-indigo-600 text-white'
+                                      : opt === 'optional'
+                                        ? 'bg-sky-600 text-white'
+                                        : 'bg-zinc-600 text-white'
+                                    : 'bg-white dark:bg-zinc-900 text-zinc-500'
+                                }`}
+                              >
+                                {opt === 'required' ? 'Obr' : opt === 'optional' ? 'Des' : 'Ign'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
-                  {/* Preferences */}
-                  <div className="border-t border-zinc-200 dark:border-zinc-800 pt-2.5 space-y-1.5">
-                    <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                      2. Preferências
+                  {extraCoursesWithOffers.length > 0 && (
+                    <div className="flex gap-1">
+                      <select
+                        value={extraCourseToAdd}
+                        onChange={(e) => setExtraCourseToAdd(e.target.value)}
+                        className="flex-1 px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950"
+                      >
+                        <option value="">+ Testar matéria...</option>
+                        {extraCoursesWithOffers.map((c) => (
+                          <option key={c.code} value={c.code}>
+                            {c.code} — {c.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        disabled={!extraCourseToAdd}
+                        onClick={() => {
+                          if (!extraCourseToAdd) return;
+                          setPriorities((p) => ({ ...p, [extraCourseToAdd]: 'optional' }));
+                          setExtraCourseToAdd('');
+                        }}
+                        className="px-2 py-1 rounded-lg text-xs bg-zinc-200 dark:bg-zinc-800 disabled:opacity-40 cursor-pointer"
+                      >
+                        +
+                      </button>
                     </div>
-                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                  )}
+
+                  <div className="space-y-1 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-[11px]">
+                    <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={respectBlockedSlots}
                         onChange={(e) => setRespectBlockedSlots(e.target.checked)}
                         className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
                       />
-                      Respeitar bloqueios pessoais
+                      Respeitar bloqueios
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                      <input
-                        type="checkbox"
-                        checked={minimizeGaps}
-                        onChange={(e) => setMinimizeGaps(e.target.checked)}
-                        className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
-                      />
-                      Minimizar janelas entre aulas
-                    </label>
-                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={minimizeDays}
                         onChange={(e) => setMinimizeDays(e.target.checked)}
                         className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
                       />
-                      Minimizar dias na semana
+                      Condensar dias na semana
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={minimizeGaps}
+                        onChange={(e) => setMinimizeGaps(e.target.checked)}
+                        className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                      />
+                      Minimizar janelas
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={sortByDifficulty}
                         onChange={(e) => setSortByDifficulty(e.target.checked)}
                         className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
                       />
-                      Ordenar: mais fáceis → difíceis (★)
+                      Mais fáceis primeiro (★)
                     </label>
-                    <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={balanceDifficulty}
                         onChange={(e) => setBalanceDifficulty(e.target.checked)}
                         className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
                       />
-                      Equilibrar dificuldade (★)
+                      Limitar difíceis / teto ★
                     </label>
-
                     {balanceDifficulty && (
-                      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-2 grid grid-cols-3 gap-1.5">
-                        <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">Máx. 4–5★</label>
-                          <select
-                            value={maxHardCourses === null ? 'none' : String(maxHardCourses)}
-                            onChange={(e) =>
-                              setMaxHardCourses(
-                                e.target.value === 'none' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-full px-1 py-1 text-[11px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-                          >
-                            <option value="none">Livre</option>
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">Teto ★</label>
-                          <select
-                            value={
-                              maxTotalDifficulty === null ? 'none' : String(maxTotalDifficulty)
-                            }
-                            onChange={(e) =>
-                              setMaxTotalDifficulty(
-                                e.target.value === 'none' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-full px-1 py-1 text-[11px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-                          >
-                            <option value="none">Livre</option>
-                            <option value="12">12★</option>
-                            <option value="15">15★</option>
-                            <option value="18">18★</option>
-                            <option value="20">20★</option>
-                          </select>
-                        </div>
-                        <div>
-                          <label className="block text-[10px] text-zinc-500 mb-0.5">Máx. mat</label>
-                          <select
-                            value={targetMaxCourses === null ? 'none' : String(targetMaxCourses)}
-                            onChange={(e) =>
-                              setTargetMaxCourses(
-                                e.target.value === 'none' ? null : Number(e.target.value)
-                              )
-                            }
-                            className="w-full px-1 py-1 text-[11px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-                          >
-                            <option value="none">Todas</option>
-                            <option value="3">Até 3</option>
-                            <option value="4">Até 4</option>
-                            <option value="5">Até 5</option>
-                            <option value="6">Até 6</option>
-                          </select>
-                        </div>
+                      <div className="grid grid-cols-3 gap-1 pt-1">
+                        <select
+                          value={maxHardCourses === null ? 'none' : String(maxHardCourses)}
+                          onChange={(e) =>
+                            setMaxHardCourses(
+                              e.target.value === 'none' ? null : Number(e.target.value)
+                            )
+                          }
+                          title="Máximo de matérias 4–5★"
+                          className="px-1 py-1 text-[10px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+                        >
+                          <option value="none">Dif:∞</option>
+                          <option value="1">1 dif</option>
+                          <option value="2">2 dif</option>
+                          <option value="3">3 dif</option>
+                        </select>
+                        <select
+                          value={
+                            maxTotalDifficulty === null ? 'none' : String(maxTotalDifficulty)
+                          }
+                          onChange={(e) =>
+                            setMaxTotalDifficulty(
+                              e.target.value === 'none' ? null : Number(e.target.value)
+                            )
+                          }
+                          title="Teto total de estrelas"
+                          className="px-1 py-1 text-[10px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+                        >
+                          <option value="none">★:∞</option>
+                          <option value="12">12★</option>
+                          <option value="15">15★</option>
+                          <option value="18">18★</option>
+                        </select>
+                        <select
+                          value={targetMaxCourses === null ? 'none' : String(targetMaxCourses)}
+                          onChange={(e) =>
+                            setTargetMaxCourses(
+                              e.target.value === 'none' ? null : Number(e.target.value)
+                            )
+                          }
+                          title="Máximo de matérias"
+                          className="px-1 py-1 text-[10px] rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+                        >
+                          <option value="none">Mat:∞</option>
+                          <option value="4">≤4m</option>
+                          <option value="5">≤5m</option>
+                          <option value="6">≤6m</option>
+                        </select>
                       </div>
                     )}
-
-                    <div className="grid grid-cols-2 gap-1.5 pt-1">
+                    <div className="grid grid-cols-2 gap-1 pt-1">
                       <button
                         type="button"
                         onClick={() => setSolverMode('zero_conflicts')}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border cursor-pointer ${
+                        className={`py-1 rounded border text-[10px] font-medium cursor-pointer ${
                           solverMode === 'zero_conflicts'
                             ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-500'
                         }`}
                       >
-                        Zero Conflitos
+                        0 Conflitos
                       </button>
                       <button
                         type="button"
                         onClick={() => setSolverMode('max_courses')}
-                        className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border cursor-pointer ${
+                        className={`py-1 rounded border text-[10px] font-medium cursor-pointer ${
                           solverMode === 'max_courses'
                             ? 'border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                            : 'border-zinc-200 dark:border-zinc-700 text-zinc-500'
                         }`}
                       >
                         Máx. Possível
@@ -1254,37 +1473,30 @@ export const PlannerWorkspaceTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleRunOptimizer}
-                    className="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <Wand2 className="w-3.5 h-3.5" />
-                    Gerar Melhores Grades
+                    Otimizar Este Semestre
                   </button>
 
-                  {/* Optimizer Results */}
                   {solverResult && (
-                    <div className="border-t border-zinc-200 dark:border-zinc-800 pt-2.5 space-y-2">
+                    <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
                       {solverResult.solutions.length === 0 ? (
-                        <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-2.5 space-y-1 text-xs">
-                          <div className="flex items-center gap-1.5 font-semibold text-rose-600 dark:text-rose-400">
-                            <AlertTriangle className="w-3.5 h-3.5" />
-                            Nenhuma grade sem conflito
-                          </div>
-                          <p className="text-[11px] text-zinc-600 dark:text-zinc-300">
-                            Tente <strong>Máx. Possível</strong> ou marque alguma matéria como Desejável.
-                          </p>
+                        <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 p-2 text-[11px] text-rose-600 dark:text-rose-400">
+                          Sem grade sem conflito. Tente <strong>Máx. Possível</strong>.
                         </div>
                       ) : (
-                        <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 p-2.5 space-y-2">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 tabular-nums">
-                              Opção {activeOptionIdx + 1} de {solverResult.solutions.length}
+                        <div className="rounded-lg bg-indigo-500/10 border border-indigo-500/30 p-2 space-y-1.5">
+                          <div className="flex items-center justify-between text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+                            <span>
+                              Opção {activeOptionIdx + 1}/{solverResult.solutions.length}
                             </span>
-                            <div className="flex items-center gap-1">
+                            <div className="flex gap-1">
                               <button
                                 type="button"
                                 disabled={activeOptionIdx === 0}
                                 onClick={() => setActiveOptionIdx((i) => Math.max(0, i - 1))}
-                                className="p-1 rounded border border-indigo-500/30 disabled:opacity-30 cursor-pointer"
+                                className="p-0.5 rounded border border-indigo-500/30 disabled:opacity-30 cursor-pointer"
                               >
                                 <ChevronLeft className="w-3 h-3" />
                               </button>
@@ -1296,30 +1508,27 @@ export const PlannerWorkspaceTab: React.FC = () => {
                                     Math.min(solverResult.solutions.length - 1, i + 1)
                                   )
                                 }
-                                className="p-1 rounded border border-indigo-500/30 disabled:opacity-30 cursor-pointer"
+                                className="p-0.5 rounded border border-indigo-500/30 disabled:opacity-30 cursor-pointer"
                               >
                                 <ChevronRight className="w-3 h-3" />
                               </button>
                             </div>
                           </div>
-
                           {activeSolution && (
                             <>
-                              <div className="text-[11px] font-medium text-zinc-800 dark:text-zinc-100">
+                              <div className="text-[10px] text-zinc-700 dark:text-zinc-200">
                                 {activeSolution.explanation}
                               </div>
                               <button
                                 type="button"
                                 onClick={handleApplySolution}
-                                className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white inline-flex items-center justify-center gap-1 cursor-pointer"
+                                className="w-full py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer"
                               >
-                                <Check className="w-3.5 h-3.5" />
-                                Aplicar ao semestre
+                                Aplicar esta grade
                               </button>
-
                               {solverResult.solutions.length > 1 && (
-                                <div className="max-h-32 overflow-y-auto space-y-1 pt-1 border-t border-indigo-500/20">
-                                  {solverResult.solutions.slice(0, 10).map((sol, idx) => (
+                                <div className="max-h-28 overflow-y-auto space-y-1">
+                                  {solverResult.solutions.slice(0, 8).map((sol, idx) => (
                                     <button
                                       key={sol.id}
                                       type="button"
@@ -1327,19 +1536,19 @@ export const PlannerWorkspaceTab: React.FC = () => {
                                         setActiveOptionIdx(idx);
                                         setPreviewActive(true);
                                       }}
-                                      className={`w-full text-left px-2 py-1 rounded text-[11px] flex items-center justify-between gap-1 cursor-pointer ${
+                                      className={`w-full text-left px-2 py-1 rounded text-[10px] flex justify-between cursor-pointer ${
                                         idx === activeOptionIdx
                                           ? 'bg-indigo-600 text-white'
-                                          : 'bg-white/70 dark:bg-zinc-900/70 hover:bg-white dark:hover:bg-zinc-800'
+                                          : 'bg-white/70 dark:bg-zinc-900/70'
                                       }`}
                                     >
-                                      <span className="truncate tabular-nums">
-                                        #{idx + 1} · {sol.metrics.courseCount}m · {sol.metrics.daysCount}d ·{' '}
+                                      <span>
+                                        #{idx + 1} · {sol.metrics.daysCount}d ·{' '}
                                         {sol.metrics.gapMinutes === 0
-                                          ? '0h jan'
+                                          ? '0h'
                                           : formatDuration(sol.metrics.gapMinutes)}
                                       </span>
-                                      <span className="font-mono font-semibold shrink-0">
+                                      <span className="font-mono">
                                         {sol.metrics.averageDifficulty.toFixed(1)}★
                                       </span>
                                     </button>
@@ -1350,42 +1559,23 @@ export const PlannerWorkspaceTab: React.FC = () => {
                           )}
                         </div>
                       )}
-
-                      {solverResult.bottlenecks.length > 0 && (
-                        <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-2.5 space-y-1">
-                          <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                            Gargalos detectados:
-                          </div>
-                          <ul className="space-y-0.5 text-[11px] text-zinc-600 dark:text-zinc-400">
-                            {solverResult.bottlenecks.slice(0, 4).map((b) => (
-                              <li key={b.courseCode}>
-                                <strong className="font-mono">{b.courseCode}</strong>: {b.reason}
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
                     </div>
                   )}
                 </div>
               )}
 
-              {/* RIGHT SUB-TAB 3: BLOCKED SLOTS */}
+              {/* TAB 3: BLOCKED SLOTS */}
               {sideTab === 'blocked' && (
-                <div className="space-y-3">
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Horários indisponíveis em {currentSemester.termCode} (estágio, monitoria, deslocamento).
-                  </p>
-
+                <div className="space-y-2.5">
                   <form
                     onSubmit={handleAddBlockedSlot}
                     className="space-y-2 rounded-xl border border-zinc-200 dark:border-zinc-800 p-2.5 bg-zinc-50 dark:bg-zinc-950/50"
                   >
-                    <div className="grid grid-cols-3 gap-1.5">
+                    <div className="grid grid-cols-3 gap-1">
                       <select
                         value={blkDay}
                         onChange={(e) => setBlkDay(e.target.value as DayOfWeek)}
-                        className="px-1.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
+                        className="px-1.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
                       >
                         {DAY_ORDER.map((d) => (
                           <option key={d} value={d}>
@@ -1397,13 +1587,13 @@ export const PlannerWorkspaceTab: React.FC = () => {
                         type="time"
                         value={blkStart}
                         onChange={(e) => setBlkStart(e.target.value)}
-                        className="px-1.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+                        className="px-1 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono"
                       />
                       <input
                         type="time"
                         value={blkEnd}
                         onChange={(e) => setBlkEnd(e.target.value)}
-                        className="px-1.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+                        className="px-1 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono"
                       />
                     </div>
                     <div className="flex gap-1.5">
@@ -1411,12 +1601,12 @@ export const PlannerWorkspaceTab: React.FC = () => {
                         type="text"
                         value={blkLabel}
                         onChange={(e) => setBlkLabel(e.target.value)}
-                        placeholder="Motivo (ex: Estágio)"
-                        className="flex-1 px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
+                        placeholder="Motivo (Estágio...)"
+                        className="flex-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
                       />
                       <button
                         type="submit"
-                        className="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+                        className="px-2.5 py-1 rounded text-xs font-medium bg-indigo-600 text-white cursor-pointer"
                       >
                         +
                       </button>
@@ -1425,7 +1615,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
 
                   {currentSemester.blockedSlots.length === 0 ? (
                     <div className="py-5 text-center text-xs text-zinc-400">
-                      Nenhum bloqueio neste semestre.
+                      Nenhum bloqueio em {currentSemester.termCode}.
                     </div>
                   ) : (
                     <div className="space-y-1.5">
@@ -1444,7 +1634,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleRemoveBlockedSlot(b.id)}
-                            className="p-1 rounded text-zinc-400 hover:text-rose-500 cursor-pointer"
+                            className="p-0.5 text-zinc-400 hover:text-rose-500 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -1480,6 +1670,10 @@ export const PlannerWorkspaceTab: React.FC = () => {
             }
           }}
         />
+      )}
+
+      {advancedBalanceOpen && (
+        <AutoBalanceModal onClose={() => setAdvancedBalanceOpen(false)} />
       )}
     </div>
   );

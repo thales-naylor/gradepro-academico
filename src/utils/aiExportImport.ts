@@ -109,6 +109,10 @@ export function generateAiDossierMarkdown(
       balanceCfg.lowPriorityNoUnlock
         ? '; prioridade baixa para matérias que não destravam nenhuma outra'
         : ''
+    }${
+      balanceCfg.dayCondensationBias !== 'none'
+        ? `; viés ${balanceCfg.dayCondensationBias === 'strong' ? 'forte' : 'moderado'} para condensar aulas em menos dias da semana`
+        : ''
     }`
   );
   lines.push('');

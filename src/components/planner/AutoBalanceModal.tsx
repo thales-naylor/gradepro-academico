@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import type { AutoBalanceConfig, RecommendedOrderWeight } from '../../types';
+import type { AutoBalanceConfig, DayCondensationBias, RecommendedOrderWeight } from '../../types';
 import {
   generateBalancedScenario,
   getDefaultAutoBalanceConfig,
@@ -98,6 +98,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       lowPriorityNoUnlock: true,
       respectRecommendedOrder: 'medium',
       respectSchedules: true,
+      dayCondensationBias: 'moderate',
     });
   };
 
@@ -193,7 +194,13 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               <li>
                 <strong>Horários:</strong>{' '}
                 {config.respectSchedules
-                  ? 'verifica turmas ativas e garante 0 choques por semestre (atribuindo a melhor turma automaticamente).'
+                  ? `verifica turmas ativas e garante 0 choques por semestre${
+                      config.dayCondensationBias !== 'none'
+                        ? ` (com viés ${
+                            config.dayCondensationBias === 'strong' ? 'forte' : 'moderado'
+                          } para condensar em menos dias)`
+                        : ''
+                    }.`
                   : 'desligado (monta apenas pela grade curricular, ignorando choques de horário).'}
               </li>
             </ul>
@@ -285,6 +292,36 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 <strong>Garantir viabilidade de horários:</strong> evitar choques entre turmas ativas e já preencher as turmas no calendário
               </span>
             </label>
+
+            {config.respectSchedules && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                  Viés de condensação de dias (agrupar aulas em menos dias):
+                </span>
+                <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
+                  {(
+                    [
+                      { id: 'none', label: 'Desligado' },
+                      { id: 'moderate', label: 'Moderado' },
+                      { id: 'strong', label: 'Forte' },
+                    ] as { id: DayCondensationBias; label: string }[]
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setConfig((p) => ({ ...p, dayCondensationBias: opt.id }))}
+                      className={`px-3 py-1 font-medium cursor-pointer transition-colors ${
+                        config.dayCondensationBias === opt.id
+                          ? 'bg-indigo-600 text-white'
+                          : 'bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Section 2: Hard Courses & Avoid-Together Pairs */}
