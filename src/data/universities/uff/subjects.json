@@ -1,0 +1,1442 @@
+{
+  "MMO00047": {
+    "code": "MMO00047",
+    "name": "Anatomia IV",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 4
+  },
+  "GCM00035": {
+    "code": "GCM00035",
+    "name": "Biologia Celular IV",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "GET00176": {
+    "code": "GET00176",
+    "name": "Estatística Aplicada às Ciências da Vida",
+    "credits": [
+      5,
+      5,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GBG00100": {
+    "code": "GBG00100",
+    "name": "Genética III",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "SEN00181": {
+    "code": "SEN00181",
+    "name": "Introdução à Economia II",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GSO00171": {
+    "code": "GSO00171",
+    "name": "Introdução à Sociologia I",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "MND00056": {
+    "code": "MND00056",
+    "name": "Introdução à Nutrição",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "GQO00073": {
+    "code": "GQO00073",
+    "name": "Química Orgânica XIII",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 4
+  },
+  "GCM00036": {
+    "code": "GCM00036",
+    "name": "Bioquímica VI",
+    "credits": [
+      6,
+      4,
+      2
+    ],
+    "defaultDifficulty": 4.5
+  },
+  "GQA00031": {
+    "code": "GQA00031",
+    "name": "Elementos de Química Analítica Experimental",
+    "credits": [
+      4,
+      0,
+      4
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GQA00030": {
+    "code": "GQA00030",
+    "name": "Elementos de Química Analítica",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MMO00076": {
+    "code": "MMO00076",
+    "name": "Embriologia IV",
+    "credits": [
+      1,
+      1,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00051": {
+    "code": "MNS00051",
+    "name": "Epidemiologia Aplicada à Nutrição",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00040": {
+    "code": "MNS00040",
+    "name": "Fundamentos de Pesquisa em Nutrição I",
+    "credits": [
+      1,
+      1,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MMO00077": {
+    "code": "MMO00077",
+    "name": "Histologia IV",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00041": {
+    "code": "MNS00041",
+    "name": "Prática Integrada na Atenção Básica em Saúde",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2
+  },
+  "MBO00039": {
+    "code": "MBO00039",
+    "name": "Composição de Alimentos I",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MFL00076": {
+    "code": "MFL00076",
+    "name": "Fisiologia III",
+    "credits": [
+      5,
+      3,
+      2
+    ],
+    "defaultDifficulty": 4.5
+  },
+  "GIM00038": {
+    "code": "GIM00038",
+    "name": "Imunologia VI",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 4
+  },
+  "GSI00318": {
+    "code": "GSI00318",
+    "name": "Introdução à Psicologia I",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "MIP00087": {
+    "code": "MIP00087",
+    "name": "Microbiologia Geral II",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00046": {
+    "code": "MNS00046",
+    "name": "Métodos e Técnicas de Pesquisa em Nutrição III",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00044": {
+    "code": "MNS00044",
+    "name": "Prática Integrada em Educação Infantil I",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2
+  },
+  "MBO00018": {
+    "code": "MBO00018",
+    "name": "Química e Bioquímica de Alimentos",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 4
+  },
+  "MBO00040": {
+    "code": "MBO00040",
+    "name": "Microbiologia de Alimentos I",
+    "credits": [
+      3,
+      1,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00034": {
+    "code": "MND00034",
+    "name": "Nutrição e Dietética IV",
+    "credits": [
+      6,
+      4,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MIP00088": {
+    "code": "MIP00088",
+    "name": "Parasitologia III",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MPT00047": {
+    "code": "MPT00047",
+    "name": "Patologia Geral I",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 4
+  },
+  "MBO00020": {
+    "code": "MBO00020",
+    "name": "Tecnologia de Alimentos II",
+    "credits": [
+      6,
+      4,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00044": {
+    "code": "MND00044",
+    "name": "Técnica Dietética II",
+    "credits": [
+      8,
+      3,
+      5
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00047": {
+    "code": "MNS00047",
+    "name": "Avaliação Nutricional I",
+    "credits": [
+      5,
+      5,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00045": {
+    "code": "MNS00045",
+    "name": "Higiene na Produção de Refeições",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00048": {
+    "code": "MNS00048",
+    "name": "Nutrição e Atividade Física I",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00039": {
+    "code": "MNS00039",
+    "name": "Nutrição e Dietética I",
+    "credits": [
+      5,
+      5,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00046": {
+    "code": "MND00046",
+    "name": "Nutrição e Dietética II",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00042": {
+    "code": "MND00042",
+    "name": "Prática Integrada em Unidade de Comercialização de Alimentos I",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2
+  },
+  "MND00047": {
+    "code": "MND00047",
+    "name": "Técnica Dietética III",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "GEC00040": {
+    "code": "GEC00040",
+    "name": "Comunicação e Cultura",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "SSE00330": {
+    "code": "SSE00330",
+    "name": "Fundamentos Didáticos I",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00023": {
+    "code": "MNS00023",
+    "name": "Gestão em Alimentação para Coletividade I",
+    "credits": [
+      7,
+      7,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00039": {
+    "code": "MND00039",
+    "name": "Nutrição Clínica I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 4
+  },
+  "MPS00025": {
+    "code": "MPS00025",
+    "name": "Política de Saúde no Brasil",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00051": {
+    "code": "MND00051",
+    "name": "Bromatologia",
+    "credits": [
+      5,
+      2,
+      3
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00025": {
+    "code": "MNS00025",
+    "name": "Educação Nutricional",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MFL00062": {
+    "code": "MFL00062",
+    "name": "Fundamentos de Farmacologia",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 4
+  },
+  "MND00023": {
+    "code": "MND00023",
+    "name": "Nutrição Experimental",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00040": {
+    "code": "MND00040",
+    "name": "Nutrição Clínica II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 4
+  },
+  "MNS00050": {
+    "code": "MNS00050",
+    "name": "Prática Integrada em Unidade de Alimentação e Nutrição I",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00024": {
+    "code": "MNS00024",
+    "name": "Gestão em Alimentação para Coletividade II",
+    "credits": [
+      7,
+      7,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00041": {
+    "code": "MND00041",
+    "name": "Nutrição Clínica III",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 4
+  },
+  "MND00045": {
+    "code": "MND00045",
+    "name": "Nutrição Clínica Infantil",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 4
+  },
+  "MNS00043": {
+    "code": "MNS00043",
+    "name": "Nutrição em Saúde Pública I",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MNS00055": {
+    "code": "MNS00055",
+    "name": "Prática em TCC I",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00043": {
+    "code": "MND00043",
+    "name": "Prática Integrada em Unidade Hospitalar I",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00054": {
+    "code": "MNS00054",
+    "name": "Ética e Bioética em Nutrição",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "MNS00031": {
+    "code": "MNS00031",
+    "name": "Estágio Supervisionado em Alimentação para Coletividade",
+    "credits": [
+      16,
+      0,
+      16
+    ],
+    "defaultDifficulty": 4
+  },
+  "MND00025": {
+    "code": "MND00025",
+    "name": "Estágio Supervisionado em Nutrição Clínica",
+    "credits": [
+      16,
+      0,
+      16
+    ],
+    "defaultDifficulty": 4
+  },
+  "MNS00030": {
+    "code": "MNS00030",
+    "name": "Estágio Supervisionado em Saúde Pública",
+    "credits": [
+      16,
+      0,
+      16
+    ],
+    "defaultDifficulty": 4
+  },
+  "MND00057": {
+    "code": "MND00057",
+    "name": "Prática em TCC II",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GGJ00026": {
+    "code": "GGJ00026",
+    "name": "A Escola Prep. para o Envelhec. Saudável",
+    "credits": [
+      5,
+      3,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00036": {
+    "code": "MNS00036",
+    "name": "Abordagem Multidisciplinar da Obesidade",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GGE00142": {
+    "code": "GGE00142",
+    "name": "Agroecologia (Desativada)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MZO00079": {
+    "code": "MZO00079",
+    "name": "Agroecologia e Produção Orgânica de Alimentos",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00042": {
+    "code": "MNS00042",
+    "name": "Alimentação Escolar",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00049": {
+    "code": "MND00049",
+    "name": "Alimentos Funcionais (Desativada)",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00053": {
+    "code": "MND00053",
+    "name": "Alimentos Funcionais I",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "GQA00032": {
+    "code": "GQA00032",
+    "name": "Análise Instrumental",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GQA00033": {
+    "code": "GQA00033",
+    "name": "Análise Instrumental Experimental (Desativada)",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00032": {
+    "code": "MND00032",
+    "name": "Análise Sensorial dos Alimentos (Desativada)",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GIM00019": {
+    "code": "GIM00019",
+    "name": "Animais de Laboratório (Desativada)",
+    "credits": [
+      6,
+      3,
+      3
+    ],
+    "defaultDifficulty": 3
+  },
+  "GAP00141": {
+    "code": "GAP00141",
+    "name": "Antropologia do Corpo",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GAP00112": {
+    "code": "GAP00112",
+    "name": "Antropologia I",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00035": {
+    "code": "MND00035",
+    "name": "Análise Sensorial dos Alimentos I",
+    "credits": [
+      3,
+      1,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00048": {
+    "code": "MND00048",
+    "name": "Análise Sensorial dos Alimentos II",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "GGJ00019": {
+    "code": "GGJ00019",
+    "name": "Atividade Física e Promoção da Saúde",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MGN00012": {
+    "code": "MGN00012",
+    "name": "Atividades Complementares de Extensão",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "GGJ00034": {
+    "code": "GGJ00034",
+    "name": "Atividades Extramuros",
+    "credits": [
+      5,
+      2,
+      3
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00056": {
+    "code": "MNS00056",
+    "name": "Avaliação Nutricional II",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GGJ00021": {
+    "code": "GGJ00021",
+    "name": "Crescimento e Desenvolvimento",
+    "credits": [
+      5,
+      3,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "MGN00005": {
+    "code": "MGN00005",
+    "name": "Cursos de Extensão em Áreas Afins",
+    "credits": [
+      16,
+      16,
+      0
+    ],
+    "defaultDifficulty": 2
+  },
+  "MMI03015": {
+    "code": "MMI03015",
+    "name": "Desenvolvimento Infantil",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "DCJ00005": {
+    "code": "DCJ00005",
+    "name": "Direito e Saúde",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "STT00081": {
+    "code": "STT00081",
+    "name": "Ecoturismo",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "MGN00004": {
+    "code": "MGN00004",
+    "name": "Estágio ou Prática em Instituições Conveniadas com a UFF",
+    "credits": [
+      5,
+      0,
+      5
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MGN00003": {
+    "code": "MGN00003",
+    "name": "Estágios em Projetos de Extensão",
+    "credits": [
+      8,
+      0,
+      8
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00059": {
+    "code": "MND00059",
+    "name": "Estudos Avançados em Ciência dos Alimentos",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00033": {
+    "code": "MNS00033",
+    "name": "Eventos Gastronômicos",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "MFL00054": {
+    "code": "MFL00054",
+    "name": "Fisiologia do Exercício",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GGJ00018": {
+    "code": "GGJ00018",
+    "name": "Fisiologia do Movimento I",
+    "credits": [
+      5,
+      5,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MIP00106": {
+    "code": "MIP00106",
+    "name": "Fundamentos e Práticas na Extensão Universitária em Temas da Saúde",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MBO00044": {
+    "code": "MBO00044",
+    "name": "Gestão da Qualidade de Alimentos",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00052": {
+    "code": "MNS00052",
+    "name": "História da Alimentação Brasileira",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "MND00030": {
+    "code": "MND00030",
+    "name": "Indústria Caseira de Alimentos (Desativada)",
+    "credits": [
+      4,
+      0,
+      4
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MGN00001": {
+    "code": "MGN00001",
+    "name": "Iniciação à Docência",
+    "credits": [
+      8,
+      0,
+      8
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MGM03015": {
+    "code": "MGM03015",
+    "name": "Iniciação Científica IV",
+    "credits": [
+      6,
+      0,
+      6
+    ],
+    "defaultDifficulty": 3
+  },
+  "MGM03017": {
+    "code": "MGM03017",
+    "name": "Iniciação Científica VI",
+    "credits": [
+      6,
+      0,
+      6
+    ],
+    "defaultDifficulty": 3
+  },
+  "MGM03018": {
+    "code": "MGM03018",
+    "name": "Iniciação Científica VII",
+    "credits": [
+      6,
+      0,
+      6
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00060": {
+    "code": "MND00060",
+    "name": "Iniciação Científica VIII",
+    "credits": [
+      6,
+      0,
+      6
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00062": {
+    "code": "MND00062",
+    "name": "Inteligência Artificial: da Formação à Atuação do Nutricionista",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "MIP00068": {
+    "code": "MIP00068",
+    "name": "Intox. Infec. Bact. Transm. Água e Aliment. (Desativada)",
+    "credits": [
+      3,
+      1,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "STA00128": {
+    "code": "STA00128",
+    "name": "Introdução à Administração",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GEC00053": {
+    "code": "GEC00053",
+    "name": "Introdução ao Marketing",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00034": {
+    "code": "MNS00034",
+    "name": "Introdução à Gastronomia",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "GLC00292": {
+    "code": "GLC00292",
+    "name": "Libras I",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "MEM02021": {
+    "code": "MEM02021",
+    "name": "Metodologia da Pesquisa Qualitativa (Desativada)",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GSO04005": {
+    "code": "GSO04005",
+    "name": "Métodos e Técnicas de Pesquisa I",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MIP00065": {
+    "code": "MIP00065",
+    "name": "Micologia dos Alimentos (Desativada)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MBO00023": {
+    "code": "MBO00023",
+    "name": "Microscopia de Alimentos",
+    "credits": [
+      6,
+      1,
+      5
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00049": {
+    "code": "MNS00049",
+    "name": "Métodos de Avaliação de Cardápio para Coletividade",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MMI02014": {
+    "code": "MMI02014",
+    "name": "Neuropsiquiatria Infantil",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "STC00074": {
+    "code": "STC00074",
+    "name": "Noções de Contabilidade",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00032": {
+    "code": "MNS00032",
+    "name": "Nutrição e Meio Ambiente",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00038": {
+    "code": "MNS00038",
+    "name": "Nutrição e Vigilância Sanitária",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MNS00053": {
+    "code": "MNS00053",
+    "name": "Nutrição Inclusiva",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MIP00067": {
+    "code": "MIP00067",
+    "name": "Proced. Laborat. Micologia de Alimentos (Desativada)",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "MGN00002": {
+    "code": "MGN00002",
+    "name": "Programação de Iniciação Científica",
+    "credits": [
+      8,
+      0,
+      8
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00054": {
+    "code": "MND00054",
+    "name": "Prática em Atendimento Nutricional",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "GBG00022": {
+    "code": "GBG00022",
+    "name": "Radiobiologia II",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MSM01004": {
+    "code": "MSM01004",
+    "name": "Saúde Mental",
+    "credits": [
+      1,
+      1,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MIP00066": {
+    "code": "MIP00066",
+    "name": "Seminário de Micotoxinas (Desativada)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00029": {
+    "code": "MND00029",
+    "name": "Seminários em Nutrição Experimental",
+    "credits": [
+      1,
+      1,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MND00028": {
+    "code": "MND00028",
+    "name": "Seminários em Nutrição Clínica I",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00058": {
+    "code": "MND00058",
+    "name": "Seminários Avançados em Ciências da Nutrição I",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MNS00057": {
+    "code": "MNS00057",
+    "name": "Seminários Avançados em Ciências da Nutrição II",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MFL00077": {
+    "code": "MFL00077",
+    "name": "Seminários em Fisiologia Endócrina e Metabolismo",
+    "credits": [
+      1,
+      1,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00050": {
+    "code": "MND00050",
+    "name": "Seminários em Nutrição Clínica II",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MTA00020": {
+    "code": "MTA00020",
+    "name": "Tecnologia de Leite e Produtos Lácteos",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MND00061": {
+    "code": "MND00061",
+    "name": "Terapia Nutricional Enteral e Parenteral",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "GET00058": {
+    "code": "GET00058",
+    "name": "Tópicos de Estatística",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00027": {
+    "code": "MND00027",
+    "name": "Tópicos Especiais em Nutrição Aplicada (Desativada)",
+    "credits": [
+      5,
+      3,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "MAF00044": {
+    "code": "MAF00044",
+    "name": "Toxicologia Aplicada aos Alimentos",
+    "credits": [
+      4,
+      2,
+      2
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MPS00021": {
+    "code": "MPS00021",
+    "name": "Trabalho Multiprofissional em Saúde",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MFL00069": {
+    "code": "MFL00069",
+    "name": "Transtornos Alimentares: Aspectos Físio-Farmacológicos",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MND00055": {
+    "code": "MND00055",
+    "name": "Tópicos em Insegurança Alimentar Materno-Infantil",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "SSE00227": {
+    "code": "SSE00227",
+    "name": "Tópicos Especiais em Educação, Saúde e Sociedade",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GIM00044": {
+    "code": "GIM00044",
+    "name": "Tópicos Especiais em Imunologia e Nutrição",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3.5
+  },
+  "MCG00044": {
+    "code": "MCG00044",
+    "name": "Gestão em Serviços de Saúde",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "GAG00083": {
+    "code": "GAG00083",
+    "name": "Agricultura Urbana",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MTC00038": {
+    "code": "MTC00038",
+    "name": "Fitoterapia",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MSS00045": {
+    "code": "MSS00045",
+    "name": "Libras em Saúde",
+    "credits": [
+      2,
+      1,
+      1
+    ],
+    "defaultDifficulty": 2
+  },
+  "MSS02019": {
+    "code": "MSS02019",
+    "name": "Antropologia da Saúde",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "MSS00048": {
+    "code": "MSS00048",
+    "name": "Trabalho e Saúde",
+    "credits": [
+      3,
+      3,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  },
+  "GIM00022": {
+    "code": "GIM00022",
+    "name": "Animais de Laboratório",
+    "credits": [
+      6,
+      3,
+      3
+    ],
+    "defaultDifficulty": 3
+  },
+  "MEM00084": {
+    "code": "MEM00084",
+    "name": "Racismo: Determinante Social do Processo Saúde-Doença",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 2.5
+  }
+}

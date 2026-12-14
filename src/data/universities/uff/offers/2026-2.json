@@ -1,0 +1,906 @@
+[
+  {
+    "id": "uff-2026-2-gcm00035-n1-na",
+    "courseCode": "GCM00035",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-15:30, SEG 15:30-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gcm00035-n1-nb",
+    "courseCode": "GCM00035",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-15:30, SEG 15:30-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gcm00035-n1-nc",
+    "courseCode": "GCM00035",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-15:30, SEG 15:30-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gcm00035-n1-nd",
+    "courseCode": "GCM00035",
+    "name": "N1/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-15:30, SEG 15:30-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00056-a1",
+    "courseCode": "MND00056",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-12"
+  },
+  {
+    "id": "uff-2026-2-gso00171-n1",
+    "courseCode": "GSO00171",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 13-16"
+  },
+  {
+    "id": "uff-2026-2-sen00181-a1",
+    "courseCode": "SEN00181",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 09-13"
+  },
+  {
+    "id": "uff-2026-2-mmo00047-n1-na",
+    "courseCode": "MMO00047",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-11, SEX 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mmo00047-n1-nb",
+    "courseCode": "MMO00047",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-11, SEX 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gqo00073-n1",
+    "courseCode": "GQO00073",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17"
+  },
+  {
+    "id": "uff-2026-2-gbg00100-n1",
+    "courseCode": "GBG00100",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 11-13"
+  },
+  {
+    "id": "uff-2026-2-get00176-a1",
+    "courseCode": "GET00176",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-11, QUI 09-11"
+  },
+  {
+    "id": "uff-2026-2-mmo00076-n1",
+    "courseCode": "MMO00076",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 16-18"
+  },
+  {
+    "id": "uff-2026-2-mmo00077-n1",
+    "courseCode": "MMO00077",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 09-13"
+  },
+  {
+    "id": "uff-2026-2-mns00051-a1",
+    "courseCode": "MNS00051",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12:30"
+  },
+  {
+    "id": "uff-2026-2-mns00040-a1",
+    "courseCode": "MNS00040",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 14:30-15:30"
+  },
+  {
+    "id": "uff-2026-2-gcm00036-n1-na",
+    "courseCode": "GCM00036",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17, SEX 11-12 (Prática), SEX 12-13"
+  },
+  {
+    "id": "uff-2026-2-gcm00036-n1-nb",
+    "courseCode": "GCM00036",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17, SEX 11-12 (Prática), SEX 12-13"
+  },
+  {
+    "id": "uff-2026-2-gcm00036-n1-nc",
+    "courseCode": "GCM00036",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17, SEX 11-12 (Prática), SEX 12-13"
+  },
+  {
+    "id": "uff-2026-2-gcm00036-n1-nd",
+    "courseCode": "GCM00036",
+    "name": "N1/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17, SEX 11-12 (Prática), SEX 12-13"
+  },
+  {
+    "id": "uff-2026-2-mns00041-aa",
+    "courseCode": "MNS00041",
+    "name": "AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gqa00030-a1",
+    "courseCode": "GQA00030",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10, SEX 08-10"
+  },
+  {
+    "id": "uff-2026-2-gqa00030-a2",
+    "courseCode": "GQA00030",
+    "name": "A2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10, SEX 08-10"
+  },
+  {
+    "id": "uff-2026-2-gqa00031-aa",
+    "courseCode": "GQA00031",
+    "name": "AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 08-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gqa00031-ab",
+    "courseCode": "GQA00031",
+    "name": "AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gqa00031-ac",
+    "courseCode": "GQA00031",
+    "name": "AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gqa00031-ad",
+    "courseCode": "GQA00031",
+    "name": "AD",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00087-n1-na",
+    "courseCode": "MIP00087",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16:30, QUA 16:30-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00087-n1-nb",
+    "courseCode": "MIP00087",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16:30, QUA 16:30-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00087-n2-nc",
+    "courseCode": "MIP00087",
+    "name": "N2/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16:30, QUA 16:30-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00087-n2-nd",
+    "courseCode": "MIP00087",
+    "name": "N2/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16:30, QUA 16:30-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gim00038-n1-na",
+    "courseCode": "GIM00038",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 12-14, SEX 14-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gim00038-n1-nb",
+    "courseCode": "GIM00038",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 12-14, SEX 16-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gsi00318-a1",
+    "courseCode": "GSI00318",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 16-18"
+  },
+  {
+    "id": "uff-2026-2-mbo00039-n1-na",
+    "courseCode": "MBO00039",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 07-09 (Prática), TER 16-18"
+  },
+  {
+    "id": "uff-2026-2-mbo00039-n1-nb",
+    "courseCode": "MBO00039",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-16 (Prática), TER 16-18"
+  },
+  {
+    "id": "uff-2026-2-mbo00039-n1-nc",
+    "courseCode": "MBO00039",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16 (Prática), TER 16-18"
+  },
+  {
+    "id": "uff-2026-2-mbo00039-n1-nd",
+    "courseCode": "MBO00039",
+    "name": "N1/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 16-18, TER 18-20 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00018-n1-na",
+    "courseCode": "MBO00018",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 16-18 (Prática), TER 11-13"
+  },
+  {
+    "id": "uff-2026-2-mbo00018-n1-nb",
+    "courseCode": "MBO00018",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-11 (Prática), TER 11-13"
+  },
+  {
+    "id": "uff-2026-2-mbo00018-n1-nc",
+    "courseCode": "MBO00018",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 11-13, SEX 07-09 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00018-n1-nd",
+    "courseCode": "MBO00018",
+    "name": "N1/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 11-13, SEX 09-11 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mfl00076-n1",
+    "courseCode": "MFL00076",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-13, QUA 10-12"
+  },
+  {
+    "id": "uff-2026-2-mns00046-a1",
+    "courseCode": "MNS00046",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 14-15:30"
+  },
+  {
+    "id": "uff-2026-2-mns00044-aa",
+    "courseCode": "MNS00044",
+    "name": "AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00088-n1-na",
+    "courseCode": "MIP00088",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 14-16, SEX 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00088-n1-nb",
+    "courseCode": "MIP00088",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 14-16, SEX 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mip00088-n1-nc",
+    "courseCode": "MIP00088",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 14-16, SEX 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00040-n1-na",
+    "courseCode": "MBO00040",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 11-12, SEG 14-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00040-n1-nb",
+    "courseCode": "MBO00040",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 11-12, SEG 16-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00040-n1-nc",
+    "courseCode": "MBO00040",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 11-12, QUA 14-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00040-n1-nd",
+    "courseCode": "MBO00040",
+    "name": "N1/ND",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 11-12, QUA 16-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00020-n1-na",
+    "courseCode": "MBO00020",
+    "name": "N1/NA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-11, SEG 14-16 (Prática), QUI 11-13"
+  },
+  {
+    "id": "uff-2026-2-mbo00020-n1-nb",
+    "courseCode": "MBO00020",
+    "name": "N1/NB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-11, QUI 11-13, QUI 14-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mbo00020-n1-nc",
+    "courseCode": "MBO00020",
+    "name": "N1/NC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-11, QUI 11-13, SEX 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00044-a1-ab",
+    "courseCode": "MND00044",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12, QUA 09-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00044-a1-ac",
+    "courseCode": "MND00044",
+    "name": "A1/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12, QUA 14-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00034-a1-ab",
+    "courseCode": "MND00034",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16, TER 16-18 (Prática), QUI 08-10"
+  },
+  {
+    "id": "uff-2026-2-mpt00047-n1",
+    "courseCode": "MPT00047",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 08-10"
+  },
+  {
+    "id": "uff-2026-2-mns00045-a1",
+    "courseCode": "MNS00045",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16:30"
+  },
+  {
+    "id": "uff-2026-2-mnd00042-ab",
+    "courseCode": "MND00042",
+    "name": "AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00046-a1-ab",
+    "courseCode": "MND00046",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10, QUA 10-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mns00047-a1",
+    "courseCode": "MNS00047",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 11-13, QUI 09-11"
+  },
+  {
+    "id": "uff-2026-2-mnd00047-a1-ab",
+    "courseCode": "MND00047",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-15, SEG 15-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00047-a2-ac",
+    "courseCode": "MND00047",
+    "name": "A2/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-10, TER 10-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mns00039-a1",
+    "courseCode": "MNS00039",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-11, QUI 14-17"
+  },
+  {
+    "id": "uff-2026-2-mns00048-a1",
+    "courseCode": "MNS00048",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 11-13"
+  },
+  {
+    "id": "uff-2026-2-mnd00039-a1-ab",
+    "courseCode": "MND00039",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16, TER 16-17 (Prática), QUA 14-16, QUA 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00039-a1-ac",
+    "courseCode": "MND00039",
+    "name": "A1/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16, TER 16-17 (Prática), QUA 14-16, QUA 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gec00040-e2",
+    "courseCode": "GEC00040",
+    "name": "E2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 14-18"
+  },
+  {
+    "id": "uff-2026-2-sse00330-p1",
+    "courseCode": "SSE00330",
+    "name": "P1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 17-20"
+  },
+  {
+    "id": "uff-2026-2-mps00025-a1",
+    "courseCode": "MPS00025",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-17"
+  },
+  {
+    "id": "uff-2026-2-mns00023-a1",
+    "courseCode": "MNS00023",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12, QUI 09-12"
+  },
+  {
+    "id": "uff-2026-2-mnd00040-a1-ab",
+    "courseCode": "MND00040",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16, QUA 16-17 (Prática), SEX 14-16, SEX 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mns00025-a1",
+    "courseCode": "MNS00025",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-17:30"
+  },
+  {
+    "id": "uff-2026-2-mnd00023-a1-ab",
+    "courseCode": "MND00023",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-11, SEG 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00023-a2-ac",
+    "courseCode": "MND00023",
+    "name": "A2/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-11, SEX 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mns00050-aa",
+    "courseCode": "MNS00050",
+    "name": "AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00051-a1-ab",
+    "courseCode": "MND00051",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-16, QUI 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00051-a1-ac",
+    "courseCode": "MND00051",
+    "name": "A1/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-16, QUI 14-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mfl00062-n1",
+    "courseCode": "MFL00062",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12:30"
+  },
+  {
+    "id": "uff-2026-2-mnd00041-a1-ab",
+    "courseCode": "MND00041",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-16, SEG 16-17 (Prática), QUI 14-16, QUI 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00041-a1-ac",
+    "courseCode": "MND00041",
+    "name": "A1/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-16, SEG 16-17 (Prática), QUI 14-16, QUI 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00045-a1-ab",
+    "courseCode": "MND00045",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-17"
+  },
+  {
+    "id": "uff-2026-2-mnd00045-a1-ac",
+    "courseCode": "MND00045",
+    "name": "A1/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-17"
+  },
+  {
+    "id": "uff-2026-2-mnd00045-a1-ad",
+    "courseCode": "MND00045",
+    "name": "A1/AD",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-17"
+  },
+  {
+    "id": "uff-2026-2-mns00024-a1",
+    "courseCode": "MNS00024",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12, QUI 09-12"
+  },
+  {
+    "id": "uff-2026-2-mns00043-a1",
+    "courseCode": "MNS00043",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-17"
+  },
+  {
+    "id": "uff-2026-2-mns00055-todas",
+    "courseCode": "MNS00055",
+    "name": "Todas",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 14-16 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mns00054-a1",
+    "courseCode": "MNS00054",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-12"
+  },
+  {
+    "id": "uff-2026-2-mnd00043-ab",
+    "courseCode": "MND00043",
+    "name": "AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mfl00077-a1",
+    "courseCode": "MFL00077",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 17-18:30"
+  },
+  {
+    "id": "uff-2026-2-mbo00044-f1",
+    "courseCode": "MBO00044",
+    "name": "F1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 16-18"
+  },
+  {
+    "id": "uff-2026-2-mcg00044-a1",
+    "courseCode": "MCG00044",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-18"
+  },
+  {
+    "id": "uff-2026-2-gag00083-a1",
+    "courseCode": "GAG00083",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 14-18"
+  },
+  {
+    "id": "uff-2026-2-gbg00022-b1",
+    "courseCode": "GBG00022",
+    "name": "B1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 16-18"
+  },
+  {
+    "id": "uff-2026-2-mns00042-a1",
+    "courseCode": "MNS00042",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 14-17"
+  },
+  {
+    "id": "uff-2026-2-mmi02014-a1",
+    "courseCode": "MMI02014",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 15:30-17"
+  },
+  {
+    "id": "uff-2026-2-msm01004-a1",
+    "courseCode": "MSM01004",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 13-14"
+  },
+  {
+    "id": "uff-2026-2-mtc00038-f1",
+    "courseCode": "MTC00038",
+    "name": "F1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 09-13"
+  },
+  {
+    "id": "uff-2026-2-mss00045-a1-aa",
+    "courseCode": "MSS00045",
+    "name": "A1/AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 18-18:45, QUI 18:45-20 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mss02019-a1",
+    "courseCode": "MSS02019",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 18-20"
+  },
+  {
+    "id": "uff-2026-2-mss00048-a1",
+    "courseCode": "MSS00048",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-17"
+  },
+  {
+    "id": "uff-2026-2-mzo00079-l1-la",
+    "courseCode": "MZO00079",
+    "name": "L1/LA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 14-16, QUI 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00053-a1-ab",
+    "courseCode": "MND00053",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 14-16, TER 16-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00061-a1-ab",
+    "courseCode": "MND00061",
+    "name": "A1/AB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-15, QUA 15-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00061-a2-ac",
+    "courseCode": "MND00061",
+    "name": "A2/AC",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-15, QUA 15-17 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00054-am",
+    "courseCode": "MND00054",
+    "name": "AM",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-12 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mnd00055-a1",
+    "courseCode": "MND00055",
+    "name": "A1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 11-13"
+  },
+  {
+    "id": "uff-2026-2-gim00044-n1",
+    "courseCode": "GIM00044",
+    "name": "N1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 09-11"
+  },
+  {
+    "id": "uff-2026-2-gim00022-a1-aa",
+    "courseCode": "GIM00022",
+    "name": "A1/AA",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 09-11, TER 11-13 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-gim00022-b1-bb",
+    "courseCode": "GIM00022",
+    "name": "B1/BB",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 14-16, QUA 16-18 (Prática)"
+  },
+  {
+    "id": "uff-2026-2-mem00084-t1",
+    "courseCode": "MEM00084",
+    "name": "T1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 16-18"
+  }
+]

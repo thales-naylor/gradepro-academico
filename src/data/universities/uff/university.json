@@ -1,0 +1,22 @@
+{
+  "id": "uff",
+  "name": "UFF",
+  "shortName": "UFF",
+  "currentTerm": "2026-2",
+  "currentTermLabel": "2026.2",
+  "maxCreditsPerTerm": 32,
+  "defaultCreditsWarning": 26,
+  "availableTerms": [
+    "2026-2"
+  ],
+  "courses": [
+    {
+      "id": "uff-nutricao",
+      "name": "Nutrição",
+      "shortName": "Nutrição (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/uff-nutricao.json"
+    }
+  ]
+}

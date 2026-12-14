@@ -1,0 +1,1292 @@
+{
+  "id": "uff-nutricao",
+  "name": "Nutrição",
+  "shortName": "Nutrição (UFF)",
+  "totalPeriods": 10,
+  "totalCredits": 246,
+  "maxCreditsPerTerm": 32,
+  "defaultCurrentPeriod": 1,
+  "description": "Matriz curricular de Nutrição (UFF) com 59 disciplinas obrigatórias e 85 optativas no catálogo.",
+  "curriculum": [
+    {
+      "courseCode": "MMO00047",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GCM00035",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GET00176",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GBG00100",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "SEN00181",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GSO00171",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00056",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GQO00073",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GCM00036",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GQO00073"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GQA00031",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": [
+        "GQA00030"
+      ]
+    },
+    {
+      "courseCode": "GQA00030",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": [
+        "GQA00031"
+      ]
+    },
+    {
+      "courseCode": "MMO00076",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00051",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00040",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GET00176"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MMO00077",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00041",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00039",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GQA00030",
+        "GQA00031"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MFL00076",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MMO00047",
+        "MMO00076"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GIM00038",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GCM00036"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GSI00318",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00087",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GCM00035",
+        "GCM00036"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00046",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00040"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00044",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00018",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GQA00030",
+        "GQA00031"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00040",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MIP00087"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00034",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MFL00076"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00088",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GCM00035",
+        "GCM00036"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MPT00047",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MMO00077",
+        "MFL00076"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00020",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MBO00018",
+        "MBO00039"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00044",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MBO00018",
+        "MBO00039"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00047",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "GET00176",
+        "MFL00076"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00045",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MBO00040"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00048",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00034"
+      ],
+      "corequisites": [
+        "MND00046"
+      ]
+    },
+    {
+      "courseCode": "MNS00039",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00034"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00046",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00034"
+      ],
+      "corequisites": [
+        "MNS00048"
+      ]
+    },
+    {
+      "courseCode": "MND00042",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00047",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00044"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GEC00040",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "SSE00330",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00023",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "SEN00181",
+        "MNS00045"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00039",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00034",
+        "MPT00047",
+        "MND00046",
+        "MNS00047"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MPS00025",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00051",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MBO00020",
+        "MBO00040"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00025",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "SSE00330"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MFL00062",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MFL00076"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00023",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MBO00018",
+        "MBO00039"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00040",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00039"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00050",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00024",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00023"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00041",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MND00040"
+      ],
+      "corequisites": [
+        "MND00045"
+      ]
+    },
+    {
+      "courseCode": "MND00045",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00039",
+        "MND00040"
+      ],
+      "corequisites": [
+        "MND00041"
+      ]
+    },
+    {
+      "courseCode": "MNS00043",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00039",
+        "MND00039",
+        "MPS00025",
+        "MNS00025"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00055",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00046"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00043",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00054",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00031",
+      "recommendedPeriod": 9,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MMO00047",
+        "GCM00035",
+        "GET00176",
+        "GBG00100",
+        "SEN00181",
+        "GSO00171",
+        "MND00056",
+        "GQO00073",
+        "GCM00036",
+        "GQA00031",
+        "GQA00030",
+        "MMO00076",
+        "MNS00051",
+        "MNS00040",
+        "MMO00077",
+        "MNS00041",
+        "MBO00039",
+        "MFL00076",
+        "GIM00038",
+        "GSI00318",
+        "MIP00087",
+        "MNS00046",
+        "MNS00044",
+        "MBO00018",
+        "MBO00040",
+        "MND00034",
+        "MIP00088",
+        "MPT00047",
+        "MBO00020",
+        "MND00044",
+        "MNS00047",
+        "MNS00045",
+        "MNS00048",
+        "MNS00039",
+        "MND00046",
+        "MND00042",
+        "MND00047",
+        "GEC00040",
+        "SSE00330",
+        "MNS00023",
+        "MND00039",
+        "MPS00025",
+        "MND00051",
+        "MNS00025",
+        "MFL00062",
+        "MND00023",
+        "MND00040",
+        "MNS00050",
+        "MNS00024",
+        "MND00041",
+        "MND00045",
+        "MNS00043",
+        "MNS00055",
+        "MND00043",
+        "MNS00054"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00025",
+      "recommendedPeriod": 9,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MMO00047",
+        "GCM00035",
+        "GET00176",
+        "GBG00100",
+        "SEN00181",
+        "GSO00171",
+        "MND00056",
+        "GQO00073",
+        "GCM00036",
+        "GQA00031",
+        "GQA00030",
+        "MMO00076",
+        "MNS00051",
+        "MNS00040",
+        "MMO00077",
+        "MNS00041",
+        "MBO00039",
+        "MFL00076",
+        "GIM00038",
+        "GSI00318",
+        "MIP00087",
+        "MNS00046",
+        "MNS00044",
+        "MBO00018",
+        "MBO00040",
+        "MND00034",
+        "MIP00088",
+        "MPT00047",
+        "MBO00020",
+        "MND00044",
+        "MNS00047",
+        "MNS00045",
+        "MNS00048",
+        "MNS00039",
+        "MND00046",
+        "MND00042",
+        "MND00047",
+        "GEC00040",
+        "SSE00330",
+        "MNS00023",
+        "MND00039",
+        "MPS00025",
+        "MND00051",
+        "MNS00025",
+        "MFL00062",
+        "MND00023",
+        "MND00040",
+        "MNS00050",
+        "MNS00024",
+        "MND00041",
+        "MND00045",
+        "MNS00043",
+        "MNS00055",
+        "MND00043",
+        "MNS00054"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00030",
+      "recommendedPeriod": 10,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MMO00047",
+        "GCM00035",
+        "GET00176",
+        "GBG00100",
+        "SEN00181",
+        "GSO00171",
+        "MND00056",
+        "GQO00073",
+        "GCM00036",
+        "GQA00031",
+        "GQA00030",
+        "MMO00076",
+        "MNS00051",
+        "MNS00040",
+        "MMO00077",
+        "MNS00041",
+        "MBO00039",
+        "MFL00076",
+        "GIM00038",
+        "GSI00318",
+        "MIP00087",
+        "MNS00046",
+        "MNS00044",
+        "MBO00018",
+        "MBO00040",
+        "MND00034",
+        "MIP00088",
+        "MPT00047",
+        "MBO00020",
+        "MND00044",
+        "MNS00047",
+        "MNS00045",
+        "MNS00048",
+        "MNS00039",
+        "MND00046",
+        "MND00042",
+        "MND00047",
+        "GEC00040",
+        "SSE00330",
+        "MNS00023",
+        "MND00039",
+        "MPS00025",
+        "MND00051",
+        "MNS00025",
+        "MFL00062",
+        "MND00023",
+        "MND00040",
+        "MNS00050",
+        "MNS00024",
+        "MND00041",
+        "MND00045",
+        "MNS00043",
+        "MNS00055",
+        "MND00043",
+        "MNS00054",
+        "MNS00031",
+        "MND00025"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00057",
+      "recommendedPeriod": 10,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MNS00055"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGJ00026",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00036",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGE00142",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MZO00079",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00042",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00049",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00053",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GQA00032",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GQA00033",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00032",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GIM00019",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GAP00141",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GAP00112",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00035",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00048",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGJ00019",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00012",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGJ00034",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00056",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [
+        "MNS00047"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGJ00021",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00005",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MMI03015",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "DCJ00005",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "STT00081",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00004",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00003",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00059",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00033",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MFL00054",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GGJ00018",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00106",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00044",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00052",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00030",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00001",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGM03015",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGM03017",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGM03018",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00060",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00062",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00068",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "STA00128",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GEC00053",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00034",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GLC00292",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MEM02021",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GSO04005",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00065",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MBO00023",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00049",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MMI02014",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "STC00074",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00032",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00038",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00053",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00067",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MGN00002",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00054",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [
+        "MND00034",
+        "MNS00047"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GBG00022",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MSM01004",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MIP00066",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00029",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00028",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00058",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MNS00057",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MFL00077",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00050",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MTA00020",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00061",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GET00058",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00027",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MAF00044",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MPS00021",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MFL00069",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MND00055",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "SSE00227",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GIM00044",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MCG00044",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GAG00083",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MTC00038",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MSS00045",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MSS02019",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MSS00048",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "GIM00022",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MEM00084",
+      "recommendedPeriod": 6,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": []
+    }
+  ]
+}
