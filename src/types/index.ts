@@ -143,8 +143,15 @@ export interface AppSettings {
   /** Visual color palette (each supports both light and dark modes) */
   themePalette?: ThemePalette;
   showSaturday: boolean;
-  /** Whether the retractable left sidebar starts open by default (default: true) */
+  /** Whether the retractable left sidebar starts open by default (default: false) */
   sidebarDefaultOpen?: boolean;
+  /** Whether the first-time onboarding wizard has been completed or skipped */
+  onboardingCompleted?: boolean;
+  /** Which inline tutorial guides the user has dismissed */
+  dismissedGuides?: {
+    flowchart?: boolean;
+    planner?: boolean;
+  };
   /** Global & multi-period prohibited time blocks (independent of individual scenarios) */
   blockedSlots?: BlockedSlot[];
   autoBalanceConfig?: Partial<AutoBalanceConfig>;
@@ -198,4 +205,4 @@ export interface UserProfileBackupFile {
   profile: UserProfileData;
 }
 
-export type ActiveTab = 'flowchart' | 'plan' | 'schedule' | 'classes';
+export type ActiveTab = 'flowchart' | 'plan' | 'classes';

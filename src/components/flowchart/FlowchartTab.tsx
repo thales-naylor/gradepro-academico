@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Flame, GitBranch, Pin, Plus, Search, Star, X } from 'lucide-react';
+import {
+  ArrowRight,
+  Flame,
+  GitBranch,
+  HelpCircle,
+  Lightbulb,
+  Pin,
+  Plus,
+  Search,
+  Star,
+  X,
+} from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, CourseCategory, CourseStatus } from '../../types';
 import {
@@ -22,10 +33,24 @@ export const FlowchartTab: React.FC = () => {
     state,
     activeCatalog,
     activeScenario,
+    setActiveTab,
+    setPlanSubView,
+    openOnboarding,
     openAiHub,
+    updateSettings,
     cycleCourseStatus,
     jumpToCourseClasses,
   } = useAppState();
+
+  const guideDismissed = Boolean(state.settings.dismissedGuides?.flowchart);
+  const dismissGuide = () =>
+    updateSettings({
+      dismissedGuides: { ...(state.settings.dismissedGuides ?? {}), flowchart: true },
+    });
+  const reopenGuide = () =>
+    updateSettings({
+      dismissedGuides: { ...(state.settings.dismissedGuides ?? {}), flowchart: false },
+    });
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CourseCategory | 'all'>('all');
@@ -177,6 +202,82 @@ export const FlowchartTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
+      {/* Step 1 Guided Banner for New / Returning Users */}
+      {!guideDismissed ? (
+        <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/8 dark:bg-indigo-500/12 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <Lightbulb className="w-4 h-4" />
+            </div>
+            <div className="space-y-1 text-xs">
+              <div className="font-semibold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-2">
+                <span>
+                  Passo 1 de 2 — Confira seu Fluxograma ({state.settings.currentPeriod}º período)
+                </span>
+                <button
+                  type="button"
+                  onClick={openOnboarding}
+                  className="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  (trocar curso ou período)
+                </button>
+              </div>
+              <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                <strong>Clique em qualquer matéria</strong> para alternar entre{' '}
+                <em>Pendente → Cursando → Concluída</em>. Se quiser ver a cadeia de pré-requisitos,{' '}
+                <strong>pause o mouse ou clique com o botão direito</strong> no card. Quando estiver
+                certinho, avance para montar sua grade!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setPlanSubView('semesters');
+                setActiveTab('plan');
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer transition-colors"
+            >
+              Próximo passo: Planejar Semestres
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={dismissGuide}
+              title="Ocultar guia (pode reabrir no botão ?)"
+              className="p-1.5 rounded-lg text-zinc-500 hover:bg-indigo-500/15 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={reopenGuide}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            Como funciona esta tela?
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setPlanSubView('semesters');
+              setActiveTab('plan');
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer transition-colors"
+          >
+            Próximo passo: Planejar Semestres
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
+
       <ProgressDashboard
         creditSummary={creditSummary}
         forecast={forecast}

@@ -22,9 +22,13 @@ import {
 
 interface CourseCatalogModalProps {
   onClose: () => void;
+  initialCreateMode?: boolean;
 }
 
-export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({ onClose }) => {
+export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
+  onClose,
+  initialCreateMode = false,
+}) => {
   const {
     catalogs,
     activeCatalog,
@@ -34,7 +38,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({ onClose 
     pushToast,
   } = useAppState();
 
-  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [showCreateForm, setShowCreateForm] = useState(initialCreateMode);
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
   const [totalPeriods, setTotalPeriods] = useState(8);

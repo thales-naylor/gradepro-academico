@@ -1,15 +1,37 @@
 import React from 'react';
 import { ClassOffersTab } from './components/classes/ClassOffersTab';
 import { FlowchartTab } from './components/flowchart/FlowchartTab';
+import { CourseCatalogModal } from './components/layout/CourseCatalogModal';
 import { Header } from './components/layout/Header';
+import { OnboardingScreen } from './components/layout/OnboardingScreen';
 import { SideDrawer } from './components/layout/SideDrawer';
 import { ToastContainer } from './components/layout/ToastContainer';
-import { ScheduleGridTab } from './components/planner/ScheduleGridTab';
 import { SemesterPlanTab } from './components/planner/SemesterPlanTab';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 
 const MainShell: React.FC = () => {
-  const { activeTab } = useAppState();
+  const {
+    activeTab,
+    showOnboarding,
+    catalogModalOpen,
+    catalogModalInitialCreate,
+    setCatalogModalOpen,
+  } = useAppState();
+
+  if (showOnboarding) {
+    return (
+      <>
+        <OnboardingScreen />
+        {catalogModalOpen && (
+          <CourseCatalogModal
+            initialCreateMode={catalogModalInitialCreate}
+            onClose={() => setCatalogModalOpen(false)}
+          />
+        )}
+        <ToastContainer />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 transition-colors flex flex-col">
@@ -22,7 +44,6 @@ const MainShell: React.FC = () => {
           <div className="max-w-[1680px] mx-auto">
             {activeTab === 'flowchart' && <FlowchartTab />}
             {activeTab === 'plan' && <SemesterPlanTab />}
-            {activeTab === 'schedule' && <ScheduleGridTab />}
             {activeTab === 'classes' && <ClassOffersTab />}
           </div>
         </main>

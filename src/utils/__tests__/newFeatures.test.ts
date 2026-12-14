@@ -846,5 +846,30 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
       expect(parsedExample.data.courses.length).toBeGreaterThanOrEqual(2);
       expect(parsedExample.data.classOffers.length).toBeGreaterThanOrEqual(2);
     }
+
+    // Automatically removes trailing empty unlocked semesters when shortening an existing plan
+    const bloatedBase = {
+      id: 'sc-bloated',
+      name: 'Longo',
+      semesters: ['2026.2', '2027.1', '2027.2', '2028.1', '2028.2'].map((term, i) => ({
+        id: `sem-${i}`,
+        termCode: term,
+        periodNumber: i + 3,
+        label: `${term} (${i + 3}º Período)`,
+        selectedCourses: i < 4 ? [{ courseCode: fourEasy[i].code, classOfferId: null }] : [],
+        blockedSlots: [],
+      })),
+    };
+
+    const tightened = generateBalancedScenario(fourEasy, settings, {
+      baseScenario: bloatedBase,
+      scopeMode: 'respect_pinned',
+      targetGraduationTerm: '2026.2',
+      maxCoursesPerSemester: 6,
+      respectSchedules: false,
+    });
+    expect(tightened.scenario.semesters).toHaveLength(1);
+    expect(tightened.scenario.semesters[0].termCode).toBe('2026.2');
+    expect(tightened.scenario.semesters[0].selectedCourses).toHaveLength(4);
   });
 });

@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import {
   BookOpen,
   Clock,
+  Compass,
   Download,
   FileJson,
   FileText,
@@ -31,7 +32,8 @@ export const SideDrawer: React.FC = () => {
     setActiveTab,
     sidebarOpen,
     setSidebarOpen,
-    setCatalogModalOpen,
+    openCatalogModal,
+    openOnboarding,
     openAiHub,
     updateSettings,
     exportBackup,
@@ -144,11 +146,22 @@ export const SideDrawer: React.FC = () => {
                   type="button"
                   onClick={() => {
                     closeOnMobile();
-                    setCatalogModalOpen(true);
+                    openCatalogModal(false);
                   }}
                   className="w-full py-1.5 px-2.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
                 >
                   Trocar / Cadastrar Curso
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    closeOnMobile();
+                    openOnboarding();
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer transition-colors"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  Reabrir Assistente Inicial
                 </button>
               </div>
 

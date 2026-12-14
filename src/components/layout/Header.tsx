@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  CalendarDays,
-  Columns3,
+  CalendarRange,
   GitBranch,
   GraduationCap,
   Moon,
@@ -20,21 +19,15 @@ import { ThemeSelector } from './ThemeSelector';
 const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
     id: 'flowchart',
-    label: '1. Fluxograma',
-    shortLabel: 'Fluxograma',
+    label: '1. Meu Progresso',
+    shortLabel: '1. Progresso',
     icon: <GitBranch className="w-3.5 h-3.5" />,
   },
   {
     id: 'plan',
-    label: '2. Plano de Semestres',
-    shortLabel: 'Semestres',
-    icon: <Columns3 className="w-3.5 h-3.5" />,
-  },
-  {
-    id: 'schedule',
-    label: '3. Grade Horária',
-    shortLabel: 'Grade',
-    icon: <CalendarDays className="w-3.5 h-3.5" />,
+    label: '2. Planejar & Horários',
+    shortLabel: '2. Planejar',
+    icon: <CalendarRange className="w-3.5 h-3.5" />,
   },
 ];
 
@@ -47,6 +40,7 @@ export const Header: React.FC = () => {
     sidebarOpen,
     toggleSidebar,
     catalogModalOpen,
+    catalogModalInitialCreate,
     setCatalogModalOpen,
     aiHubTab,
     closeAiHub,
@@ -197,7 +191,12 @@ export const Header: React.FC = () => {
         </div>
       </header>
 
-      {catalogModalOpen && <CourseCatalogModal onClose={() => setCatalogModalOpen(false)} />}
+      {catalogModalOpen && (
+        <CourseCatalogModal
+          initialCreateMode={catalogModalInitialCreate}
+          onClose={() => setCatalogModalOpen(false)}
+        />
+      )}
       {aiHubTab && <AiHubModal initialTab={aiHubTab} onClose={closeAiHub} />}
     </>
   );

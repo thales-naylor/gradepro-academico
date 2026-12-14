@@ -483,6 +483,22 @@ function writeSeparatedStorage(profile: UserProfileData): void {
   );
 }
 
+export function hasSavedUserProfile(catalogId?: string): boolean {
+  try {
+    const targetCatalogId = normalizeCatalogId(catalogId ?? getActiveCatalogId());
+    const keys = getProfileStorageKeys(targetCatalogId);
+    if (localStorage.getItem(keys.primary) || localStorage.getItem(keys.backup)) {
+      return true;
+    }
+    if (isDefaultCatalogId(targetCatalogId) && localStorage.getItem(STORAGE_KEY)) {
+      return true;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
+
 export function loadAppState(catalogId?: string): AppState {
   const targetCatalogId = normalizeCatalogId(catalogId ?? getActiveCatalogId());
   const keys = getProfileStorageKeys(targetCatalogId);

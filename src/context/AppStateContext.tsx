@@ -42,6 +42,7 @@ import {
   clampDifficulty,
   clearCatalogOverridesKeepingUser,
   createBackupPayload,
+  hasSavedUserProfile,
   loadAppState,
   parseBackupPayload,
   saveAppState,
@@ -76,11 +77,24 @@ interface AppStateContextValue {
   activeScenario: Scenario;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  planSubView: 'semesters' | 'schedule';
+  setPlanSubView: (view: 'semesters' | 'schedule') => void;
+  showOnboarding: boolean;
+  openOnboarding: () => void;
+  skipOnboarding: () => void;
+  applyOnboardingSetup: (input: {
+    catalogId: string;
+    currentPeriod: number;
+    currentSemesterLabel: string;
+    autoFillIdealProgress: boolean;
+  }) => void;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
   catalogModalOpen: boolean;
+  catalogModalInitialCreate: boolean;
   setCatalogModalOpen: (open: boolean) => void;
+  openCatalogModal: (startCreate?: boolean) => void;
   aiHubTab: AiHubInitialTab | null;
   openAiHub: (tab?: AiHubInitialTab) => void;
   closeAiHub: () => void;
@@ -204,14 +218,32 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [catalogs, setCatalogs] = useState<CourseCatalog[]>(() => getAllCatalogs());
-  const [state, setState] = useState<AppState>(() => loadAppState());
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    const hasSaved = hasSavedUserProfile();
+    if (!hasSaved) return true;
+    const loaded = loadAppState();
+    return loaded.settings.onboardingCompleted === false;
+  });
+  const [state, setState] = useState<AppState>(() => {
+    const hasSaved = hasSavedUserProfile();
+    const loaded = loadAppState();
+    if (!hasSaved && loaded.settings.onboardingCompleted === undefined) {
+      return {
+        ...loaded,
+        settings: { ...loaded.settings, onboardingCompleted: false },
+      };
+    }
+    return loaded;
+  });
   const [activeTab, setActiveTab] = useState<ActiveTab>('flowchart');
+  const [planSubView, setPlanSubView] = useState<'semesters' | 'schedule'>('semesters');
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     const initial = loadAppState().settings.sidebarDefaultOpen;
     if (typeof initial === 'boolean') return initial;
     return false;
   });
   const [catalogModalOpen, setCatalogModalOpen] = useState<boolean>(false);
+  const [catalogModalInitialCreate, setCatalogModalInitialCreate] = useState<boolean>(false);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
@@ -372,9 +404,118 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setAiHubTab(null);
   }, []);
 
+  const openCatalogModal = useCallback((startCreate = false) => {
+    setCatalogModalInitialCreate(startCreate);
+    setCatalogModalOpen(true);
+  }, []);
+
+  const openOnboarding = useCallback(() => {
+    setShowOnboarding(true);
+  }, []);
+
+  const skipOnboarding = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      settings: {
+        ...prev.settings,
+        onboardingCompleted: true,
+      },
+    }));
+    setShowOnboarding(false);
+  }, []);
+
+  const applyOnboardingSetup = useCallback(
+    (input: {
+      catalogId: string;
+      currentPeriod: number;
+      currentSemesterLabel: string;
+      autoFillIdealProgress: boolean;
+    }) => {
+      const targetId = input.catalogId || DEFAULT_CATALOG_ID;
+      const period = Math.max(1, Math.min(16, Math.round(input.currentPeriod) || 1));
+      const semLabel = input.currentSemesterLabel.trim() || state.settings.currentSemesterLabel;
+      const targetCatalog = getCatalogById(targetId);
+
+      // Load fresh base or switch to chosen catalog
+      setActiveCatalogId(targetId);
+      const baseState =
+        (state.catalogId ?? DEFAULT_CATALOG_ID) === targetId
+          ? state
+          : loadAppState(targetId);
+
+      const nextCourses: Course[] = input.autoFillIdealProgress
+        ? baseState.courses.map((c) => {
+            const status: CourseStatus =
+              c.recommendedPeriod < period
+                ? 'concluida'
+                : c.recommendedPeriod === period
+                  ? 'cursando'
+                  : 'pendente';
+            return { ...c, status };
+          })
+        : baseState.courses.map((c) => ({ ...c, status: 'pendente' as CourseStatus }));
+
+      // Build clean initial upcoming semester matching the student's current period
+      const nextTerm = nextTermCode(semLabel);
+      const nextPeriodNum = period + 1;
+      const recommendedNextCourses = nextCourses
+        .filter((c) => c.status === 'pendente' && c.recommendedPeriod === nextPeriodNum)
+        .map((c) => ({ courseCode: c.code, classOfferId: null }));
+
+      const freshScenario: Scenario = {
+        id: uid('scenario'),
+        name: 'Plano Principal',
+        semesters: [
+          {
+            id: uid('sem'),
+            termCode: nextTerm,
+            periodNumber: nextPeriodNum,
+            label: `${nextTerm} (${nextPeriodNum}º Período)`,
+            selectedCourses: recommendedNextCourses,
+            blockedSlots: [],
+          },
+        ],
+      };
+
+      const updated: AppState = {
+        ...baseState,
+        catalogId: targetId,
+        courses: nextCourses,
+        scenarios: [freshScenario],
+        activeScenarioId: freshScenario.id,
+        settings: {
+          ...baseState.settings,
+          currentPeriod: period,
+          currentSemesterLabel: semLabel,
+          maxCoursePeriods:
+            baseState.settings.maxCoursePeriods ?? targetCatalog.totalPeriods * 2,
+          onboardingCompleted: true,
+          dismissedGuides: {},
+        },
+      };
+
+      setState(updated);
+      setShowOnboarding(false);
+      setActiveTab('flowchart');
+      setPlanSubView('semesters');
+      setLastPostponeImpact(null);
+      setLastBalanceUndoSnapshot(null);
+
+      pushToast({
+        title: `Tudo pronto para o ${period}º período!`,
+        description: input.autoFillIdealProgress
+          ? 'Ajuste no Fluxograma qualquer matéria diferente da grade ideal e avance para planejar.'
+          : 'Clique nas matérias do Fluxograma para marcar o que já cursou.',
+        tone: 'success',
+      });
+    },
+    [state, pushToast]
+  );
+
   const jumpToSemesterBuilder = useCallback((semesterId: string) => {
     setFocusedSemesterForBuilder(semesterId);
-    setActiveTab('schedule');
+    setPlanSubView('schedule');
+    setActiveTab('plan');
   }, []);
 
   const setCourseStatus = useCallback(
@@ -1474,11 +1615,19 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     activeScenario,
     activeTab,
     setActiveTab,
+    planSubView,
+    setPlanSubView,
+    showOnboarding,
+    openOnboarding,
+    skipOnboarding,
+    applyOnboardingSetup,
     sidebarOpen,
     setSidebarOpen,
     toggleSidebar,
     catalogModalOpen,
+    catalogModalInitialCreate,
     setCatalogModalOpen,
+    openCatalogModal,
     aiHubTab,
     openAiHub,
     closeAiHub,

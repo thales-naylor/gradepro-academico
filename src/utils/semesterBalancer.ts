@@ -933,6 +933,19 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     periodNum++;
   }
 
+  // Automatically remove trailing empty unlocked semesters (e.g. when shortening graduation
+  // from 2030.2 to 2029.2 against an existing scenario).
+  if (scopeMode !== 'selected_semesters') {
+    while (
+      semesters.length > 1 &&
+      semesters[semesters.length - 1].selectedCourses.length === 0 &&
+      !semesters[semesters.length - 1].locked
+    ) {
+      semesters.pop();
+      semesterDifficultyTotals.pop();
+    }
+  }
+
   return {
     scenario: {
       id: uid('scenario-bal'),
