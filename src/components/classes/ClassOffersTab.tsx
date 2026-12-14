@@ -38,12 +38,16 @@ export const ClassOffersTab: React.FC = () => {
   const [selectedCode, setSelectedCode] = useState<string>(
     focusedCourseForClasses ?? state.courses[0]?.code ?? ''
   );
+  const [mobileDetailOpen, setMobileDetailOpen] = useState<boolean>(
+    Boolean(focusedCourseForClasses)
+  );
   const [editingOffer, setEditingOffer] = useState<ClassOffer | null | undefined>(undefined);
   const [hoveredOfferId, setHoveredOfferId] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusedCourseForClasses) {
       setSelectedCode(focusedCourseForClasses);
+      setMobileDetailOpen(true);
       setFocusedCourseForClasses(null);
     }
   }, [focusedCourseForClasses, setFocusedCourseForClasses]);
@@ -107,8 +111,12 @@ export const ClassOffersTab: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      {/* Left Sidebar: Course Selector */}
-      <div className="lg:col-span-4 xl:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 flex flex-col max-h-[calc(100vh-140px)]">
+      {/* Left Sidebar: Course Selector (Master view on mobile < lg) */}
+      <div
+        className={`${
+          mobileDetailOpen ? 'hidden lg:flex' : 'flex'
+        } lg:col-span-4 xl:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 flex-col max-h-[calc(100dvh-210px)] lg:max-h-[calc(100vh-140px)]`}
+      >
         <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
@@ -145,8 +153,11 @@ export const ClassOffersTab: React.FC = () => {
               <button
                 key={c.code}
                 type="button"
-                onClick={() => setSelectedCode(c.code)}
-                className={`w-full text-left px-3 py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                onClick={() => {
+                  setSelectedCode(c.code);
+                  setMobileDetailOpen(true);
+                }}
+                className={`w-full text-left px-3 py-3 lg:py-2.5 flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   isSelected
                     ? 'bg-indigo-500/10 border-l-2 border-indigo-500'
                     : 'hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
@@ -178,8 +189,27 @@ export const ClassOffersTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Content: Offers for Selected Course */}
-      <div className="lg:col-span-8 xl:col-span-9 space-y-4">
+      {/* Main Content: Offers for Selected Course (Detail view on mobile < lg) */}
+      <div
+        className={`${
+          mobileDetailOpen ? 'block' : 'hidden lg:block'
+        } lg:col-span-8 xl:col-span-9 space-y-4`}
+      >
+        {/* Mobile Back to Course List Bar */}
+        <div className="lg:hidden flex items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileDetailOpen(false)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            Todas as disciplinas
+          </button>
+          <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+            {courseOffers.length} turma(s)
+          </span>
+        </div>
+
         {selectedCourse && (
           <>
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-4 flex flex-wrap items-center justify-between gap-3">

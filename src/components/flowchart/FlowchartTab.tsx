@@ -9,6 +9,7 @@ import {
   Pin,
   Plus,
   Search,
+  SlidersHorizontal,
   Star,
   X,
 } from 'lucide-react';
@@ -69,6 +70,17 @@ export const FlowchartTab: React.FC = () => {
   const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
   const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
   const [electivesDrawerOpen, setElectivesDrawerOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [activeMobilePeriod, setActiveMobilePeriod] = useState<number>(
+    state.settings.currentPeriod || 1
+  );
+  const periodColumnRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+
+  const jumpToMobilePeriod = (period: number) => {
+    setActiveMobilePeriod(period);
+    const el = periodColumnRefs.current.get(period);
+    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  };
 
   const hoverEnterTimerRef = useRef<number | null>(null);
   const hoverLeaveTimerRef = useRef<number | null>(null);
@@ -227,9 +239,9 @@ export const FlowchartTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Step 1 Guided Banner for New / Returning Users */}
+      {/* Step 1 Guided Banner for New / Returning Users (hidden on mobile to keep courses visible immediately) */}
       {!guideDismissed ? (
-        <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/8 dark:bg-indigo-500/12 px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="hidden sm:flex rounded-xl border border-indigo-500/35 bg-indigo-500/8 dark:bg-indigo-500/12 px-4 py-3 flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
               <Lightbulb className="w-4 h-4" />
@@ -287,7 +299,7 @@ export const FlowchartTab: React.FC = () => {
           </div>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="hidden sm:flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -327,24 +339,52 @@ export const FlowchartTab: React.FC = () => {
       />
 
       {/* Filter & Legend Toolbar */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
-          <div className="relative flex-1 min-w-[200px] max-w-xs">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 p-2.5 sm:p-3 space-y-2.5 md:space-y-0 md:flex md:flex-wrap md:items-center md:justify-between md:gap-3">
+        {/* Primary Row (always visible on mobile & desktop) */}
+        <div className="flex items-center gap-2 md:flex-1 md:min-w-[260px]">
+          <div className="relative flex-1 md:min-w-[200px] md:max-w-xs">
             <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar código ou disciplina..."
-              className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+              placeholder="Buscar disciplina..."
+              className="w-full pl-8 pr-3 py-1.5 min-h-[38px] md:min-h-0 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
             />
           </div>
 
+          {/* Mobile compact Filtros toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className={`md:hidden inline-flex items-center gap-1.5 px-2.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+              mobileFiltersOpen || categoryFilter !== 'all' || statusFilter !== 'all'
+                ? 'border-indigo-500 bg-indigo-500/12 text-indigo-700 dark:text-indigo-300'
+                : 'border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-200'
+            }`}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            Filtros
+          </button>
+
+          {/* Mobile quick Electives access */}
+          {catalogElectives.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setElectivesDrawerOpen(true)}
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold border border-sky-500/45 bg-sky-500/12 text-sky-700 dark:text-sky-300 cursor-pointer shrink-0"
+            >
+              <BookMarked className="w-3.5 h-3.5" />
+              <span>{chosenElectivesCount}</span>
+            </button>
+          )}
+
+          {/* Desktop inline selects */}
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value as CourseCategory | 'all')}
             aria-label="Filtrar por categoria"
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+            className="hidden md:block px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
           >
             <option value="all">Todas categorias</option>
             <option value="obrigatoria">Obrigatórias</option>
@@ -357,7 +397,7 @@ export const FlowchartTab: React.FC = () => {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as CourseStatus | 'all')}
             aria-label="Filtrar por status"
-            className="px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+            className="hidden md:block px-2.5 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
           >
             <option value="all">Todos os status</option>
             <option value="concluida">Concluída</option>
@@ -368,7 +408,7 @@ export const FlowchartTab: React.FC = () => {
           <button
             type="button"
             onClick={() => setHighlightCritical((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+            className={`hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
               highlightCritical
                 ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
                 : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
@@ -379,7 +419,85 @@ export const FlowchartTab: React.FC = () => {
           </button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Collapsible Mobile Filter & Tools Drawer */}
+        {mobileFiltersOpen && (
+          <div className="md:hidden pt-2 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value as CourseCategory | 'all')}
+                aria-label="Filtrar por categoria"
+                className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+              >
+                <option value="all">Todas categorias</option>
+                <option value="obrigatoria">Obrigatórias</option>
+                <option value="restrita">Esc. Restrita</option>
+                <option value="condicionada">Esc. Condicionada</option>
+                <option value="livre">Esc. Livre</option>
+              </select>
+
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as CourseStatus | 'all')}
+                aria-label="Filtrar por status"
+                className="w-full px-2.5 py-2 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200"
+              >
+                <option value="all">Todos status</option>
+                <option value="concluida">Concluída</option>
+                <option value="cursando">Cursando</option>
+                <option value="pendente">Pendente</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setHighlightCritical((v) => !v)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer ${
+                  highlightCritical
+                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-700 dark:text-amber-300'
+                    : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400'
+                }`}
+              >
+                <Flame className="w-3.5 h-3.5" />
+                Caminho Crítico
+              </button>
+              <button
+                type="button"
+                onClick={() => setDifficultyModalOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              >
+                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                Calibrar ★
+              </button>
+              <button
+                type="button"
+                onClick={() => setPrereqManagerOpen(true)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              >
+                <GitBranch className="w-3.5 h-3.5 text-amber-500" />
+                Pré-req
+              </button>
+              <button
+                type="button"
+                onClick={() => setEditingCourse(null)}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Nova
+              </button>
+              <button
+                type="button"
+                onClick={openOnboarding}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 text-indigo-600 dark:text-indigo-400 cursor-pointer"
+              >
+                Trocar curso/período
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="hidden md:flex flex-wrap items-center gap-3">
           {/* Compact Legend */}
           <div className="hidden xl:flex items-center gap-3 text-[11px] text-zinc-500 dark:text-zinc-400">
             <span className="flex items-center gap-1">
@@ -486,9 +604,36 @@ export const FlowchartTab: React.FC = () => {
         </div>
       )}
 
-      {/* 10-Period Horizontal Flowchart */}
+      {/* Mobile Period Jump Pills (< md) */}
+      <div className="md:hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-1 px-1">
+        {periods.map((period) => {
+          const allInPeriod = flowchartCourses.filter((c) => c.recommendedPeriod === period);
+          const allDone =
+            allInPeriod.length > 0 && allInPeriod.every((c) => c.status === 'concluida');
+          const isCurrent = period === state.settings.currentPeriod;
+          const isSelected = activeMobilePeriod === period;
+          return (
+            <button
+              key={period}
+              type="button"
+              onClick={() => jumpToMobilePeriod(period)}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                isSelected
+                  ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                  : allDone
+                    ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                    : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300'
+              }`}
+            >
+              {period}º{allDone ? ' ✓' : isCurrent ? ' Atual' : ''}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Horizontal Flowchart (Snap Carousel on Mobile, Multi-column on Desktop) */}
       <div
-        className="overflow-x-auto pb-3"
+        className="overflow-x-auto pb-3 snap-x snap-mandatory md:snap-none"
         onClick={(e) => {
           if (pinnedCode && !(e.target as HTMLElement).closest('.gp-course-card')) {
             setPinnedCode(null);
@@ -507,7 +652,11 @@ export const FlowchartTab: React.FC = () => {
             return (
               <div
                 key={period}
-                className="w-60 shrink-0 flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-100/60 dark:bg-zinc-900/40 p-2.5"
+                ref={(el) => {
+                  if (el) periodColumnRefs.current.set(period, el);
+                  else periodColumnRefs.current.delete(period);
+                }}
+                className="w-[86vw] max-w-[330px] sm:w-64 md:w-60 shrink-0 snap-center md:snap-align-none flex flex-col rounded-xl border border-zinc-200 dark:border-zinc-800/90 bg-zinc-100/60 dark:bg-zinc-900/40 p-2.5"
               >
                 <div className="flex items-center justify-between px-1 pb-2 mb-2 border-b border-zinc-200 dark:border-zinc-800">
                   <div>

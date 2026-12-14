@@ -251,16 +251,38 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
 
   useEffect(() => {
     if (!dragState) return;
-    const onMouseUp = () => {
+    const onPointerMove = (e: PointerEvent) => {
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(
+        '[data-paint-cell="offer"]'
+      );
+      if (!el) return;
+      const dIdx = Number(el.dataset.dayIdx);
+      const rIdx = Number(el.dataset.rowIdx);
+      if (Number.isInteger(dIdx) && Number.isInteger(rIdx)) {
+        setDragState((prev) =>
+          prev && (prev.curDayIdx !== dIdx || prev.curRowIdx !== rIdx)
+            ? { ...prev, curDayIdx: dIdx, curRowIdx: rIdx }
+            : prev
+        );
+      }
+    };
+    const onPointerUp = () => {
       setSlots(cellMapToSlots(effectiveCellMap));
       setDragState(null);
       setFormError('');
     };
-    window.addEventListener('mouseup', onMouseUp);
-    return () => window.removeEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    };
   }, [dragState, effectiveCellMap]);
 
-  const handleCellMouseDown = (dayIdx: number, rowIdx: number, e: React.MouseEvent) => {
+  const handleCellPointerDown = (dayIdx: number, rowIdx: number, e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     const day = days[dayIdx];
     const startMin = rowStarts[rowIdx];
@@ -276,7 +298,7 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
     });
   };
 
-  const handleCellMouseEnter = (dayIdx: number, rowIdx: number) => {
+  const handleCellPointerEnter = (dayIdx: number, rowIdx: number) => {
     if (!dragState) return;
     setDragState((prev) =>
       prev ? { ...prev, curDayIdx: dayIdx, curRowIdx: rowIdx } : null
@@ -388,18 +410,18 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col rounded-none sm:rounded-2xl border-0 sm:border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 dark:border-zinc-800">
-          <div>
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">
               {isNew ? `Nova Turma — ${courseCode}` : `Editar ${offer.name} — ${courseCode}`}
             </h2>
             <p className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
               <MousePointerClick className="w-3 h-3 shrink-0" />
-              Escolha o pincel (Teórica / Prática / Lab) e arraste o mouse direto na grade.
+              Escolha o pincel (Teórica / Prática / Lab) e toque ou arraste na grade.
             </p>
           </div>
           <button
@@ -568,10 +590,10 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
             </div>
 
             {/* Interactive Drag-to-Paint Schedule Grid */}
-            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden select-none">
+            <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden touch-paint-grid">
               <div
                 className="grid border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60"
-                style={{ gridTemplateColumns: `60px repeat(${days.length}, minmax(0, 1fr))` }}
+                style={{ gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))` }}
               >
                 <div className="py-1.5 text-[10px] font-mono text-zinc-400 text-center border-r border-zinc-200 dark:border-zinc-800">
                   Hora
@@ -598,7 +620,7 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
                           : 'border-zinc-100 dark:border-zinc-800/40'
                       }`}
                       style={{
-                        gridTemplateColumns: `60px repeat(${days.length}, minmax(0, 1fr))`,
+                        gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))`,
                       }}
                     >
                       <div className="px-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums text-center border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/30 flex items-center justify-center">
@@ -615,10 +637,13 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
                         return (
                           <div
                             key={day}
-                            onMouseDown={(e) => handleCellMouseDown(dayIdx, rowIdx, e)}
-                            onMouseEnter={() => handleCellMouseEnter(dayIdx, rowIdx)}
+                            data-paint-cell="offer"
+                            data-day-idx={dayIdx}
+                            data-row-idx={rowIdx}
+                            onPointerDown={(e) => handleCellPointerDown(dayIdx, rowIdx, e)}
+                            onPointerEnter={() => handleCellPointerEnter(dayIdx, rowIdx)}
                             className={`border-r last:border-r-0 border-zinc-200/70 dark:border-zinc-800/70 cursor-crosshair transition-colors flex items-center justify-center px-1 overflow-hidden ${
-                              stepMinutes === 60 ? 'h-6' : 'h-4.5'
+                              stepMinutes === 60 ? 'h-8 sm:h-6' : 'h-6 sm:h-4.5'
                             } ${
                               paintedType
                                 ? BRUSH_META[paintedType].cellCls

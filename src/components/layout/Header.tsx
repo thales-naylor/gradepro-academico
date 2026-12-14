@@ -86,7 +86,7 @@ export const Header: React.FC = () => {
                     : 'Abrir menu lateral (Curso, Catálogo de Turmas, IA, Configurações e Backup)'
                 }
                 aria-label={sidebarOpen ? 'Recolher barra lateral' : 'Abrir barra lateral'}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-medium border transition-all cursor-pointer ${
                   sidebarOpen
                     ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
                     : 'border-indigo-500/50 bg-indigo-500/12 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shadow-xs'
@@ -98,30 +98,29 @@ export const Header: React.FC = () => {
                   <>
                     <PanelLeftOpen className="w-4 h-4" />
                     <span className="hidden sm:inline">Menu · IA & Opções</span>
-                    <span className="sm:hidden">Menu</span>
                   </>
                 )}
               </button>
 
-              <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-xs shrink-0">
                   <GraduationCap className="w-4 h-4" />
                 </div>
-                <div className="leading-tight hidden md:block">
+                <div className="leading-tight min-w-0">
                   <div className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                     GradePro
                   </div>
-                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 max-w-[165px] truncate">
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 max-w-[140px] sm:max-w-[165px] truncate">
                     {activeCatalog.shortName}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Center: Only the 2 Primary Student Views */}
+            {/* Center: Only on sm+ (mobile uses fixed Bottom Navigation Bar) */}
             <nav
               aria-label="Módulos principais"
-              className="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900/90 p-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800"
+              className="hidden sm:flex items-center gap-1 bg-zinc-100 dark:bg-zinc-900/90 p-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800"
             >
               {TABS.map((tab) => {
                 const isActive = activeTab === tab.id;
@@ -150,10 +149,10 @@ export const Header: React.FC = () => {
                 type="button"
                 onClick={() => openTutorial()}
                 title="Abrir tutorial animado desta tela"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
               >
-                <HelpCircle className="w-3.5 h-3.5" />
-                <span>Tutorial</span>
+                <HelpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
+                <span className="hidden sm:inline">Tutorial</span>
               </button>
 
               <button

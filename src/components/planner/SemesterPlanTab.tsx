@@ -7,6 +7,8 @@ import {
   Calendar,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Columns3,
   Flame,
   GripVertical,
@@ -126,10 +128,25 @@ export const SemesterPlanTab: React.FC = () => {
     pushToast,
   } = useAppState();
 
-  const [layoutMode, setLayoutMode] = useState<'columns' | 'grid'>('columns');
+  const [layoutMode, setLayoutMode] = useState<'columns' | 'grid'>(() =>
+    typeof window !== 'undefined' && window.innerWidth < 768 ? 'grid' : 'columns'
+  );
+  const [expandedMobileSemIds, setExpandedMobileSemIds] = useState<Set<string>>(() => {
+    const firstId = activeScenario.semesters[0]?.id;
+    return firstId ? new Set([firstId]) : new Set();
+  });
   const [autoBalanceOpen, setAutoBalanceOpen] = useState(false);
   const [blockedModalOpen, setBlockedModalOpen] = useState(false);
   const [tutorialStepIdx, setTutorialStepIdx] = useState<number>(0);
+
+  const toggleMobileSemesterExpanded = (semId: string) => {
+    setExpandedMobileSemIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(semId)) next.delete(semId);
+      else next.add(semId);
+      return next;
+    });
+  };
 
   const [pickerTarget, setPickerTarget] = useState<{
     semesterId: string;
@@ -216,10 +233,10 @@ export const SemesterPlanTab: React.FC = () => {
     });
   };
 
-  // Keep the big View Switcher always pinned at the top of Step 2 so switching
-  // between Semesters Flowchart and Weekly Schedule Grid is 100% unmistakable!
+  // Keep the big View Switcher pinned at the top on sm+ (mobile uses the fixed Bottom Nav Bar
+  // for 1-tap access to 1. Progresso | 2. Planejar | Horários, saving vertical space!)
   const renderTopViewSwitcher = () => (
-    <div className="rounded-xl border border-indigo-500/30 bg-white dark:bg-zinc-900/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+    <div className="hidden sm:flex rounded-xl border border-indigo-500/30 bg-white dark:bg-zinc-900/80 px-3.5 py-2.5 flex-wrap items-center justify-between gap-3 shadow-xs">
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
           Visualização:
@@ -303,9 +320,9 @@ export const SemesterPlanTab: React.FC = () => {
       {/* 1. Compact Scenario Bar */}
       <ScenarioManagerBar forecast={forecast} totalIssues={validation.totalIssues} />
 
-      {/* 2. Interactive 4-Step Tutorial Coachmark Bubble */}
+      {/* 2. Interactive 4-Step Tutorial Coachmark Bubble (desktop/tablet; mobile uses full-screen ? tutorial) */}
       {activeTutorialStep && (
-        <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/8 dark:bg-indigo-500/12 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="hidden sm:flex rounded-xl border border-indigo-500/40 bg-indigo-500/8 dark:bg-indigo-500/12 px-4 py-3 flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
               <Lightbulb className="w-4 h-4" />
@@ -367,9 +384,25 @@ export const SemesterPlanTab: React.FC = () => {
         </div>
       )}
 
-      {/* 3. TOP HORÁRIOS PROIBIDOS STRIP (BEFORE SEMESTERS & BALANCING!) */}
+      {/* 3. TOP HORÁRIOS PROIBIDOS STRIP (compact 1-row pill on mobile, full chips on sm+) */}
+      <button
+        type="button"
+        onClick={() => setBlockedModalOpen(true)}
+        className="sm:hidden w-full rounded-xl border border-rose-500/35 bg-rose-500/8 px-3 py-2.5 flex items-center justify-between gap-2 text-xs cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700 dark:text-rose-300 truncate">
+          <Ban className="w-3.5 h-3.5 shrink-0" />
+          {sortedGlobalBlockedSlots.length === 0
+            ? 'Definir horários proibidos (ex.: estágio)'
+            : `${sortedGlobalBlockedSlots.length} horário(s) proibido(s)`}
+        </span>
+        <span className="text-[11px] font-semibold text-zinc-700 dark:text-zinc-200 shrink-0">
+          Editar ›
+        </span>
+      </button>
+
       <div
-        className={`rounded-xl border bg-white dark:bg-zinc-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 transition-all ${
+        className={`hidden sm:flex rounded-xl border bg-white dark:bg-zinc-900/70 px-3.5 py-2.5 flex-wrap items-center justify-between gap-2.5 transition-all ${
           activeTutorialStep?.id === 'blocked'
             ? 'border-indigo-500 ring-2 ring-indigo-500/35'
             : 'border-zinc-200 dark:border-zinc-800'
@@ -480,24 +513,35 @@ export const SemesterPlanTab: React.FC = () => {
         </div>
 
         {/* Action Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {guideDismissed && (
             <button
               type="button"
               onClick={() => openTutorial('plan')}
               title="Abrir tutorial animado desta tela"
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               Tutorial
             </button>
           )}
 
+          <button
+            type="button"
+            onClick={() => setAutoBalanceOpen(true)}
+            className={`w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer transition-all ${
+              activeTutorialStep?.id === 'balance' ? 'ring-2 ring-offset-2 ring-indigo-500' : ''
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Auto-Balancear Semestres
+          </button>
+
           {canUndoAutoBalance && (
             <button
               type="button"
               onClick={undoLastAutoBalance}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 cursor-pointer transition-colors"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15 text-amber-800 dark:text-amber-300 cursor-pointer transition-colors"
             >
               <Undo2 className="w-3.5 h-3.5" />
               Desfazer
@@ -506,27 +550,16 @@ export const SemesterPlanTab: React.FC = () => {
 
           <button
             type="button"
-            onClick={() => setAutoBalanceOpen(true)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer transition-all ${
-              activeTutorialStep?.id === 'balance' ? 'ring-2 ring-offset-2 ring-indigo-500' : ''
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            Auto-Balancear
-          </button>
-
-          <button
-            type="button"
             onClick={addSemester}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-2.5 py-2 sm:py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Semestre
           </button>
 
-          {/* Discreet Columns | Grid toggle */}
+          {/* Discreet Columns | Grid toggle (tablet/desktop) */}
           <div
-            className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-0.5"
+            className="hidden md:inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-0.5"
             title="Alternar visualização: Colunas (estilo Fluxograma) ou Grid"
           >
             <button
@@ -647,6 +680,7 @@ export const SemesterPlanTab: React.FC = () => {
             const isHighLoad = !isOverLimit && totalCredits > maxWarn;
             const isLocked = Boolean(semester.locked);
             const isDragTarget = dragOverSemId === semester.id;
+            const isMobileExpanded = expandedMobileSemIds.has(semester.id);
 
             return (
               <div
@@ -680,17 +714,35 @@ export const SemesterPlanTab: React.FC = () => {
                       : 'border-zinc-200 dark:border-zinc-800/90 bg-zinc-100/60 dark:bg-zinc-900/40'
                 }`}
               >
-                {/* Column Header */}
-                <div className="pb-2.5 mb-2.5 border-b border-zinc-200 dark:border-zinc-800 space-y-2">
+                {/* Column Header (tappable accordion header on mobile) */}
+                <div
+                  className={`${
+                    isMobileExpanded ? 'pb-2.5 mb-2.5 border-b border-zinc-200 dark:border-zinc-800' : 'md:pb-2.5 md:mb-2.5 md:border-b md:border-zinc-200 md:dark:border-zinc-800'
+                  } space-y-2`}
+                >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleMobileSemesterExpanded(semester.id)}
+                      className="min-w-0 flex-1 text-left md:cursor-default cursor-pointer"
+                    >
                       <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
+                        <span className="md:hidden text-zinc-400">
+                          {isMobileExpanded ? (
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          ) : (
+                            <ChevronRight className="w-3.5 h-3.5" />
+                          )}
+                        </span>
                         <span>{semester.termCode}</span>
                         <span className="font-normal text-zinc-500 dark:text-zinc-400">
                           · {semester.periodNumber}º Período
                         </span>
+                        <span className="md:hidden text-[10px] font-normal text-zinc-400">
+                          ({semester.selectedCourses.length} mat.)
+                        </span>
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
                         <span
                           className={`font-mono px-1.5 py-0.5 rounded border ${
                             isOverLimit
@@ -715,7 +767,7 @@ export const SemesterPlanTab: React.FC = () => {
                           </span>
                         )}
                       </div>
-                    </div>
+                    </button>
 
                     <div className="flex items-center gap-1 shrink-0">
                       <button
@@ -757,8 +809,8 @@ export const SemesterPlanTab: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Big Flowchart-Style Draggable Course Cards */}
-                <div className="space-y-2 flex-1 min-h-[96px]">
+                {/* Big Flowchart-Style Draggable Course Cards (collapsible accordion on mobile) */}
+                <div className={`${isMobileExpanded ? 'block' : 'hidden md:block'} space-y-2 flex-1 min-h-[96px]`}>
                   {semester.selectedCourses.length === 0 ? (
                     <div className="py-8 px-3 rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 text-center text-xs text-zinc-400">
                       Arraste matérias para cá ou clique em <strong>+ Matéria</strong>.
@@ -805,7 +857,7 @@ export const SemesterPlanTab: React.FC = () => {
                           {/* Top Row */}
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex items-center gap-1 min-w-0">
-                              <GripVertical className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+                              <GripVertical className="hidden md:block w-3.5 h-3.5 text-zinc-400 shrink-0" />
                               <span className="font-mono text-[11px] font-bold tracking-tight truncate">
                                 {course.code}
                               </span>
@@ -828,16 +880,16 @@ export const SemesterPlanTab: React.FC = () => {
                                     ? 'Matéria fixada neste período (clique para liberar no Auto-Balancear)'
                                     : 'Fixar matéria neste período (o Auto-Balanceador mantém ela aqui)'
                                 }
-                                className={`p-1 rounded transition-all cursor-pointer ${
+                                className={`p-1.5 md:p-1 rounded transition-all cursor-pointer ${
                                   isPinned
                                     ? 'bg-indigo-600 text-white hover:bg-indigo-500 opacity-100'
-                                    : 'opacity-0 group-hover:opacity-100 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 dark:text-zinc-300'
+                                    : 'opacity-100 md:opacity-0 md:group-hover:opacity-100 bg-zinc-100/80 dark:bg-zinc-800/80 md:bg-transparent hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 dark:text-zinc-300'
                                 }`}
                               >
-                                <Pin className="w-3 h-3" />
+                                <Pin className="w-3.5 h-3.5 md:w-3 md:h-3" />
                               </button>
 
-                              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                              <div className="flex items-center gap-0.5 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
                                 {canMoveLeft && (
                                   <button
                                     type="button"
@@ -849,9 +901,9 @@ export const SemesterPlanTab: React.FC = () => {
                                       )
                                     }
                                     title="Mover para período anterior"
-                                    className="p-1 rounded hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 cursor-pointer"
+                                    className="p-1.5 md:p-1 rounded bg-zinc-100/80 dark:bg-zinc-800/80 md:bg-transparent hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-600 dark:text-zinc-300 md:text-zinc-500 cursor-pointer"
                                   >
-                                    <ArrowLeft className="w-3 h-3" />
+                                    <ArrowLeft className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                   </button>
                                 )}
                                 {canMoveRight && (
@@ -865,9 +917,9 @@ export const SemesterPlanTab: React.FC = () => {
                                       )
                                     }
                                     title="Mover para próximo período"
-                                    className="p-1 rounded hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 cursor-pointer"
+                                    className="p-1.5 md:p-1 rounded bg-zinc-100/80 dark:bg-zinc-800/80 md:bg-transparent hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-600 dark:text-zinc-300 md:text-zinc-500 cursor-pointer"
                                   >
-                                    <ArrowRight className="w-3 h-3" />
+                                    <ArrowRight className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                   </button>
                                 )}
                                 <button
@@ -876,7 +928,7 @@ export const SemesterPlanTab: React.FC = () => {
                                     postponeCourseAndSimulate(semIndex, course.code)
                                   }
                                   title="Adiar (+1 semestre)"
-                                  className="p-1 rounded hover:bg-amber-500/15 text-zinc-500 hover:text-amber-600 cursor-pointer"
+                                  className="hidden md:inline-flex p-1 rounded hover:bg-amber-500/15 text-zinc-500 hover:text-amber-600 cursor-pointer"
                                 >
                                   <PauseCircle className="w-3 h-3" />
                                 </button>
@@ -886,9 +938,9 @@ export const SemesterPlanTab: React.FC = () => {
                                     removeCourseFromSemester(semester.id, course.code)
                                   }
                                   title="Remover deste período"
-                                  className="p-1 rounded hover:bg-rose-500/15 text-zinc-500 hover:text-rose-500 cursor-pointer"
+                                  className="p-1.5 md:p-1 rounded hover:bg-rose-500/15 text-zinc-500 hover:text-rose-500 cursor-pointer"
                                 >
-                                  <X className="w-3 h-3" />
+                                  <X className="w-3.5 h-3.5 md:w-3 md:h-3" />
                                 </button>
                               </div>
                             </div>
@@ -967,7 +1019,7 @@ export const SemesterPlanTab: React.FC = () => {
                 </div>
 
                 {/* Column Footer: + Matéria & Ver Grade Horária -> */}
-                <div className="mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
+                <div className={`${isMobileExpanded ? 'flex' : 'hidden md:flex'} mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 items-center justify-between gap-2`}>
                   <button
                     type="button"
                     onClick={() =>

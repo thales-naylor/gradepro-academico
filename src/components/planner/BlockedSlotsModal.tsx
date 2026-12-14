@@ -175,18 +175,40 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
     return next;
   }, [selectedCells, dragState, days, rowStarts, stepMinutes]);
 
-  // Commit drag on global mouseup
+  // Commit drag on global pointerup/pointercancel & track finger drag via elementFromPoint
   useEffect(() => {
     if (!dragState) return;
-    const handleMouseUp = () => {
+    const handlePointerMove = (e: PointerEvent) => {
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>(
+        '[data-paint-cell="blocked"]'
+      );
+      if (!el) return;
+      const dIdx = Number(el.dataset.dayIdx);
+      const rIdx = Number(el.dataset.rowIdx);
+      if (Number.isInteger(dIdx) && Number.isInteger(rIdx)) {
+        setDragState((prev) =>
+          prev && (prev.curDayIdx !== dIdx || prev.curRowIdx !== rIdx)
+            ? { ...prev, curDayIdx: dIdx, curRowIdx: rIdx }
+            : prev
+        );
+      }
+    };
+    const handlePointerUp = () => {
       setSelectedCells(effectiveCells);
       setDragState(null);
     };
-    window.addEventListener('mouseup', handleMouseUp);
-    return () => window.removeEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
+    };
   }, [dragState, effectiveCells]);
 
-  const handleCellMouseDown = (dayIdx: number, rowIdx: number, e: React.MouseEvent) => {
+  const handleCellPointerDown = (dayIdx: number, rowIdx: number, e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
     const day = days[dayIdx];
     const startMin = rowStarts[rowIdx];
@@ -202,7 +224,7 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
     });
   };
 
-  const handleCellMouseEnter = (dayIdx: number, rowIdx: number) => {
+  const handleCellPointerEnter = (dayIdx: number, rowIdx: number) => {
     if (!dragState) return;
     setDragState((prev) =>
       prev ? { ...prev, curDayIdx: dayIdx, curRowIdx: rowIdx } : null
@@ -267,22 +289,22 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col rounded-none sm:rounded-2xl border-0 sm:border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-zinc-200 dark:border-zinc-800">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <Ban className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                Selecionar Horários Proibidos na Grade
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                Horários Proibidos na Grade
               </h2>
               <p className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                 <MousePointerClick className="w-3 h-3 shrink-0" />
-                Clique ou arraste o mouse sobre vários horários e dias de uma vez (arrastar em bloco selecionado apaga).
+                Toque ou arraste sobre vários horários e dias (arrastar em bloco selecionado apaga).
               </p>
             </div>
           </div>
@@ -462,11 +484,11 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
           </div>
 
           {/* Interactive Paint-Drag Weekly Grid */}
-          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden select-none">
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden touch-paint-grid">
             {/* Day Header */}
             <div
               className="grid border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60"
-              style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }}
+              style={{ gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))` }}
             >
               <div className="py-1.5 text-[10px] font-mono text-zinc-400 text-center border-r border-zinc-200 dark:border-zinc-800">
                 Hora
@@ -496,7 +518,7 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
                         ? 'border-zinc-200/80 dark:border-zinc-800/80'
                         : 'border-zinc-100 dark:border-zinc-800/40'
                     }`}
-                    style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))` }}
+                    style={{ gridTemplateColumns: `52px repeat(${days.length}, minmax(0, 1fr))` }}
                   >
                     {/* Time label */}
                     <button
@@ -505,7 +527,7 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
                         applyPreset(days, startMin / 60, (startMin + stepMinutes) / 60)
                       }
                       title="Clique na hora para marcar a linha inteira"
-                      className="px-1.5 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums text-center border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/30 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center"
+                      className="px-1 text-[10px] font-mono text-zinc-500 dark:text-zinc-400 tabular-nums text-center border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/30 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer flex items-center justify-center"
                     >
                       {formatMinutes(startMin)}
                     </button>
@@ -519,10 +541,13 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
                       return (
                         <div
                           key={day}
-                          onMouseDown={(e) => handleCellMouseDown(dayIdx, rowIdx, e)}
-                          onMouseEnter={() => handleCellMouseEnter(dayIdx, rowIdx)}
+                          data-paint-cell="blocked"
+                          data-day-idx={dayIdx}
+                          data-row-idx={rowIdx}
+                          onPointerDown={(e) => handleCellPointerDown(dayIdx, rowIdx, e)}
+                          onPointerEnter={() => handleCellPointerEnter(dayIdx, rowIdx)}
                           className={`border-r last:border-r-0 border-zinc-200/70 dark:border-zinc-800/70 cursor-crosshair transition-colors flex items-center justify-center ${
-                            stepMinutes === 60 ? 'h-6' : 'h-4.5'
+                            stepMinutes === 60 ? 'h-8 sm:h-6' : 'h-6 sm:h-4.5'
                           } ${
                             isSelected
                               ? 'bg-rose-500/80 dark:bg-rose-500/75 text-white'
@@ -574,15 +599,15 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40">
-          <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 pb-safe border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 shrink-0">
+          <span className="hidden sm:inline text-[11px] text-zinc-500 dark:text-zinc-400">
             Dica: clique no cabeçalho do dia ou da hora para marcar a coluna/linha inteira.
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 cursor-pointer"
+              className="px-4 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-medium text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 sm:border-0 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 cursor-pointer"
             >
               Cancelar
             </button>
@@ -590,7 +615,7 @@ export const BlockedSlotsModal: React.FC<BlockedSlotsModalProps> = ({
               type="button"
               disabled={!canSave}
               onClick={handleConfirmSave}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs cursor-pointer"
+              className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-1.5 rounded-xl sm:rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs cursor-pointer"
             >
               <Check className="w-3.5 h-3.5" />
               Salvar {generatedIntervals.length > 0 ? `(${generatedIntervals.length})` : ''}

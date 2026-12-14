@@ -681,38 +681,28 @@ export const TutorialOverlayModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label={contextData.label}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-xs p-0 sm:p-5"
     >
-      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+      <div className="w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col rounded-none sm:rounded-2xl border-0 sm:border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
         {/* Top Bar: Current Page Context + Explicit Close X */}
-        <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-              {slide.icon}
-              {slide.badge}
-            </span>
-            <span className="text-xs font-mono text-zinc-400 tabular-nums">
-              {slideIdx + 1} de {slides.length}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {/* Discreet switcher to browse other screen guides if desired */}
-            <div className="hidden sm:inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 text-[10px]">
+        <div className="px-4 sm:px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0">
+            {/* Context switcher (always accessible on mobile & desktop!) */}
+            <div className="inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 text-[11px] sm:text-[10px]">
               {(
                 [
-                  { id: 'flowchart', label: 'Fluxograma' },
-                  { id: 'plan', label: 'Semestres' },
-                  { id: 'schedule', label: 'Grade' },
+                  { id: 'flowchart', label: 'Progresso' },
+                  { id: 'plan', label: 'Planejar' },
+                  { id: 'schedule', label: 'Horários' },
                 ] as { id: TutorialContext; label: string }[]
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => openTutorial(tab.id)}
-                  className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
+                  className={`px-2.5 sm:px-2 py-1 sm:py-0.5 rounded-md font-semibold cursor-pointer transition-colors ${
                     activeTutorialContext === tab.id
-                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                      ? 'bg-indigo-600 text-white'
                       : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                   }`}
                 >
@@ -720,6 +710,16 @@ export const TutorialOverlayModal: React.FC = () => {
                 </button>
               ))}
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+              {slide.icon}
+              {slide.badge}
+            </span>
+            <span className="text-xs font-mono text-zinc-400 tabular-nums">
+              {slideIdx + 1}/{slides.length}
+            </span>
 
             <button
               type="button"
@@ -735,13 +735,17 @@ export const TutorialOverlayModal: React.FC = () => {
         </div>
 
         {/* Animated Stage + Text Content */}
-        <div className="overflow-y-auto flex-1">
-          <div className="px-5 py-6 sm:py-7 bg-zinc-50 dark:bg-zinc-950/70 border-b border-zinc-200 dark:border-zinc-800 min-h-[210px] flex items-center justify-center">
+        <div className="overflow-y-auto overflow-x-hidden flex-1">
+          <div className="px-3.5 sm:px-5 py-5 sm:py-7 bg-zinc-50 dark:bg-zinc-950/70 border-b border-zinc-200 dark:border-zinc-800 min-h-[190px] sm:min-h-[210px] flex items-center justify-center">
             {slide.demo}
           </div>
 
-          <div className="p-5 sm:p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-3.5 sm:space-y-4">
             <div className="space-y-1.5">
+              <div className="sm:hidden inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+                {slide.icon}
+                {slide.badge}
+              </div>
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
                 {slide.title}
               </h2>
@@ -766,9 +770,9 @@ export const TutorialOverlayModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
+        {/* Footer (thumb-friendly sticky controls on mobile) */}
+        <div className="px-4 sm:px-5 py-3 pb-safe border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center justify-center sm:justify-start gap-1.5">
             {slides.map((s, i) => (
               <button
                 key={s.title}
@@ -784,12 +788,12 @@ export const TutorialOverlayModal: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 w-full sm:w-auto">
             {!isFirst && (
               <button
                 type="button"
                 onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Anterior
@@ -800,7 +804,7 @@ export const TutorialOverlayModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSlideIdx((i) => Math.min(slides.length - 1, i + 1))}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer"
               >
                 Próxima dica
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -809,7 +813,7 @@ export const TutorialOverlayModal: React.FC = () => {
               <button
                 type="button"
                 onClick={closeTutorial}
-                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer"
+                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 Entendi!

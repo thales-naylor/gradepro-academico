@@ -106,7 +106,7 @@ export const ElectivesCatalogDrawer: React.FC<ElectivesCatalogDrawerProps> = ({ 
       }}
       className="fixed inset-0 z-[60] flex justify-end bg-black/55 backdrop-blur-xs"
     >
-      <div className="w-full max-w-xl h-full bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col">
+      <div className="w-full max-w-xl h-[100dvh] bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-2xl flex flex-col pb-safe">
         {/* Header */}
         <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">

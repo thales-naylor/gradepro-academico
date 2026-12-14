@@ -64,6 +64,7 @@ export const ScheduleGridTab: React.FC = () => {
     focusedSemesterForBuilder ?? activeScenario.semesters[0]?.id ?? ''
   );
   const [rightMode, setRightMode] = useState<'classes' | 'optimizer'>('classes');
+  const [mobilePanel, setMobilePanel] = useState<'calendar' | 'classes' | 'optimizer'>('calendar');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [quickAddOfferCourse, setQuickAddOfferCourse] = useState<string | null>(null);
   const [blockedModalOpen, setBlockedModalOpen] = useState(false);
@@ -351,7 +352,7 @@ export const ScheduleGridTab: React.FC = () => {
           </span>
 
           {/* 1-Click Horizontal Semester Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0">
             {activeScenario.semesters.map((sem) => {
               const isSelected = currentSemester?.id === sem.id;
               const semOffers: { courseCode: string; offer: ClassOffer }[] = [];
@@ -465,16 +466,62 @@ export const ScheduleGridTab: React.FC = () => {
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-700 dark:text-zinc-300 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-indigo-500" />
-            Exportar .ics
+            <span className="hidden sm:inline">Exportar .ics</span>
+            <span className="sm:hidden">.ics</span>
           </button>
         </div>
       </div>
+
+      {/* Mobile Sub-Panel Switcher (< lg): avoids 1000px vertical scroll between Calendar & Turmas */}
+      {currentSemester && (
+        <div className="lg:hidden grid grid-cols-3 gap-1 p-1 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900">
+          <button
+            type="button"
+            onClick={() => setMobilePanel('calendar')}
+            className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              mobilePanel === 'calendar'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            Calendário
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRightMode('classes');
+              setMobilePanel('classes');
+            }}
+            className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              mobilePanel === 'classes'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            Turmas ({currentSemester.selectedCourses.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setRightMode('optimizer');
+              setMobilePanel('optimizer');
+            }}
+            className={`py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              mobilePanel === 'optimizer'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            Otimizar
+          </button>
+        </div>
+      )}
 
       {/* 2. Spacious 2-Column Workspace: Calendar (8 cols) + Classes/Optimizer (4 cols) */}
       {currentSemester ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* LEFT/CENTER: Wide Weekly Calendar */}
-          <div className="lg:col-span-8 space-y-2.5">
+          <div className={`${mobilePanel === 'calendar' ? 'block' : 'hidden lg:block'} lg:col-span-8 space-y-2.5`}>
             {previewActive && activeSolution && (
               <div className="rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-indigo-800 dark:text-indigo-200">
@@ -505,11 +552,19 @@ export const ScheduleGridTab: React.FC = () => {
               coursesMap={coursesMap}
               showSaturday={state.settings.showSaturday}
               isPreview={previewActive}
+              onInspectCourse={() => {
+                setRightMode('classes');
+                setMobilePanel('classes');
+              }}
             />
           </div>
 
           {/* RIGHT: Clean Turmas Selector (with on-demand Optimizer toggle) */}
-          <div className="lg:col-span-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
+          <div
+            className={`${
+              mobilePanel !== 'calendar' ? 'block' : 'hidden lg:block'
+            } lg:col-span-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden`}
+          >
             <div className="px-3.5 py-2.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900 flex items-center justify-between gap-2">
               {rightMode === 'classes' ? (
                 <>

@@ -92,7 +92,7 @@ export const SideDrawer: React.FC = () => {
       <aside
         aria-label="Barra lateral de opções"
         className={`
-          fixed top-[53px] bottom-0 left-0 z-40 w-72 max-w-[86vw]
+          fixed top-[53px] bottom-0 left-0 z-40 w-72 max-w-[86vw] h-[calc(100dvh-53px)]
           lg:sticky lg:top-[53px] lg:h-[calc(100vh-53px)] lg:z-20 lg:shrink-0
           bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800
           shadow-xl lg:shadow-none flex flex-col overflow-hidden

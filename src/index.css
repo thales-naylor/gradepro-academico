@@ -671,3 +671,36 @@ html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color
 .gp-anim-bar-4 { animation: gp-tour-bar-balance-4 3.6s ease-in-out infinite; }
 .gp-anim-pop { animation: gp-tour-pop-in 3.4s ease-in-out infinite; }
 .gp-anim-slide { animation: gp-tour-slide-in 3.8s ease-in-out infinite; }
+
+
+/* ============================================================================
+   MOBILE ERGONOMICS, SAFE AREAS & ANTI-ZOOM iOS
+   ============================================================================ */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.touch-paint-grid {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (max-width: 639px) {
+  /* Prevents automatic Safari iOS zoom when focusing form controls */
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

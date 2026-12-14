@@ -1,5 +1,5 @@
-import React from 'react';
-import { Clock, Flame, Lock, Pencil, Pin, Star, Unlock } from 'lucide-react';
+import React, { useState } from 'react';
+import { Clock, Flame, Lock, MoreHorizontal, Pencil, Pin, Star, Unlock, X } from 'lucide-react';
 import type { Course } from '../../types';
 import type { FlowchartCourseEvaluation } from '../../utils/dependencyGraph';
 import { formatDifficultyValue } from '../../utils/storage';
@@ -61,6 +61,7 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   onEdit,
   onOpenClasses,
 }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { visualState, plannedTerm, missingPrereqs, inProgressPrereqs, missingCredits } =
     evaluation;
 
@@ -158,9 +159,9 @@ export const CourseCard: React.FC<CourseCardProps> = ({
           </span>
         </div>
 
-        {/* Hover / Pinned action buttons */}
+        {/* Desktop Hover / Pinned action buttons */}
         <div
-          className={`flex items-center gap-0.5 transition-opacity ${
+          className={`hidden md:flex items-center gap-0.5 transition-opacity ${
             isPinned ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
           }`}
         >
@@ -195,6 +196,41 @@ export const CourseCard: React.FC<CourseCardProps> = ({
             className="p-1 rounded hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 dark:text-zinc-300 cursor-pointer"
           >
             <Pencil className="w-3 h-3" />
+          </button>
+        </div>
+
+        {/* Mobile Touch Controls: always-visible Pin + clean ⋯ quick-action menu */}
+        <div className="flex md:hidden items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={onTogglePin}
+            aria-label={isPinned ? 'Desafixar dependências' : 'Ver pré-requisitos'}
+            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+              isPinned
+                ? 'bg-indigo-600 text-white'
+                : 'bg-zinc-100/80 dark:bg-zinc-800/80 text-zinc-500 dark:text-zinc-300'
+            }`}
+          >
+            <Pin className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMobileMenuOpen((v) => !v);
+            }}
+            aria-label="Mais ações da disciplina"
+            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+              mobileMenuOpen
+                ? 'bg-indigo-600 text-white'
+                : 'bg-zinc-100/80 dark:bg-zinc-800/80 text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            {mobileMenuOpen ? (
+              <X className="w-3.5 h-3.5" />
+            ) : (
+              <MoreHorizontal className="w-3.5 h-3.5" />
+            )}
           </button>
         </div>
       </div>
@@ -288,6 +324,37 @@ export const CourseCard: React.FC<CourseCardProps> = ({
           </span>
         )}
       </div>
+
+      {/* Mobile On-Demand Quick Action Bar (only visible when user taps ⋯) */}
+      {mobileMenuOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="md:hidden mt-2.5 pt-2 border-t border-zinc-200/80 dark:border-zinc-800 grid grid-cols-2 gap-1.5"
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              onOpenClasses(e);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-[11px] font-semibold cursor-pointer"
+          >
+            <Clock className="w-3.5 h-3.5 text-indigo-500" />
+            Turmas ({offerCount})
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              setMobileMenuOpen(false);
+              onEdit(e);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-100 text-[11px] font-semibold cursor-pointer"
+          >
+            <Pencil className="w-3.5 h-3.5 text-amber-500" />
+            Editar / ★
+          </button>
+        </div>
+      )}
     </div>
   );
 };

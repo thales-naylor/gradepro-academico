@@ -1,0 +1,18 @@
+{
+  "name": "GradePro — Planejador Acadêmico",
+  "short_name": "GradePro",
+  "description": "Simulador de fluxograma curricular, auto-balanceador de semestres e montador de grade horária universitária.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
