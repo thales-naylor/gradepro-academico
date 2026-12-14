@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Flame, Plus, Search } from 'lucide-react';
+import { Flame, GitBranch, Plus, Search } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, CourseCategory, CourseStatus } from '../../types';
 import {
@@ -13,10 +13,12 @@ import {
 } from '../../utils/dependencyGraph';
 import { CourseCard, type HoverHighlightRole } from './CourseCard';
 import { CourseEditorModal } from './CourseEditorModal';
+import { PrerequisitesManagerModal } from './PrerequisitesManagerModal';
 import { ProgressDashboard } from './ProgressDashboard';
 
 export const FlowchartTab: React.FC = () => {
-  const { state, activeScenario, cycleCourseStatus, jumpToCourseClasses } = useAppState();
+  const { state, activeCatalog, activeScenario, cycleCourseStatus, jumpToCourseClasses } =
+    useAppState();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CourseCategory | 'all'>('all');
@@ -24,6 +26,7 @@ export const FlowchartTab: React.FC = () => {
   const [highlightCritical, setHighlightCritical] = useState(true);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null | undefined>(undefined);
+  const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
 
   // Map planned term code for pending courses in the active scenario
   const plannedTermByCode = useMemo(() => {
@@ -81,7 +84,14 @@ export const FlowchartTab: React.FC = () => {
     return set;
   }, [state.courses, search, categoryFilter, statusFilter]);
 
-  const periods = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const periods = useMemo(() => {
+    const maxPeriod = Math.max(
+      activeCatalog.totalPeriods || 8,
+      ...state.courses.map((c) => c.recommendedPeriod || 1),
+      1
+    );
+    return Array.from({ length: maxPeriod }, (_, i) => i + 1);
+  }, [activeCatalog.totalPeriods, state.courses]);
 
   return (
     <div className="space-y-4">
@@ -168,6 +178,16 @@ export const FlowchartTab: React.FC = () => {
               Desbloqueia (hover)
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setPrereqManagerOpen(true)}
+            title="Configurar pré-requisitos e co-requisitos manualmente"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+          >
+            <GitBranch className="w-3.5 h-3.5 text-amber-500" />
+            Pré-requisitos
+          </button>
 
           <button
             type="button"
@@ -270,6 +290,10 @@ export const FlowchartTab: React.FC = () => {
           course={editingCourse}
           onClose={() => setEditingCourse(undefined)}
         />
+      )}
+
+      {prereqManagerOpen && (
+        <PrerequisitesManagerModal onClose={() => setPrereqManagerOpen(false)} />
       )}
     </div>
   );

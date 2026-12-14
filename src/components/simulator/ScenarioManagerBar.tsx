@@ -5,6 +5,7 @@ import {
   Copy,
   Edit3,
   Plus,
+  Sparkles,
   Trash2,
   Undo2,
   X,
@@ -26,6 +27,7 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
     activeScenario,
     setActiveScenario,
     createScenario,
+    createAutoBalancedScenario,
     duplicateScenario,
     renameScenario,
     deleteScenario,
@@ -109,6 +111,16 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
           >
             <Plus className="w-3.5 h-3.5" />
             Novo
+          </button>
+
+          <button
+            type="button"
+            onClick={createAutoBalancedScenario}
+            title="Gerar automaticamente um novo cenário equilibrando dificuldade (★) e respeitando pré-requisitos"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Auto-Balancear (★)
           </button>
 
           <button

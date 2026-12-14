@@ -31,6 +31,7 @@ import {
 } from '../../utils/semesterUtils';
 import { ClassOfferFormModal } from '../classes/ClassOfferFormModal';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
+import { formatDifficultyValue } from '../../utils/storage';
 import { WeeklyCalendarGrid } from './WeeklyCalendarGrid';
 
 type BuilderSideTab = 'manual' | 'optimizer' | 'blocked';
@@ -441,7 +442,12 @@ export const ScheduleBuilderTab: React.FC = () => {
                                 return (
                                   <option key={off.id} value={off.id}>
                                     {collidesCourse || collidesBlk ? '⚠ [CHOQUE] ' : ''}
-                                    {off.name} ({slotsLabel})
+                                    {off.name}
+                                    {off.professor ? ` · ${off.professor}` : ''}
+                                    {typeof off.difficultyOverride === 'number'
+                                      ? ` [${formatDifficultyValue(off.difficultyOverride)}★]`
+                                      : ''}{' '}
+                                    ({slotsLabel})
                                   </option>
                                 );
                               })}
@@ -524,6 +530,7 @@ export const ScheduleBuilderTab: React.FC = () => {
                               value={difficulty}
                               onChange={(val) => setCourseDifficulty(code, val)}
                               size="xs"
+                              showNumericValue
                             />
                           </div>
                         </div>
@@ -771,12 +778,12 @@ export const ScheduleBuilderTab: React.FC = () => {
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold tabular-nums ${getDifficultyBadgeColors(
-                                  Math.round(activeSolution.metrics.averageDifficulty)
+                                  activeSolution.metrics.averageDifficulty
                                 )}`}
                               >
                                 <Star className="w-3 h-3 fill-current" />
                                 Média {activeSolution.metrics.averageDifficulty.toFixed(1)}★ ·{' '}
-                                {activeSolution.metrics.totalDifficulty}★ total
+                                {formatDifficultyValue(activeSolution.metrics.totalDifficulty)}★ total
                               </span>
                               {activeSolution.metrics.hardCoursesCount > 0 && (
                                 <span className="px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-[10px] font-medium text-zinc-700 dark:text-zinc-300 tabular-nums">
@@ -790,15 +797,21 @@ export const ScheduleBuilderTab: React.FC = () => {
                             </div>
 
                             <div className="flex flex-wrap gap-1">
-                              {activeSolution.assignments.map((a) => (
-                                <span
-                                  key={a.courseCode}
-                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-900 border border-indigo-500/25 text-zinc-800 dark:text-zinc-200"
-                                >
-                                  {a.courseCode} ({coursesMap.get(a.courseCode)?.difficulty ?? 3}★):{' '}
-                                  {a.offer.name}
-                                </span>
-                              ))}
+                              {activeSolution.assignments.map((a) => {
+                                const effDiff =
+                                  typeof a.offer.difficultyOverride === 'number'
+                                    ? a.offer.difficultyOverride
+                                    : (coursesMap.get(a.courseCode)?.difficulty ?? 3);
+                                return (
+                                  <span
+                                    key={a.courseCode}
+                                    className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/80 dark:bg-zinc-900 border border-indigo-500/25 text-zinc-800 dark:text-zinc-200"
+                                  >
+                                    {a.courseCode} ({formatDifficultyValue(effDiff)}★):{' '}
+                                    {a.offer.name}
+                                  </span>
+                                );
+                              })}
                             </div>
 
                             {activeSolution.droppedCourses.length > 0 && (

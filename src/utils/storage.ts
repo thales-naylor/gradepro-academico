@@ -1,10 +1,13 @@
 import {
+  DEFAULT_CATALOG_ID,
+  createDefaultStateForCatalog,
+  getActiveCatalogId,
+  getCatalogById,
+} from '../data/catalogs';
+import {
   CURRENT_OFFERS_SEED_VERSION,
   LEGACY_OFFER_REMAP,
   LEGACY_SEED_OFFER_IDS,
-  createDefaultClassOffers,
-  createDefaultCourses,
-  createDefaultState,
 } from '../data/defaultCurriculum';
 import type {
   AppState,
@@ -22,11 +25,42 @@ export const STORAGE_KEY = 'grade-academica:state:v1';
 
 export const USER_PROFILE_SCHEMA_VERSION = 2;
 
+export function getProfileStorageKeys(catalogId: string = DEFAULT_CATALOG_ID): {
+  primary: string;
+  backup: string;
+} {
+  if (!catalogId || catalogId === DEFAULT_CATALOG_ID) {
+    return {
+      primary: USER_PROFILE_KEY,
+      backup: USER_PROFILE_BACKUP_KEY,
+    };
+  }
+  return {
+    primary: `${USER_PROFILE_KEY}:${catalogId}`,
+    backup: `${USER_PROFILE_BACKUP_KEY}:${catalogId}`,
+  };
+}
+
+/**
+ * Clamps difficulty to [0.5, 5.0] in 0.5 increments.
+ */
 export function clampDifficulty(value: unknown): DifficultyLevel {
-  const num = typeof value === 'number' ? Math.round(value) : 3;
-  if (num <= 1) return 1;
-  if (num >= 5) return 5;
-  return num as DifficultyLevel;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 3;
+  const snapped = Math.round(value * 2) / 2;
+  if (snapped < 0.5) return 0.5;
+  if (snapped > 5) return 5;
+  return snapped;
+}
+
+export function clampOptionalDifficulty(value: unknown): DifficultyLevel | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+  return clampDifficulty(value);
+}
+
+export function formatDifficultyValue(value: number): string {
+  const clean = Math.round(value * 10) / 10;
+  return Number.isInteger(clean) ? String(clean) : clean.toFixed(1);
 }
 
 export function isValidAppState(data: unknown): data is AppState {
@@ -79,6 +113,7 @@ function serializeOfferForCompare(offer: ClassOffer): string {
     name: offer.name,
     professor: offer.professor ?? '',
     notes: offer.notes ?? '',
+    difficultyOverride: offer.difficultyOverride ?? null,
     active: offer.active,
     slots: offer.slots.map((s) => ({
       day: s.day,
@@ -89,13 +124,28 @@ function serializeOfferForCompare(offer: ClassOffer): string {
   });
 }
 
+function normalizeOffer(offer: ClassOffer): ClassOffer {
+  const clamped = clampOptionalDifficulty(offer.difficultyOverride);
+  if (clamped === undefined) {
+    if ('difficultyOverride' in offer) {
+      const copy = { ...offer };
+      delete copy.difficultyOverride;
+      return copy;
+    }
+    return offer;
+  }
+  return { ...offer, difficultyOverride: clamped };
+}
+
 /**
  * Extracts only the user's personal memory (progress, difficulty stars, edits,
  * custom courses/offers, scenarios, and settings) so catalog/code updates
  * never overwrite user state.
  */
 export function extractUserProfileFromState(state: AppState): UserProfileData {
-  const defaultCourses = createDefaultCourses(false);
+  const catalogId = state.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalog = getCatalogById(catalogId);
+  const defaultCourses = catalog.courses;
   const defaultCourseByCode = new Map(defaultCourses.map((c) => [c.code, c]));
   const currentCourseByCode = new Map(state.courses.map((c) => [c.code, c]));
 
@@ -124,8 +174,10 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
     }
   }
 
-  const legacyOfferSet = new Set<string>(LEGACY_SEED_OFFER_IDS);
-  const defaultOffers = createDefaultClassOffers();
+  const legacyOfferSet = new Set<string>(
+    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
+  );
+  const defaultOffers = catalog.classOffers;
   const defaultOfferById = new Map(defaultOffers.map((o) => [o.id, o]));
   const currentOfferById = new Map(state.classOffers.map((o) => [o.id, o]));
 
@@ -133,7 +185,8 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
   const customClassOffers: ClassOffer[] = [];
   const deletedOfferIds: string[] = [];
 
-  for (const offer of state.classOffers) {
+  for (const rawOffer of state.classOffers) {
+    const offer = normalizeOffer(rawOffer);
     if (legacyOfferSet.has(offer.id)) continue;
     const base = defaultOfferById.get(offer.id);
     if (!base) {
@@ -153,6 +206,7 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
 
   return {
     schemaVersion: USER_PROFILE_SCHEMA_VERSION,
+    catalogId,
     updatedAt: new Date().toISOString(),
     courseStatuses,
     courseDifficulties,
@@ -173,7 +227,9 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
  * with the user's separated profile memory.
  */
 export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
-  const defaultCourses = createDefaultCourses(false);
+  const catalogId = profile.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalog = getCatalogById(catalogId);
+  const defaultCourses = catalog.courses;
   const deletedCourses = new Set(profile.deletedCourseCodes ?? []);
   const overrides = profile.courseOverrides ?? {};
   const statuses = profile.courseStatuses ?? {};
@@ -210,8 +266,10 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
 
   const courses = [...hydratedCatalogCourses, ...customCourses];
 
-  const legacyOfferSet = new Set<string>(LEGACY_SEED_OFFER_IDS);
-  const defaultOffers = createDefaultClassOffers();
+  const legacyOfferSet = new Set<string>(
+    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
+  );
+  const defaultOffers = catalog.classOffers;
   const deletedOffers = new Set(profile.deletedOfferIds ?? []);
   const offerOverrides = profile.classOfferOverrides ?? {};
 
@@ -220,14 +278,14 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
 
   for (const base of defaultOffers) {
     if (deletedOffers.has(base.id)) continue;
-    const offer = offerOverrides[base.id] ?? base;
+    const offer = normalizeOffer(offerOverrides[base.id] ?? base);
     hydratedCatalogOffers.push(offer);
     seenOfferIds.add(offer.id);
   }
 
-  const customOffers = (profile.customClassOffers ?? []).filter(
-    (o) => !legacyOfferSet.has(o.id) && !seenOfferIds.has(o.id)
-  );
+  const customOffers = (profile.customClassOffers ?? [])
+    .filter((o) => !legacyOfferSet.has(o.id) && !seenOfferIds.has(o.id))
+    .map(normalizeOffer);
 
   const classOffers = [...hydratedCatalogOffers, ...customOffers];
   const validOfferIds = new Set(classOffers.map((o) => o.id));
@@ -254,6 +312,7 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
 
   return {
     version: 1,
+    catalogId,
     offersSeedVersion: CURRENT_OFFERS_SEED_VERSION,
     courses,
     classOffers,
@@ -271,6 +330,8 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
  * - Remaps any scenario selectedCourses[].classOfferId referencing legacy v1 IDs.
  */
 export function migrateAppState(state: AppState): AppState {
+  const catalogId = state.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalog = getCatalogById(catalogId);
   const hasActive = state.scenarios.some((s) => s.id === state.activeScenarioId);
   const normalizedActiveId = hasActive ? state.activeScenarioId : state.scenarios[0].id;
   const normalizedCourses = state.courses.map((c) => ({
@@ -282,20 +343,23 @@ export function migrateAppState(state: AppState): AppState {
     const needsDiffFix = state.courses.some(
       (c, idx) => c.difficulty !== normalizedCourses[idx].difficulty
     );
-    if (normalizedActiveId === state.activeScenarioId && !needsDiffFix) {
+    if (normalizedActiveId === state.activeScenarioId && !needsDiffFix && state.catalogId) {
       return state;
     }
     return {
       ...state,
+      catalogId,
       courses: normalizedCourses,
       activeScenarioId: normalizedActiveId,
     };
   }
 
-  const legacySet = new Set<string>(LEGACY_SEED_OFFER_IDS);
-  const preservedOffers = state.classOffers.filter((o) => !legacySet.has(o.id));
+  const legacySet = new Set<string>(
+    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
+  );
+  const preservedOffers = state.classOffers.filter((o) => !legacySet.has(o.id)).map(normalizeOffer);
   const existingIds = new Set(preservedOffers.map((o) => o.id));
-  const muralOffers = createDefaultClassOffers().filter((o) => !existingIds.has(o.id));
+  const muralOffers = catalog.classOffers.filter((o) => !existingIds.has(o.id));
   const mergedOffers = [...preservedOffers, ...muralOffers];
 
   const mergedOfferIds = new Set(mergedOffers.map((o) => o.id));
@@ -319,6 +383,7 @@ export function migrateAppState(state: AppState): AppState {
 
   return {
     ...state,
+    catalogId,
     offersSeedVersion: CURRENT_OFFERS_SEED_VERSION,
     courses: normalizedCourses,
     classOffers: mergedOffers,
@@ -340,57 +405,66 @@ function tryReadUserProfile(key: string): UserProfileData | null {
 }
 
 function writeSeparatedStorage(profile: UserProfileData): void {
+  const catalogId = profile.catalogId ?? DEFAULT_CATALOG_ID;
+  const keys = getProfileStorageKeys(catalogId);
   const serialized = JSON.stringify(profile);
-  localStorage.setItem(USER_PROFILE_KEY, serialized);
-  localStorage.setItem(USER_PROFILE_BACKUP_KEY, serialized);
+  localStorage.setItem(keys.primary, serialized);
+  localStorage.setItem(keys.backup, serialized);
   localStorage.setItem(
     CATALOG_META_KEY,
     JSON.stringify({
+      catalogId,
       catalogVersion: CURRENT_OFFERS_SEED_VERSION,
       lastSyncedAt: profile.updatedAt,
     })
   );
 }
 
-export function loadAppState(): AppState {
+export function loadAppState(catalogId?: string): AppState {
+  const targetCatalogId = catalogId ?? getActiveCatalogId();
+  const keys = getProfileStorageKeys(targetCatalogId);
+
   // 1. Primary separated user profile
-  const primaryProfile = tryReadUserProfile(USER_PROFILE_KEY);
+  const primaryProfile = tryReadUserProfile(keys.primary);
   if (primaryProfile) {
-    return hydrateAppStateFromProfile(primaryProfile);
+    return hydrateAppStateFromProfile({ ...primaryProfile, catalogId: targetCatalogId });
   }
 
   // 2. Shadow backup recovery if primary key was cleared or corrupted
-  const backupProfile = tryReadUserProfile(USER_PROFILE_BACKUP_KEY);
+  const backupProfile = tryReadUserProfile(keys.backup);
   if (backupProfile) {
+    const normalized = { ...backupProfile, catalogId: targetCatalogId };
     try {
-      localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(backupProfile));
+      localStorage.setItem(keys.primary, JSON.stringify(normalized));
     } catch {
       // Ignore quota errors
     }
-    return hydrateAppStateFromProfile(backupProfile);
+    return hydrateAppStateFromProfile(normalized);
   }
 
-  // 3. Automatic migration from legacy v1 full-state storage
-  try {
-    const legacyRaw = localStorage.getItem(STORAGE_KEY);
-    if (legacyRaw) {
-      const parsed = JSON.parse(legacyRaw);
-      if (isValidAppState(parsed)) {
-        const migrated = migrateAppState(parsed);
-        const profile = extractUserProfileFromState(migrated);
-        try {
-          writeSeparatedStorage(profile);
-        } catch {
-          // Ignore quota errors
+  // 3. Automatic migration from legacy v1 full-state storage (default catalog only)
+  if (targetCatalogId === DEFAULT_CATALOG_ID) {
+    try {
+      const legacyRaw = localStorage.getItem(STORAGE_KEY);
+      if (legacyRaw) {
+        const parsed = JSON.parse(legacyRaw);
+        if (isValidAppState(parsed)) {
+          const migrated = migrateAppState(parsed);
+          const profile = extractUserProfileFromState(migrated);
+          try {
+            writeSeparatedStorage(profile);
+          } catch {
+            // Ignore quota errors
+          }
+          return hydrateAppStateFromProfile(profile);
         }
-        return hydrateAppStateFromProfile(profile);
       }
+    } catch {
+      // Fallback to default seed on corrupt legacy storage
     }
-  } catch {
-    // Fallback to default seed on corrupt legacy storage
   }
 
-  return createDefaultState(false);
+  return createDefaultStateForCatalog(targetCatalogId, false);
 }
 
 export function saveAppState(state: AppState): void {

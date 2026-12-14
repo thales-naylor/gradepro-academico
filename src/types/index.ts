@@ -2,7 +2,10 @@ export type CourseCategory = 'obrigatoria' | 'restrita' | 'condicionada' | 'livr
 
 export type CourseStatus = 'pendente' | 'cursando' | 'concluida';
 
-export type DifficultyLevel = 1 | 2 | 3 | 4 | 5;
+/**
+ * Difficulty weight from 0.5 to 5.0 in 0.5 increments.
+ */
+export type DifficultyLevel = number;
 
 export interface CourseCredits {
   total: number;
@@ -43,6 +46,11 @@ export interface ClassOffer {
   name: string;
   professor?: string;
   notes?: string;
+  /**
+   * Optional difficulty override specific to this class/professor (0.5 to 5.0).
+   * When omitted or null, inherits the parent Course's general difficulty.
+   */
+  difficultyOverride?: DifficultyLevel | null;
   slots: TimeSlot[];
   active: boolean;
 }
@@ -83,8 +91,22 @@ export interface AppSettings {
   showSaturday: boolean;
 }
 
+export interface CourseCatalog {
+  id: string;
+  name: string;
+  shortName: string;
+  institution: string;
+  totalPeriods: number;
+  description?: string;
+  isBuiltIn?: boolean;
+  courses: Course[];
+  classOffers: ClassOffer[];
+  defaultSettings?: Partial<AppSettings>;
+}
+
 export interface AppState {
   version: number;
+  catalogId?: string;
   offersSeedVersion?: number;
   courses: Course[];
   classOffers: ClassOffer[];
@@ -95,6 +117,7 @@ export interface AppState {
 
 export interface UserProfileData {
   schemaVersion: number;
+  catalogId?: string;
   updatedAt: string;
   courseStatuses: Record<string, CourseStatus>;
   courseDifficulties: Record<string, DifficultyLevel>;

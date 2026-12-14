@@ -2,6 +2,7 @@ import React from 'react';
 import { Clock, Flame, Lock, Pencil, Star, Unlock } from 'lucide-react';
 import type { Course } from '../../types';
 import type { FlowchartCourseEvaluation } from '../../utils/dependencyGraph';
+import { formatDifficultyValue } from '../../utils/storage';
 import { getDifficultyBadgeColors } from '../common/StarRating';
 
 export type HoverHighlightRole = 'none' | 'hovered' | 'ancestor' | 'dependent' | 'dimmed';
@@ -173,13 +174,13 @@ export const CourseCard: React.FC<CourseCardProps> = ({
             {course.credits.total}-{course.credits.theory}-{course.credits.practice}
           </span>
           <span
-            title={`Dificuldade: ${course.difficulty}/5 estrelas (clique no lápis para alterar)`}
+            title={`Dificuldade: ${formatDifficultyValue(course.difficulty)}/5 estrelas (clique no lápis para alterar)`}
             className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border font-medium ${getDifficultyBadgeColors(
               course.difficulty
             )}`}
           >
             <Star className="w-2.5 h-2.5 fill-current" />
-            {course.difficulty}
+            {formatDifficultyValue(course.difficulty)}
           </span>
         </div>
 

@@ -1,0 +1,217 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  DEFAULT_CATALOG_ID,
+  addCustomCatalog,
+  createDefaultStateForCatalog,
+  getAllCatalogs,
+} from '../../data/catalogs';
+import { createDefaultCourses, createDefaultState } from '../../data/defaultCurriculum';
+import type { ClassOffer } from '../../types';
+import {
+  generateAiDossierMarkdown,
+  parseAiPlanImport,
+  parseBatchCatalogImport,
+} from '../aiExportImport';
+import { validateScenarioTimeline } from '../dependencyGraph';
+import { computeScheduleMetrics, solveSchedules } from '../scheduleSolver';
+import { generateBalancedScenario } from '../semesterBalancer';
+import { clampDifficulty, loadAppState, saveAppState } from '../storage';
+
+function createMemoryStorage() {
+  const store = new Map<string, string>();
+  return {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => {
+      store.set(k, v);
+    },
+    removeItem: (k: string) => {
+      store.delete(k);
+    },
+    clear: () => {
+      store.clear();
+    },
+  };
+}
+
+describe('half-star difficulty & per-class override', () => {
+  it('clamps difficulty to 0.5–5.0 in 0.5 increments', () => {
+    expect(clampDifficulty(0)).toBe(0.5);
+    expect(clampDifficulty(0.5)).toBe(0.5);
+    expect(clampDifficulty(2.4)).toBe(2.5);
+    expect(clampDifficulty(3.75)).toBe(4);
+    expect(clampDifficulty(4.5)).toBe(4.5);
+    expect(clampDifficulty(6)).toBe(5);
+    expect(clampDifficulty(undefined)).toBe(3);
+  });
+
+  it('prefers easier professor/class offer via difficultyOverride in scheduleSolver', () => {
+    const hardProf: ClassOffer = {
+      id: 'off-hard',
+      courseCode: 'MAT1',
+      name: 'Turma A',
+      professor: 'Prof. Difícil',
+      difficultyOverride: 4.5,
+      active: true,
+      slots: [{ id: 's1', day: 'SEG', startMinutes: 480, endMinutes: 600, type: 'Teórica' }],
+    };
+    const easyProf: ClassOffer = {
+      id: 'off-easy',
+      courseCode: 'MAT1',
+      name: 'Turma B',
+      professor: 'Prof. Tranquilo',
+      difficultyOverride: 2.0,
+      active: true,
+      slots: [{ id: 's2', day: 'TER', startMinutes: 480, endMinutes: 600, type: 'Teórica' }],
+    };
+
+    const metrics = computeScheduleMetrics([hardProf, easyProf]);
+    expect(metrics.totalDifficulty).toBe(6.5);
+    expect(metrics.hardCoursesCount).toBe(1);
+
+    const res = solveSchedules({
+      candidates: [{ courseCode: 'MAT1', priority: 'required', difficulty: 3.5 }],
+      classOffers: [hardProf, easyProf],
+      blockedSlots: [],
+      preferences: {
+        respectBlockedSlots: true,
+        minimizeGaps: true,
+        minimizeDays: true,
+        mode: 'zero_conflicts',
+        sortByDifficulty: true,
+      },
+    });
+
+    expect(res.solutions[0].assignments[0].offer.id).toBe('off-easy');
+    expect(res.solutions[0].metrics.totalDifficulty).toBe(2);
+    expect(res.solutions[1].assignments[0].offer.id).toBe('off-hard');
+    expect(res.solutions[1].metrics.totalDifficulty).toBe(4.5);
+  });
+});
+
+describe('multi-course catalog isolation & FIM240 prereq update', () => {
+  beforeEach(() => {
+    vi.stubGlobal('localStorage', createMemoryStorage());
+  });
+
+  it('has updated FIM240 prerequisites without MAC238', () => {
+    const courses = createDefaultCourses(true);
+    const fim240 = courses.find((c) => c.code === 'FIM240');
+    expect(fim240?.prerequisites).toEqual(['FIM230']);
+  });
+
+  it('keeps user profiles isolated across different course catalogs', () => {
+    const customCat = {
+      id: 'custom-cc-ufrj',
+      name: 'Ciência da Computação',
+      shortName: 'CC (UFRJ)',
+      institution: 'UFRJ',
+      totalPeriods: 8,
+      courses: [
+        {
+          id: 'ICP101',
+          code: 'ICP101',
+          name: 'Computação I',
+          recommendedPeriod: 1,
+          credits: { total: 4, theory: 4, practice: 0 },
+          category: 'obrigatoria' as const,
+          prerequisites: [],
+          corequisites: [],
+          status: 'pendente' as const,
+          difficulty: 2.5,
+        },
+      ],
+      classOffers: [],
+    };
+    addCustomCatalog(customCat);
+    expect(getAllCatalogs().some((c) => c.id === 'custom-cc-ufrj')).toBe(true);
+
+    const eelState = createDefaultState(false);
+    eelState.courses = eelState.courses.map((c) =>
+      c.code === 'EEL410' ? { ...c, difficulty: 4.5 } : c
+    );
+    saveAppState(eelState);
+
+    const ccState = createDefaultStateForCatalog('custom-cc-ufrj', false);
+    ccState.courses[0].status = 'concluida';
+    saveAppState(ccState);
+
+    const reloadedEel = loadAppState(DEFAULT_CATALOG_ID);
+    const reloadedCc = loadAppState('custom-cc-ufrj');
+
+    expect(reloadedEel.courses.find((c) => c.code === 'EEL410')?.difficulty).toBe(4.5);
+    expect(reloadedCc.courses).toHaveLength(1);
+    expect(reloadedCc.courses[0].status).toBe('concluida');
+  });
+});
+
+describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer', () => {
+  it('generates markdown dossier and imports AI JSON plan safely', () => {
+    const state = createDefaultState(false);
+    const md = generateAiDossierMarkdown(state, state.scenarios[0]);
+    expect(md).toContain('# Dossiê Acadêmico — GradePro');
+    expect(md).toContain('gradepro-ai-plan');
+    expect(md).toContain('EEL410');
+
+    const aiJson = `\`\`\`json
+    {
+      "format": "gradepro-ai-plan",
+      "scenarioName": "Plano Gemini",
+      "semesters": [
+        {
+          "termCode": "2027.1",
+          "periodNumber": 5,
+          "courses": [
+            { "courseCode": "EEL410", "classOfferId": "mural-eel410-el1" },
+            { "courseCode": "EEL580", "offerName": "Turma Única" }
+          ]
+        }
+      ]
+    }
+    \`\`\``;
+
+    const imported = parseAiPlanImport(aiJson, state);
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.scenario.name).toBe('Plano Gemini');
+      expect(imported.scenario.semesters[0].selectedCourses).toEqual([
+        { courseCode: 'EEL410', classOfferId: 'mural-eel410-el1' },
+        { courseCode: 'EEL580', classOfferId: 'mural-eel580-unica' },
+      ]);
+    }
+  });
+
+  it('parses batch SIGA/AI catalog JSON with quick text schedules', () => {
+    const batch = parseBatchCatalogImport(
+      JSON.stringify({
+        courses: [
+          { code: 'MAT999', name: 'Cálculo Avançado', recommendedPeriod: 3, credits: [4, 4, 0], difficulty: 4.5 },
+        ],
+        classOffers: [
+          {
+            courseCode: 'MAT999',
+            name: 'Turma A',
+            professor: 'Prof. Gauss',
+            difficultyOverride: 3.5,
+            schedule: 'TER 10-12, QUI 10-12',
+          },
+        ],
+      })
+    );
+    expect(batch.ok).toBe(true);
+    if (batch.ok) {
+      expect(batch.data.courses[0].difficulty).toBe(4.5);
+      expect(batch.data.classOffers[0].difficultyOverride).toBe(3.5);
+      expect(batch.data.classOffers[0].slots).toHaveLength(2);
+    }
+  });
+
+  it('auto-balances all pending courses with zero dependency validation issues', () => {
+    const state = createDefaultState(false);
+    const result = generateBalancedScenario(state.courses, state.settings);
+    expect(result.unscheduledCodes).toHaveLength(0);
+    expect(result.scenario.semesters.length).toBeGreaterThan(0);
+
+    const validation = validateScenarioTimeline(state.courses, result.scenario);
+    expect(validation.totalIssues).toBe(0);
+  });
+});

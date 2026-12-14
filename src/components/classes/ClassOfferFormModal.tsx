@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import type { ClassOffer, DayOfWeek, SlotType, TimeSlot } from '../../types';
+import type { ClassOffer, DayOfWeek, DifficultyLevel, SlotType, TimeSlot } from '../../types';
 import { DAY_ORDER, formatMinutes, parseTimeToMinutes, uid } from '../../utils/semesterUtils';
 import { findInternalOverlaps, parseQuickSlots } from '../../utils/slotParser';
+import { formatDifficultyValue } from '../../utils/storage';
+import { StarRating } from '../common/StarRating';
 
 interface ClassOfferFormModalProps {
   courseCode: string;
@@ -18,13 +20,21 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
   onClose,
   onSaved,
 }) => {
-  const { addClassOffer, updateClassOffer } = useAppState();
+  const { state, addClassOffer, updateClassOffer } = useAppState();
   const isNew = offer === null;
+  const parentCourse = state.courses.find((c) => c.code === courseCode);
+  const courseDefaultDifficulty = parentCourse?.difficulty ?? 3;
 
   const [name, setName] = useState(offer?.name ?? 'Turma A');
   const [professor, setProfessor] = useState(offer?.professor ?? '');
   const [notes, setNotes] = useState(offer?.notes ?? '');
   const [active, setActive] = useState(offer?.active ?? true);
+  const [useCustomDifficulty, setUseCustomDifficulty] = useState<boolean>(
+    typeof offer?.difficultyOverride === 'number'
+  );
+  const [difficultyOverride, setDifficultyOverride] = useState<DifficultyLevel>(
+    offer?.difficultyOverride ?? courseDefaultDifficulty
+  );
   const [slots, setSlots] = useState<TimeSlot[]>(
     offer?.slots.length
       ? offer.slots
@@ -99,12 +109,15 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
       }
     }
 
+    const resolvedOverride = useCustomDifficulty ? difficultyOverride : undefined;
+
     if (isNew) {
       const created = addClassOffer({
         courseCode,
         name: cleanName,
         professor: professor.trim() || undefined,
         notes: notes.trim() || undefined,
+        difficultyOverride: resolvedOverride,
         slots,
         active,
       });
@@ -116,6 +129,7 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
         name: cleanName,
         professor: professor.trim() || undefined,
         notes: notes.trim() || undefined,
+        difficultyOverride: resolvedOverride,
         slots,
         active,
       };
@@ -205,6 +219,44 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
                 Turma ativa (visível no otimizador)
               </label>
             </div>
+          </div>
+
+          {/* Optional Per-Class / Professor Difficulty Override */}
+          <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useCustomDifficulty}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setUseCustomDifficulty(checked);
+                    if (checked && offer?.difficultyOverride == null) {
+                      setDifficultyOverride(courseDefaultDifficulty);
+                    }
+                  }}
+                  className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600 focus:ring-indigo-500"
+                />
+                Dificuldade específica desta turma/professor
+              </label>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                Padrão da matéria: <strong>{formatDifficultyValue(courseDefaultDifficulty)}★</strong>
+              </span>
+            </div>
+
+            {useCustomDifficulty && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-200/70 dark:border-zinc-800/70">
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  Clique na metade esquerda (X.5) ou direita (X.0) da estrela:
+                </span>
+                <StarRating
+                  value={difficultyOverride}
+                  onChange={setDifficultyOverride}
+                  size="md"
+                  showLabel
+                />
+              </div>
+            )}
           </div>
 
           {/* Quick Text Parser */}

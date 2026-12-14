@@ -1,32 +1,35 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Star } from 'lucide-react';
 import type { DifficultyLevel } from '../../types';
+import { clampDifficulty, formatDifficultyValue } from '../../utils/storage';
 
-const DIFFICULTY_LABELS: Record<DifficultyLevel, string> = {
-  1: '1 ★ — Muito Fácil',
-  2: '2 ★ — Fácil',
-  3: '3 ★ — Moderada',
-  4: '4 ★ — Difícil',
-  5: '5 ★ — Muito Difícil',
-};
+export function getDifficultyLabel(difficulty: number): string {
+  const val = clampDifficulty(difficulty);
+  const formatted = formatDifficultyValue(val);
+  if (val <= 1) return `${formatted} ★ — Muito Fácil`;
+  if (val <= 2) return `${formatted} ★ — Fácil`;
+  if (val <= 3) return `${formatted} ★ — Moderada`;
+  if (val <= 4) return `${formatted} ★ — Difícil`;
+  return `${formatted} ★ — Muito Difícil`;
+}
 
 export function getDifficultyBadgeColors(difficulty: number): string {
   if (difficulty <= 2) {
     return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30';
   }
-  if (difficulty === 3) {
+  if (difficulty <= 3) {
     return 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
   }
-  if (difficulty === 4) {
+  if (difficulty <= 4) {
     return 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/30';
   }
   return 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30';
 }
 
-function getStarActiveColor(value: DifficultyLevel): string {
+function getStarActiveColor(value: number): string {
   if (value <= 2) return 'text-emerald-500 fill-emerald-500';
-  if (value === 3) return 'text-amber-500 fill-amber-500';
-  if (value === 4) return 'text-orange-500 fill-orange-500';
+  if (value <= 3) return 'text-amber-500 fill-amber-500';
+  if (value <= 4) return 'text-orange-500 fill-orange-500';
   return 'text-rose-500 fill-rose-500';
 }
 
@@ -36,59 +39,109 @@ interface StarRatingProps {
   size?: 'xs' | 'sm' | 'md';
   readOnly?: boolean;
   showLabel?: boolean;
+  showNumericValue?: boolean;
 }
 
+/**
+ * Interactive 0.5–5.0 star selector (0.5 increments).
+ * Click left half of a star for X.5, right half for X.0.
+ */
 export const StarRating: React.FC<StarRatingProps> = ({
   value,
   onChange,
   size = 'sm',
   readOnly = false,
   showLabel = false,
+  showNumericValue = false,
 }) => {
-  const levels: DifficultyLevel[] = [1, 2, 3, 4, 5];
+  const [hoverValue, setHoverValue] = useState<number | null>(null);
+  const clamped = clampDifficulty(value);
+  const displayValue = hoverValue ?? clamped;
+
+  const starPositions = [1, 2, 3, 4, 5];
   const iconCls =
-    size === 'xs' ? 'w-3 h-3' : size === 'sm' ? 'w-3.5 h-3.5' : 'w-4.5 h-4.5';
-  const activeColor = getStarActiveColor(value);
+    size === 'xs' ? 'w-3.5 h-3.5' : size === 'sm' ? 'w-4 h-4' : 'w-5 h-5';
+  const activeColor = getStarActiveColor(displayValue);
+
+  const handleSelect = (e: React.MouseEvent, nextVal: number) => {
+    e.stopPropagation();
+    if (!readOnly) onChange?.(clampDifficulty(nextVal));
+  };
 
   return (
     <div
       className="inline-flex items-center gap-1.5"
-      title={DIFFICULTY_LABELS[value]}
+      title={getDifficultyLabel(displayValue)}
+      onMouseLeave={() => setHoverValue(null)}
     >
       <div className="inline-flex items-center gap-0.5">
-        {levels.map((lvl) => {
-          const filled = lvl <= value;
+        {starPositions.map((pos) => {
+          const halfVal = pos - 0.5;
+          const fullVal = pos;
+          const isFull = displayValue >= fullVal;
+          const isHalf = !isFull && displayValue >= halfVal;
+
           return (
-            <button
-              key={lvl}
-              type="button"
-              disabled={readOnly}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (!readOnly) onChange?.(lvl);
-              }}
-              aria-label={DIFFICULTY_LABELS[lvl]}
-              title={DIFFICULTY_LABELS[lvl]}
-              className={`p-0.5 rounded transition-transform ${
-                readOnly
-                  ? 'cursor-default'
-                  : 'cursor-pointer hover:scale-110 focus:outline-none'
+            <div
+              key={pos}
+              className={`relative inline-flex items-center justify-center ${iconCls} ${
+                readOnly ? 'cursor-default' : 'transition-transform hover:scale-110'
               }`}
             >
+              {/* Base empty star */}
               <Star
-                className={`${iconCls} transition-colors ${
-                  filled
-                    ? activeColor
-                    : 'text-zinc-300 dark:text-zinc-700 fill-transparent'
-                }`}
+                className={`${iconCls} text-zinc-300 dark:text-zinc-700 fill-transparent`}
               />
-            </button>
+
+              {/* Full star overlay */}
+              {isFull && (
+                <Star
+                  className={`${iconCls} absolute inset-0 transition-colors ${activeColor}`}
+                />
+              )}
+
+              {/* Half star overlay (left 50% clipped) */}
+              {isHalf && (
+                <span className="absolute inset-0 overflow-hidden w-1/2 pointer-events-none">
+                  <Star className={`${iconCls} transition-colors ${activeColor}`} />
+                </span>
+              )}
+
+              {/* Interactive left (X.5) & right (X.0) hit zones */}
+              {!readOnly && (
+                <>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setHoverValue(halfVal)}
+                    onClick={(e) => handleSelect(e, halfVal)}
+                    aria-label={getDifficultyLabel(halfVal)}
+                    title={getDifficultyLabel(halfVal)}
+                    className="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onMouseEnter={() => setHoverValue(fullVal)}
+                    onClick={(e) => handleSelect(e, fullVal)}
+                    aria-label={getDifficultyLabel(fullVal)}
+                    title={getDifficultyLabel(fullVal)}
+                    className="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none"
+                  />
+                </>
+              )}
+            </div>
           );
         })}
       </div>
+
+      {showNumericValue && !showLabel && (
+        <span className="text-[11px] font-mono font-semibold tabular-nums text-zinc-600 dark:text-zinc-300 min-w-[2.1rem]">
+          {formatDifficultyValue(displayValue)}★
+        </span>
+      )}
+
       {showLabel && (
-        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300">
-          {DIFFICULTY_LABELS[value]}
+        <span className="text-xs font-medium text-zinc-600 dark:text-zinc-300 tabular-nums">
+          {getDifficultyLabel(displayValue)}
         </span>
       )}
     </div>

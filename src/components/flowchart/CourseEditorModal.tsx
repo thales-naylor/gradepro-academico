@@ -75,7 +75,7 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
       id: cleanCode,
       code: cleanCode,
       name: cleanName,
-      recommendedPeriod: Math.max(1, Math.min(10, recommendedPeriod)),
+      recommendedPeriod: Math.max(1, Math.min(16, recommendedPeriod)),
       credits: {
         total: Math.max(0, computedTotal),
         theory: Math.max(0, theory),
@@ -171,12 +171,12 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                Período (1–10)
+                Período (1–16)
               </label>
               <input
                 type="number"
                 min={1}
-                max={10}
+                max={16}
                 value={recommendedPeriod}
                 onChange={(e) => setRecommendedPeriod(Number(e.target.value) || 1)}
                 className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm text-zinc-900 dark:text-zinc-100"
@@ -233,10 +233,10 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-3 flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                Peso de Dificuldade (1 a 5 ★)
+                Peso de Dificuldade Geral (0.5 a 5 ★)
               </div>
               <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Usado pelo Otimizador para evitar períodos sobrecarregados e ordenar opções das mais fáceis às mais difíceis.
+                Clique na metade esquerda (X.5) ou direita (X.0) da estrela. Turmas específicas podem sobrescrever este peso.
               </div>
             </div>
             <StarRating value={difficulty} onChange={setDifficulty} size="md" showLabel />

@@ -1,5 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { createDefaultState } from '../data/defaultCurriculum';
+import {
+  DEFAULT_CATALOG_ID,
+  addCustomCatalog,
+  createDefaultStateForCatalog,
+  deleteCustomCatalog,
+  getAllCatalogs,
+  getCatalogById,
+  setActiveCatalogId,
+} from '../data/catalogs';
 import type {
   ActiveTab,
   AppSettings,
@@ -7,17 +15,25 @@ import type {
   BlockedSlot,
   ClassOffer,
   Course,
+  CourseCatalog,
   CourseStatus,
   DifficultyLevel,
   Scenario,
 } from '../types';
 import {
+  generateAiDossierMarkdown,
+  parseAiPlanImport,
+  parseBatchCatalogImport,
+} from '../utils/aiExportImport';
+import {
   type PostponeSimulationResult,
   simulatePostponeCourse,
 } from '../utils/dependencyGraph';
 import { downloadFile } from '../utils/icsExport';
+import { generateBalancedScenario } from '../utils/semesterBalancer';
 import { nextTermCode, uid } from '../utils/semesterUtils';
 import {
+  clampDifficulty,
   clearCatalogOverridesKeepingUser,
   createBackupPayload,
   loadAppState,
@@ -47,6 +63,8 @@ export interface LastPostponeImpact {
 
 interface AppStateContextValue {
   state: AppState;
+  catalogs: CourseCatalog[];
+  activeCatalog: CourseCatalog;
   activeScenario: Scenario;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
@@ -57,6 +75,17 @@ interface AppStateContextValue {
   jumpToCourseClasses: (courseCode: string) => void;
   jumpToSemesterBuilder: (semesterId: string) => void;
 
+  // Multi-course Catalogs
+  switchCatalog: (catalogId: string) => void;
+  createCourseCatalog: (input: {
+    name: string;
+    institution: string;
+    totalPeriods: number;
+    courses?: Course[];
+    classOffers?: ClassOffer[];
+  }) => CourseCatalog;
+  removeCustomCatalog: (catalogId: string) => void;
+
   // Toasts
   toasts: ToastMessage[];
   pushToast: (toast: Omit<ToastMessage, 'id'>, autoDismissMs?: number) => string;
@@ -66,6 +95,11 @@ interface AppStateContextValue {
   cycleCourseStatus: (courseCode: string) => void;
   setCourseStatus: (courseCode: string, status: CourseStatus, includePrereqs?: boolean) => void;
   setCourseDifficulty: (courseCode: string, difficulty: DifficultyLevel) => void;
+  updateCourseDependencies: (
+    courseCode: string,
+    prerequisites: string[],
+    corequisites: string[]
+  ) => void;
   addCourse: (course: Omit<Course, 'id'>) => void;
   updateCourse: (originalCode: string, updated: Course) => void;
   deleteCourse: (courseCode: string) => void;
@@ -82,6 +116,7 @@ interface AppStateContextValue {
   duplicateScenario: (scenarioId: string) => void;
   renameScenario: (scenarioId: string, newName: string) => void;
   deleteScenario: (scenarioId: string) => void;
+  createAutoBalancedScenario: () => void;
   addSemester: () => void;
   removeSemester: (semesterId: string) => void;
   addCourseToSemester: (semesterId: string, courseCode: string, classOfferId?: string | null) => void;
@@ -108,6 +143,15 @@ interface AppStateContextValue {
   postponeCourseAndSimulate: (fromSemesterIndex: number, courseCode: string) => void;
   undoLastPostpone: () => void;
 
+  // AI Dossier & Batch Import
+  getAiDossierText: () => string;
+  exportAiDossierFile: () => void;
+  copyAiDossierToClipboard: () => Promise<boolean>;
+  importAiPlan: (jsonText: string) => { ok: boolean; error?: string; warnings?: string[] };
+  importBatchIntoCurrentCourse: (
+    jsonText: string
+  ) => { ok: boolean; error?: string; coursesAdded?: number; offersAdded?: number; warnings?: string[] };
+
   // Settings & Backup
   updateSettings: (patch: Partial<AppSettings>) => void;
   exportBackup: () => void;
@@ -120,12 +164,18 @@ interface AppStateContextValue {
 const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [catalogs, setCatalogs] = useState<CourseCatalog[]>(() => getAllCatalogs());
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('flowchart');
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [lastPostponeImpact, setLastPostponeImpact] = useState<LastPostponeImpact | null>(null);
+
+  const activeCatalog = useMemo(() => {
+    const id = state.catalogId ?? DEFAULT_CATALOG_ID;
+    return catalogs.find((c) => c.id === id) ?? getCatalogById(id);
+  }, [catalogs, state.catalogId]);
 
   // Sync theme class on <html>
   useEffect(() => {
@@ -164,6 +214,97 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       return id;
     },
     []
+  );
+
+  const switchCatalog = useCallback(
+    (catalogId: string) => {
+      saveAppState(state);
+      setActiveCatalogId(catalogId);
+      const nextState = loadAppState(catalogId);
+      setState(nextState);
+      setLastPostponeImpact(null);
+      setFocusedCourseForClasses(null);
+      setFocusedSemesterForBuilder(null);
+      const target = getCatalogById(catalogId);
+      pushToast({
+        title: `Curso alterado: ${target.shortName}`,
+        description: 'Seu progresso em cada curso é salvo separadamente.',
+        tone: 'info',
+      });
+    },
+    [state, pushToast]
+  );
+
+  const createCourseCatalog = useCallback(
+    (input: {
+      name: string;
+      institution: string;
+      totalPeriods: number;
+      courses?: Course[];
+      classOffers?: ClassOffer[];
+    }): CourseCatalog => {
+      const cleanName = input.name.trim() || 'Novo Curso';
+      const cleanInst = input.institution.trim() || 'Universidade';
+      const slug = cleanName
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+        .slice(0, 28);
+      const id = `custom-${slug || 'curso'}-${Date.now().toString(36).slice(-4)}`;
+
+      const catalog: CourseCatalog = {
+        id,
+        name: cleanName,
+        shortName:
+          cleanName.length > 22
+            ? `${cleanName.slice(0, 20).trim()}… (${cleanInst})`
+            : `${cleanName} (${cleanInst})`,
+        institution: cleanInst,
+        totalPeriods: Math.max(1, Math.min(16, Math.round(input.totalPeriods) || 8)),
+        isBuiltIn: false,
+        courses: input.courses ?? [],
+        classOffers: input.classOffers ?? [],
+        defaultSettings: {
+          currentPeriod: 1,
+          currentSemesterLabel: state.settings.currentSemesterLabel,
+          maxCreditsWarning: state.settings.maxCreditsWarning,
+        },
+      };
+
+      saveAppState(state);
+      const updatedList = addCustomCatalog(catalog);
+      setCatalogs(updatedList);
+      setActiveCatalogId(id);
+      const nextState = createDefaultStateForCatalog(id, false);
+      setState(nextState);
+      setLastPostponeImpact(null);
+      pushToast({
+        title: `Curso "${cleanName}" criado`,
+        description:
+          catalog.courses.length > 0
+            ? `${catalog.courses.length} disciplina(s) e ${catalog.classOffers.length} turma(s) carregadas.`
+            : 'Adicione disciplinas no Fluxograma ou importe em lote via IA/SIGA.',
+        tone: 'success',
+      });
+      return catalog;
+    },
+    [state, pushToast]
+  );
+
+  const removeCustomCatalog = useCallback(
+    (catalogId: string) => {
+      if (catalogId === DEFAULT_CATALOG_ID) return;
+      const updatedList = deleteCustomCatalog(catalogId);
+      setCatalogs(updatedList);
+      if ((state.catalogId ?? DEFAULT_CATALOG_ID) === catalogId) {
+        setActiveCatalogId(DEFAULT_CATALOG_ID);
+        setState(loadAppState(DEFAULT_CATALOG_ID));
+      }
+      pushToast({ title: 'Curso personalizado removido', tone: 'info' });
+    },
+    [state.catalogId, pushToast]
   );
 
   const jumpToCourseClasses = useCallback((courseCode: string) => {
@@ -265,14 +406,36 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const setCourseDifficulty = useCallback(
     (courseCode: string, difficulty: DifficultyLevel) => {
+      const clamped = clampDifficulty(difficulty);
       setState((prev) => ({
         ...prev,
         courses: prev.courses.map((c) =>
-          c.code === courseCode ? { ...c, difficulty } : c
+          c.code === courseCode ? { ...c, difficulty: clamped } : c
         ),
       }));
     },
     []
+  );
+
+  const updateCourseDependencies = useCallback(
+    (courseCode: string, prerequisites: string[], corequisites: string[]) => {
+      const cleanPrereqs = Array.from(new Set(prerequisites.filter((p) => p !== courseCode)));
+      const cleanCoreqs = Array.from(new Set(corequisites.filter((co) => co !== courseCode)));
+      setState((prev) => ({
+        ...prev,
+        courses: prev.courses.map((c) =>
+          c.code === courseCode
+            ? { ...c, prerequisites: cleanPrereqs, corequisites: cleanCoreqs }
+            : c
+        ),
+      }));
+      pushToast({
+        title: `Requisitos de ${courseCode} atualizados`,
+        description: 'Alteração salva no seu perfil pessoal.',
+        tone: 'success',
+      });
+    },
+    [pushToast]
   );
 
   const addCourse = useCallback(
@@ -284,6 +447,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           ...courseData,
           id: normalizedCode,
           code: normalizedCode,
+          difficulty: clampDifficulty(courseData.difficulty),
         };
         return {
           ...prev,
@@ -301,10 +465,14 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const updateCourse = useCallback(
     (originalCode: string, updated: Course) => {
       const nextCode = updated.code.trim().toUpperCase();
+      const clampedDiff = clampDifficulty(updated.difficulty);
       setState((prev) => {
         const renamed = originalCode !== nextCode;
         const courses = prev.courses.map((c) => {
-          let next = c.code === originalCode ? { ...updated, id: nextCode, code: nextCode } : c;
+          let next =
+            c.code === originalCode
+              ? { ...updated, id: nextCode, code: nextCode, difficulty: clampedDiff }
+              : c;
           if (renamed) {
             next = {
               ...next,
@@ -464,6 +632,29 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [pushToast]
   );
 
+  const createAutoBalancedScenario = useCallback(() => {
+    const result = generateBalancedScenario(state.courses, state.settings, {
+      scenarioName: `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      })})`,
+    });
+    setState((prev) => ({
+      ...prev,
+      scenarios: [...prev.scenarios, result.scenario],
+      activeScenarioId: result.scenario.id,
+    }));
+    setLastPostponeImpact(null);
+    pushToast({
+      title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
+      description:
+        result.unscheduledCodes.length > 0
+          ? `${result.scheduledCount} alocadas; ${result.unscheduledCodes.length} com pré-requisitos bloqueados/cíclicos.`
+          : `${result.scheduledCount} disciplina(s) pendentes distribuídas equilibrando estrelas ★.`,
+      tone: result.unscheduledCodes.length > 0 ? 'warning' : 'success',
+    });
+  }, [state.courses, state.settings, pushToast]);
+
   const duplicateScenario = useCallback(
     (scenarioId: string) => {
       setState((prev) => {
@@ -557,15 +748,18 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   }, []);
 
-  const removeSemester = useCallback((semesterId: string) => {
-    updateActiveScenario((sc) => {
-      if (sc.semesters.length <= 1) return sc;
-      return {
-        ...sc,
-        semesters: sc.semesters.filter((s) => s.id !== semesterId),
-      };
-    });
-  }, [updateActiveScenario]);
+  const removeSemester = useCallback(
+    (semesterId: string) => {
+      updateActiveScenario((sc) => {
+        if (sc.semesters.length <= 1) return sc;
+        return {
+          ...sc,
+          semesters: sc.semesters.filter((s) => s.id !== semesterId),
+        };
+      });
+    },
+    [updateActiveScenario]
+  );
 
   const addCourseToSemester = useCallback(
     (semesterId: string, courseCode: string, classOfferId: string | null = null) => {
@@ -670,7 +864,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
               ? assignMap.get(c.courseCode)!
               : c.classOfferId,
           }));
-          // Also add any candidate assigned by the optimizer that wasn't yet in the semester
           for (const a of assignments) {
             if (!updatedExisting.some((c) => c.courseCode === a.courseCode)) {
               updatedExisting.push({ courseCode: a.courseCode, classOfferId: a.classOfferId });
@@ -752,6 +945,133 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setLastPostponeImpact(null);
   }, []);
 
+  // AI Dossier & Batch Import
+  const getAiDossierText = useCallback(() => {
+    return generateAiDossierMarkdown(state, activeScenario, activeCatalog);
+  }, [state, activeScenario, activeCatalog]);
+
+  const exportAiDossierFile = useCallback(() => {
+    const md = generateAiDossierMarkdown(state, activeScenario, activeCatalog);
+    const dateTag = new Date().toISOString().slice(0, 10);
+    downloadFile(`dossie-gradepro-${dateTag}.md`, md, 'text/markdown;charset=utf-8');
+    pushToast({
+      title: 'Dossiê para IA exportado (.md)',
+      description: 'Envie este arquivo ao AGY ou Gemini para gerar uma grade balanceada.',
+      tone: 'success',
+    });
+  }, [state, activeScenario, activeCatalog, pushToast]);
+
+  const copyAiDossierToClipboard = useCallback(async (): Promise<boolean> => {
+    const md = generateAiDossierMarkdown(state, activeScenario, activeCatalog);
+    try {
+      await navigator.clipboard.writeText(md);
+      pushToast({
+        title: 'Dossiê copiado para a área de transferência',
+        description: 'Cole direto no AGY ou Gemini.',
+        tone: 'success',
+      });
+      return true;
+    } catch {
+      pushToast({
+        title: 'Não foi possível copiar automaticamente',
+        description: 'Use o botão Baixar .md ou copie o texto manualmente.',
+        tone: 'warning',
+      });
+      return false;
+    }
+  }, [state, activeScenario, activeCatalog, pushToast]);
+
+  const importAiPlan = useCallback(
+    (jsonText: string) => {
+      const parsed = parseAiPlanImport(jsonText, state);
+      if (!parsed.ok) {
+        pushToast({ title: 'Falha ao importar plano da IA', description: parsed.error, tone: 'error' });
+        return { ok: false, error: parsed.error };
+      }
+      setState((prev) => ({
+        ...prev,
+        scenarios: [...prev.scenarios, parsed.scenario],
+        activeScenarioId: parsed.scenario.id,
+      }));
+      setActiveTab('simulator');
+      setLastPostponeImpact(null);
+      pushToast({
+        title: `Cenário "${parsed.scenario.name}" importado`,
+        description: `${parsed.scenario.semesters.length} semestre(s) prontos no Simulador.`,
+        tone: 'success',
+      });
+      return { ok: true, warnings: parsed.warnings };
+    },
+    [state, pushToast]
+  );
+
+  const importBatchIntoCurrentCourse = useCallback(
+    (jsonText: string) => {
+      const parsed = parseBatchCatalogImport(jsonText);
+      if (!parsed.ok) {
+        pushToast({ title: 'Falha na importação em lote', description: parsed.error, tone: 'error' });
+        return { ok: false, error: parsed.error };
+      }
+
+      let coursesAdded = 0;
+      let offersAdded = 0;
+
+      setState((prev) => {
+        const existingByCode = new Map(prev.courses.map((c) => [c.code, c]));
+        const nextCourses = [...prev.courses];
+
+        for (const incoming of parsed.data.courses) {
+          if (existingByCode.has(incoming.code)) {
+            const idx = nextCourses.findIndex((c) => c.code === incoming.code);
+            if (idx >= 0) {
+              // Update structure while preserving user's existing status
+              nextCourses[idx] = {
+                ...incoming,
+                status: nextCourses[idx].status,
+              };
+            }
+          } else {
+            nextCourses.push(incoming);
+            existingByCode.set(incoming.code, incoming);
+            coursesAdded++;
+          }
+        }
+
+        const existingOfferIds = new Set(prev.classOffers.map((o) => o.id));
+        const nextOffers = [...prev.classOffers];
+        for (const off of parsed.data.classOffers) {
+          if (existingOfferIds.has(off.id)) {
+            const idx = nextOffers.findIndex((o) => o.id === off.id);
+            if (idx >= 0) nextOffers[idx] = off;
+          } else {
+            nextOffers.push(off);
+            existingOfferIds.add(off.id);
+            offersAdded++;
+          }
+        }
+
+        return {
+          ...prev,
+          courses: nextCourses,
+          classOffers: nextOffers,
+        };
+      });
+
+      pushToast({
+        title: 'Importação em lote concluída',
+        description: `${parsed.data.courses.length} disciplina(s) e ${parsed.data.classOffers.length} turma(s) processadas.`,
+        tone: 'success',
+      });
+      return {
+        ok: true,
+        coursesAdded,
+        offersAdded,
+        warnings: parsed.data.warnings,
+      };
+    },
+    [pushToast]
+  );
+
   const updateSettings = useCallback((patch: Partial<AppSettings>) => {
     setState((prev) => ({
       ...prev,
@@ -823,18 +1143,21 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const resetToDefault = useCallback(
     (startBlank = false) => {
-      setState(createDefaultState(startBlank));
+      const catId = state.catalogId ?? DEFAULT_CATALOG_ID;
+      setState(createDefaultStateForCatalog(catId, startBlank));
       setLastPostponeImpact(null);
       pushToast({
         title: startBlank ? 'Grade zerada para início limpo' : 'Grade restaurada para o padrão',
         tone: 'info',
       });
     },
-    [pushToast]
+    [state.catalogId, pushToast]
   );
 
   const value: AppStateContextValue = {
     state,
+    catalogs,
+    activeCatalog,
     activeScenario,
     activeTab,
     setActiveTab,
@@ -844,12 +1167,16 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setFocusedSemesterForBuilder,
     jumpToCourseClasses,
     jumpToSemesterBuilder,
+    switchCatalog,
+    createCourseCatalog,
+    removeCustomCatalog,
     toasts,
     pushToast,
     dismissToast,
     cycleCourseStatus,
     setCourseStatus,
     setCourseDifficulty,
+    updateCourseDependencies,
     addCourse,
     updateCourse,
     deleteCourse,
@@ -862,6 +1189,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     duplicateScenario,
     renameScenario,
     deleteScenario,
+    createAutoBalancedScenario,
     addSemester,
     removeSemester,
     addCourseToSemester,
@@ -874,6 +1202,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     clearPostponeImpact,
     postponeCourseAndSimulate,
     undoLastPostpone,
+    getAiDossierText,
+    exportAiDossierFile,
+    copyAiDossierToClipboard,
+    importAiPlan,
+    importBatchIntoCurrentCourse,
     updateSettings,
     exportBackup,
     importBackup,

@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import {
   CalendarClock,
   CalendarRange,
+  ChevronDown,
   Clock,
   Download,
   GitBranch,
@@ -9,11 +10,14 @@ import {
   Moon,
   RotateCcw,
   Settings2,
+  Sparkles,
   Sun,
   Upload,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { ActiveTab } from '../../types';
+import { AiHubModal } from './AiHubModal';
+import { CourseCatalogModal } from './CourseCatalogModal';
 
 const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -45,6 +49,7 @@ const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.Reac
 export const Header: React.FC = () => {
   const {
     state,
+    activeCatalog,
     activeTab,
     setActiveTab,
     updateSettings,
@@ -58,6 +63,8 @@ export const Header: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resetMenuOpen, setResetMenuOpen] = useState(false);
+  const [catalogModalOpen, setCatalogModalOpen] = useState(false);
+  const [aiHubOpen, setAiHubOpen] = useState(false);
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -76,19 +83,27 @@ export const Header: React.FC = () => {
     <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md">
       <div className="max-w-[1680px] mx-auto px-3 sm:px-6">
         <div className="h-14 flex items-center justify-between gap-3">
-          {/* Brand */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          {/* Brand & Multi-Course Selector */}
+          <div className="flex items-center gap-2 shrink-0">
             <div className="w-8 h-8 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-sm">
               <GraduationCap className="w-4.5 h-4.5" />
             </div>
-            <div className="leading-tight hidden sm:block">
-              <div className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-                GradePro
+            <button
+              type="button"
+              onClick={() => setCatalogModalOpen(true)}
+              title={`Trocar ou cadastrar curso (Atual: ${activeCatalog.name} — ${activeCatalog.institution})`}
+              className="leading-tight text-left hidden sm:flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors cursor-pointer"
+            >
+              <div>
+                <div className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
+                  GradePro
+                </div>
+                <div className="text-[11px] text-zinc-500 dark:text-zinc-400 max-w-[165px] truncate">
+                  {activeCatalog.shortName}
+                </div>
               </div>
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                Planejamento Acadêmico
-              </div>
-            </div>
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            </button>
           </div>
 
           {/* Navigation Tabs */}
@@ -119,6 +134,17 @@ export const Header: React.FC = () => {
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 shrink-0 relative">
+            {/* AI Dossier & Batch Import Trigger */}
+            <button
+              type="button"
+              onClick={() => setAiHubOpen(true)}
+              title="Exportar Dossiê para IA (.md), importar plano da IA ou matérias do SIGA em lote"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">IA & Lote</span>
+            </button>
+
             {/* Current Period & Settings Trigger */}
             <div className="relative">
               <button
@@ -330,6 +356,9 @@ export const Header: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {catalogModalOpen && <CourseCatalogModal onClose={() => setCatalogModalOpen(false)} />}
+      {aiHubOpen && <AiHubModal onClose={() => setAiHubOpen(false)} />}
     </header>
   );
 };

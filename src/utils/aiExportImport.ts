@@ -1,0 +1,532 @@
+import type {
+  AppState,
+  ClassOffer,
+  Course,
+  CourseCatalog,
+  CourseCategory,
+  PlannedSemester,
+  Scenario,
+  TimeSlot,
+} from '../types';
+import { computeCreditSummary, computeCriticalPath } from './dependencyGraph';
+import { formatMinutes, nextTermCode, uid } from './semesterUtils';
+import { parseQuickSlots } from './slotParser';
+import { clampDifficulty, clampOptionalDifficulty, formatDifficultyValue } from './storage';
+
+function stripMarkdownFences(raw: string): string {
+  const trimmed = raw.trim();
+  const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  return fenceMatch ? fenceMatch[1].trim() : trimmed;
+}
+
+function formatOfferSlots(slots: TimeSlot[]): string {
+  return slots
+    .map(
+      (s) =>
+        `${s.day} ${formatMinutes(s.startMinutes)}-${formatMinutes(s.endMinutes)}${
+          s.type && s.type !== 'Teórica' ? ` (${s.type})` : ''
+        }`
+    )
+    .join(', ');
+}
+
+/**
+ * Generates a concise, structured Markdown dossier summarizing the student's
+ * full academic state, ready to paste or upload to AGY / Gemini / ChatGPT.
+ */
+export function generateAiDossierMarkdown(
+  state: AppState,
+  activeScenario: Scenario,
+  catalog?: CourseCatalog
+): string {
+  const completed = state.courses.filter((c) => c.status === 'concluida');
+  const inProgress = state.courses.filter((c) => c.status === 'cursando');
+  const pending = state.courses
+    .filter((c) => c.status === 'pendente')
+    .sort((a, b) => a.recommendedPeriod - b.recommendedPeriod || a.code.localeCompare(b.code));
+
+  const creditSummary = computeCreditSummary(state.courses);
+  const criticalPath = computeCriticalPath(state.courses);
+  const activeOffers = state.classOffers.filter((o) => o.active && o.slots.length > 0);
+  const pendingOrCurrentCodes = new Set([
+    ...pending.map((c) => c.code),
+    ...inProgress.map((c) => c.code),
+  ]);
+  const relevantOffers = activeOffers.filter((o) => pendingOrCurrentCodes.has(o.courseCode));
+
+  const lines: string[] = [];
+  const courseTitle = catalog ? `${catalog.name} (${catalog.institution})` : 'Curso Personalizado';
+
+  lines.push(`# Dossiê Acadêmico — GradePro`);
+  lines.push('');
+  lines.push(`- **Curso:** ${courseTitle}`);
+  lines.push(`- **Situação atual:** ${state.settings.currentPeriod}º Período (${state.settings.currentSemesterLabel})`);
+  lines.push(`- **Limite de créditos/semestre:** ${state.settings.maxCreditsWarning} cr`);
+  lines.push(
+    `- **Progresso:** ${creditSummary.overall.completed}/${creditSummary.overall.total} cr concluídos · ${creditSummary.overall.inProgress} cr cursando`
+  );
+  if (criticalPath.path.length > 0) {
+    lines.push(
+      `- **Caminho crítico restante (${criticalPath.length} semestres mín.):** \`${criticalPath.path.join(' → ')}\``
+    );
+  }
+  lines.push('');
+
+  // Completed
+  lines.push(`## 1. Matérias Concluídas (${completed.length})`);
+  if (completed.length === 0) {
+    lines.push('_Nenhuma marcada como concluída._');
+  } else {
+    lines.push(completed.map((c) => `\`${c.code}\` (${c.name})`).join(', '));
+  }
+  lines.push('');
+
+  // In progress
+  lines.push(`## 2. Cursando Agora — ${state.settings.currentSemesterLabel} (${inProgress.length})`);
+  if (inProgress.length === 0) {
+    lines.push('_Nenhuma marcada como cursando._');
+  } else {
+    for (const c of inProgress) {
+      lines.push(
+        `- \`${c.code}\` **${c.name}** — ${c.credits.total} cr · ${formatDifficultyValue(c.difficulty)}★`
+      );
+    }
+  }
+  lines.push('');
+
+  // Pending table
+  lines.push(`## 3. Matérias Pendentes (${pending.length})`);
+  lines.push('| Código | Disciplina | Per. | Créd. | Dif. (0.5–5★) | Pré-requisitos | Co-requisitos |');
+  lines.push('| :--- | :--- | :---: | :---: | :---: | :--- | :--- |');
+  for (const c of pending) {
+    const prereqs = c.prerequisites.length > 0 ? c.prerequisites.join(', ') : '—';
+    const coreqs = c.corequisites.length > 0 ? c.corequisites.join(', ') : '—';
+    lines.push(
+      `| \`${c.code}\` | ${c.name} | ${c.recommendedPeriod}º | ${c.credits.total} | ${formatDifficultyValue(c.difficulty)}★ | ${prereqs} | ${coreqs} |`
+    );
+  }
+  lines.push('');
+
+  // Relevant active class offers
+  lines.push(`## 4. Turmas e Horários Ativos (${relevantOffers.length})`);
+  if (relevantOffers.length === 0) {
+    lines.push('_Nenhuma turma ativa cadastrada para as matérias pendentes._');
+  } else {
+    const coursesByCode = new Map(state.courses.map((c) => [c.code, c]));
+    for (const offer of relevantOffers) {
+      const parent = coursesByCode.get(offer.courseCode);
+      const effectiveDiff =
+        typeof offer.difficultyOverride === 'number'
+          ? `${formatDifficultyValue(offer.difficultyOverride)}★ (específica da turma)`
+          : `${formatDifficultyValue(parent?.difficulty ?? 3)}★ (padrão)`;
+      const prof = offer.professor ? ` · Prof. ${offer.professor}` : '';
+      const notes = offer.notes ? ` · _${offer.notes}_` : '';
+      lines.push(
+        `- \`${offer.courseCode}\` **${offer.name}** (\`id: ${offer.id}\`)${prof} · Dif: ${effectiveDiff} · Horários: ${formatOfferSlots(offer.slots)}${notes}`
+      );
+    }
+  }
+  lines.push('');
+
+  // Blocked slots & current scenario
+  lines.push(`## 5. Cenário Atual (${activeScenario.name}) & Horários Bloqueados`);
+  for (const sem of activeScenario.semesters) {
+    const coursesList =
+      sem.selectedCourses.length > 0
+        ? sem.selectedCourses
+            .map((s) => (s.classOfferId ? `${s.courseCode}[${s.classOfferId}]` : s.courseCode))
+            .join(', ')
+        : 'vazio';
+    const blocks =
+      sem.blockedSlots.length > 0
+        ? ` | Bloqueios: ${sem.blockedSlots
+            .map(
+              (b) =>
+                `${b.day} ${formatMinutes(b.startMinutes)}-${formatMinutes(b.endMinutes)} (${b.label})`
+            )
+            .join('; ')}`
+        : '';
+    lines.push(`- **${sem.label}:** ${coursesList}${blocks}`);
+  }
+  lines.push('');
+
+  // Prompt instruction + importable JSON schema
+  lines.push(`## 6. Pedido para a IA (Formato de Resposta Importável no GradePro)`);
+  lines.push(
+    `Monte um plano de semestres balanceado (equilibrando a soma de dificuldade ★ por período, respeitando pré/co-requisitos, evitando choques de horário entre turmas e respeitando bloqueios pessoais, além de considerar afinidades conceituais entre matérias).`
+  );
+  lines.push('');
+  lines.push(
+    `Ao final da sua explicação, inclua um bloco \`json\` exatamente neste formato para eu importar direto no GradePro:`
+  );
+  lines.push('```json');
+  lines.push(
+    JSON.stringify(
+      {
+        format: 'gradepro-ai-plan',
+        scenarioName: 'Plano Balanceado (IA)',
+        semesters: [
+          {
+            termCode: nextTermCode(state.settings.currentSemesterLabel),
+            periodNumber: state.settings.currentPeriod + 1,
+            courses: [
+              { courseCode: 'CODIGO1', classOfferId: 'id-opcional-da-turma-ou-null' },
+            ],
+          },
+        ],
+      },
+      null,
+      2
+    )
+  );
+  lines.push('```');
+
+  return lines.join('\n');
+}
+
+export type AiPlanImportResult =
+  | { ok: true; scenario: Scenario; warnings: string[] }
+  | { ok: false; error: string };
+
+/**
+ * Parses a JSON plan produced by an AI (or user) into a new GradePro Scenario.
+ */
+export function parseAiPlanImport(rawInput: string, state: AppState): AiPlanImportResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripMarkdownFences(rawInput));
+  } catch {
+    return {
+      ok: false,
+      error: 'JSON inválido. Cole apenas o bloco JSON gerado pela IA.',
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'Estrutura JSON inválida.' };
+  }
+
+  const obj = parsed as Record<string, unknown>;
+  const rawSemesters = obj.semesters;
+  if (!Array.isArray(rawSemesters) || rawSemesters.length === 0) {
+    return {
+      ok: false,
+      error: 'O JSON precisa conter uma lista "semesters" com pelo menos 1 semestre.',
+    };
+  }
+
+  const validCodes = new Set(state.courses.map((c) => c.code.toUpperCase()));
+  const offersById = new Map(state.classOffers.map((o) => [o.id, o]));
+  const offersByCourse = new Map<string, ClassOffer[]>();
+  for (const o of state.classOffers) {
+    if (!offersByCourse.has(o.courseCode)) offersByCourse.set(o.courseCode, []);
+    offersByCourse.get(o.courseCode)!.push(o);
+  }
+
+  const warnings: string[] = [];
+  const semesters: PlannedSemester[] = [];
+  let runningTerm = nextTermCode(state.settings.currentSemesterLabel);
+  let runningPeriod = state.settings.currentPeriod + 1;
+
+  for (let i = 0; i < rawSemesters.length; i++) {
+    const item = rawSemesters[i] as Record<string, unknown>;
+    const termCode =
+      typeof item?.termCode === 'string' && item.termCode.trim()
+        ? item.termCode.trim()
+        : runningTerm;
+    const periodNumber =
+      typeof item?.periodNumber === 'number' && Number.isFinite(item.periodNumber)
+        ? Math.max(1, Math.round(item.periodNumber))
+        : runningPeriod;
+    const label =
+      typeof item?.label === 'string' && item.label.trim()
+        ? item.label.trim()
+        : `${termCode} (${periodNumber}º Período)`;
+
+    const rawCourses = Array.isArray(item?.courses)
+      ? item.courses
+      : Array.isArray(item?.selectedCourses)
+        ? item.selectedCourses
+        : [];
+
+    const selectedCourses: PlannedSemester['selectedCourses'] = [];
+    const seenInSem = new Set<string>();
+
+    for (const entry of rawCourses) {
+      let code = '';
+      let offerRef: string | null = null;
+
+      if (typeof entry === 'string') {
+        code = entry.trim().toUpperCase();
+      } else if (entry && typeof entry === 'object') {
+        const e = entry as Record<string, unknown>;
+        code = String(e.courseCode ?? e.code ?? '').trim().toUpperCase();
+        if (typeof e.classOfferId === 'string' && e.classOfferId.trim()) {
+          offerRef = e.classOfferId.trim();
+        } else if (typeof e.offerName === 'string' && e.offerName.trim()) {
+          offerRef = e.offerName.trim();
+        }
+      }
+
+      if (!code || seenInSem.has(code)) continue;
+      if (!validCodes.has(code)) {
+        warnings.push(`Código ignorado (não existe no curso): ${code}`);
+        continue;
+      }
+
+      let resolvedOfferId: string | null = null;
+      if (offerRef) {
+        const direct = offersById.get(offerRef);
+        if (direct && direct.courseCode === code) {
+          resolvedOfferId = direct.id;
+        } else {
+          const byName = (offersByCourse.get(code) ?? []).find(
+            (o) => o.name.toLowerCase() === offerRef!.toLowerCase()
+          );
+          if (byName) resolvedOfferId = byName.id;
+          else warnings.push(`Turma "${offerRef}" não encontrada para ${code} (alocada sem turma).`);
+        }
+      }
+
+      seenInSem.add(code);
+      selectedCourses.push({ courseCode: code, classOfferId: resolvedOfferId });
+    }
+
+    semesters.push({
+      id: uid('sem-ai'),
+      termCode,
+      periodNumber,
+      label,
+      selectedCourses,
+      blockedSlots: [],
+    });
+
+    runningTerm = nextTermCode(termCode);
+    runningPeriod = periodNumber + 1;
+  }
+
+  const scenarioName =
+    typeof obj.scenarioName === 'string' && obj.scenarioName.trim()
+      ? obj.scenarioName.trim()
+      : `Plano IA (${new Date().toISOString().slice(0, 10)})`;
+
+  return {
+    ok: true,
+    scenario: {
+      id: uid('scenario-ai'),
+      name: scenarioName,
+      semesters,
+    },
+    warnings,
+  };
+}
+
+export interface BatchCatalogImportData {
+  name?: string;
+  institution?: string;
+  totalPeriods?: number;
+  courses: Course[];
+  classOffers: ClassOffer[];
+  warnings: string[];
+}
+
+export type BatchCatalogImportResult =
+  | { ok: true; data: BatchCatalogImportData }
+  | { ok: false; error: string };
+
+const VALID_CATEGORIES = new Set<CourseCategory>([
+  'obrigatoria',
+  'restrita',
+  'condicionada',
+  'livre',
+]);
+
+function normalizeCategory(raw: unknown): CourseCategory {
+  if (typeof raw === 'string') {
+    const clean = raw
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    if (VALID_CATEGORIES.has(clean as CourseCategory)) return clean as CourseCategory;
+    if (clean.includes('restrit')) return 'restrita';
+    if (clean.includes('condicion')) return 'condicionada';
+    if (clean.includes('livr') || clean.includes('opt')) return 'livre';
+  }
+  return 'obrigatoria';
+}
+
+function normalizeCredits(raw: unknown): Course['credits'] {
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    const t = Math.max(0, Math.round(raw));
+    return { total: t, theory: t, practice: 0 };
+  }
+  if (Array.isArray(raw)) {
+    const total = Math.max(0, Number(raw[0]) || 0);
+    const theory = Math.max(0, Number(raw[1]) || 0);
+    const practice = Math.max(0, Number(raw[2]) || 0);
+    return { total: total || theory + practice, theory, practice };
+  }
+  if (raw && typeof raw === 'object') {
+    const o = raw as Record<string, unknown>;
+    const theory = Math.max(0, Number(o.theory) || 0);
+    const practice = Math.max(0, Number(o.practice) || 0);
+    const total = Math.max(0, Number(o.total) || theory + practice);
+    return { total, theory, practice };
+  }
+  return { total: 4, theory: 4, practice: 0 };
+}
+
+/**
+ * Parses a batch JSON of courses and/or class offers (e.g. generated by AGY from SIGA).
+ * Supports both structured slots[] and quick text `schedule: "TER 10-12, QUI 10-12"`.
+ */
+export function parseBatchCatalogImport(rawInput: string): BatchCatalogImportResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripMarkdownFences(rawInput));
+  } catch {
+    return { ok: false, error: 'JSON inválido. Verifique a formatação.' };
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'O JSON precisa ser um objeto ou lista.' };
+  }
+
+  const obj = Array.isArray(parsed)
+    ? ({ courses: parsed } as Record<string, unknown>)
+    : (parsed as Record<string, unknown>);
+
+  const rawCourses = Array.isArray(obj.courses) ? obj.courses : [];
+  const rawOffers = Array.isArray(obj.classOffers)
+    ? obj.classOffers
+    : Array.isArray(obj.offers)
+      ? obj.offers
+      : [];
+
+  if (rawCourses.length === 0 && rawOffers.length === 0) {
+    return {
+      ok: false,
+      error: 'Informe ao menos uma lista "courses" ou "classOffers" no JSON.',
+    };
+  }
+
+  const warnings: string[] = [];
+  const courses: Course[] = [];
+  const seenCodes = new Set<string>();
+
+  for (const item of rawCourses) {
+    if (!item || typeof item !== 'object') continue;
+    const c = item as Record<string, unknown>;
+    const code = String(c.code ?? c.id ?? '').trim().toUpperCase();
+    const name = String(c.name ?? '').trim();
+    if (!code || !name) {
+      warnings.push('Disciplina ignorada por faltar "code" ou "name".');
+      continue;
+    }
+    if (seenCodes.has(code)) continue;
+    seenCodes.add(code);
+
+    const period = Math.max(
+      1,
+      Math.min(16, Math.round(Number(c.recommendedPeriod ?? c.period ?? 1) || 1))
+    );
+    const prerequisites = Array.isArray(c.prerequisites)
+      ? c.prerequisites.map((p) => String(p).trim().toUpperCase()).filter((p) => p && p !== code)
+      : [];
+    const corequisites = Array.isArray(c.corequisites)
+      ? c.corequisites.map((p) => String(p).trim().toUpperCase()).filter((p) => p && p !== code)
+      : [];
+
+    const statusRaw = String(c.status ?? 'pendente').toLowerCase();
+    const status: Course['status'] =
+      statusRaw === 'concluida' || statusRaw === 'cursando' ? statusRaw : 'pendente';
+
+    courses.push({
+      id: code,
+      code,
+      name,
+      recommendedPeriod: period,
+      credits: normalizeCredits(c.credits),
+      category: normalizeCategory(c.category),
+      prerequisites,
+      corequisites,
+      minCreditsRequired:
+        typeof c.minCreditsRequired === 'number' && c.minCreditsRequired > 0
+          ? Math.round(c.minCreditsRequired)
+          : undefined,
+      status,
+      difficulty: clampDifficulty(c.difficulty),
+      isElectiveSlot: Boolean(c.isElectiveSlot) || code.startsWith('OPT-'),
+    });
+  }
+
+  const classOffers: ClassOffer[] = [];
+  for (const item of rawOffers) {
+    if (!item || typeof item !== 'object') continue;
+    const o = item as Record<string, unknown>;
+    const courseCode = String(o.courseCode ?? '').trim().toUpperCase();
+    const name = String(o.name ?? 'Turma A').trim();
+    if (!courseCode) {
+      warnings.push('Turma ignorada por faltar "courseCode".');
+      continue;
+    }
+
+    let slots: TimeSlot[] = [];
+    if (typeof o.schedule === 'string' && o.schedule.trim()) {
+      const parsedSlots = parseQuickSlots(o.schedule);
+      slots = parsedSlots.slots;
+      if (parsedSlots.errors.length > 0) {
+        warnings.push(`Turma ${courseCode} (${name}): ${parsedSlots.errors.join('; ')}`);
+      }
+    } else if (Array.isArray(o.slots)) {
+      slots = o.slots
+        .filter((s): s is Record<string, unknown> => Boolean(s) && typeof s === 'object')
+        .map((s) => ({
+          id: typeof s.id === 'string' && s.id ? s.id : uid('slot'),
+          day: String(s.day ?? 'SEG').toUpperCase() as TimeSlot['day'],
+          startMinutes: Number(s.startMinutes) || 480,
+          endMinutes: Number(s.endMinutes) || 600,
+          type: (s.type as TimeSlot['type']) ?? 'Teórica',
+        }))
+        .filter((s) => s.endMinutes > s.startMinutes);
+    }
+
+    if (slots.length === 0) {
+      warnings.push(`Turma ${courseCode} (${name}) ignorada: nenhum horário válido.`);
+      continue;
+    }
+
+    classOffers.push({
+      id: typeof o.id === 'string' && o.id.trim() ? o.id.trim() : uid('offer-imp'),
+      courseCode,
+      name,
+      professor: typeof o.professor === 'string' && o.professor.trim() ? o.professor.trim() : undefined,
+      notes: typeof o.notes === 'string' && o.notes.trim() ? o.notes.trim() : undefined,
+      difficultyOverride: clampOptionalDifficulty(o.difficultyOverride ?? o.difficulty),
+      slots,
+      active: o.active !== false,
+    });
+  }
+
+  const maxPeriod = Math.max(
+    typeof obj.totalPeriods === 'number' && obj.totalPeriods > 0 ? Math.round(obj.totalPeriods) : 0,
+    ...courses.map((c) => c.recommendedPeriod),
+    8
+  );
+
+  return {
+    ok: true,
+    data: {
+      name: typeof obj.name === 'string' && obj.name.trim() ? obj.name.trim() : undefined,
+      institution:
+        typeof obj.institution === 'string' && obj.institution.trim()
+          ? obj.institution.trim()
+          : undefined,
+      totalPeriods: maxPeriod,
+      courses,
+      classOffers,
+      warnings,
+    },
+  };
+}

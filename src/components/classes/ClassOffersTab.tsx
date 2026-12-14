@@ -5,6 +5,7 @@ import {
   Pencil,
   Plus,
   Search,
+  Star,
   Trash2,
   User,
 } from 'lucide-react';
@@ -12,6 +13,8 @@ import { useAppState } from '../../context/AppStateContext';
 import type { ClassOffer } from '../../types';
 import { formatMinutes } from '../../utils/semesterUtils';
 import { findInternalOverlaps } from '../../utils/slotParser';
+import { formatDifficultyValue } from '../../utils/storage';
+import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 import { ClassOfferFormModal } from './ClassOfferFormModal';
 
 export const ClassOffersTab: React.FC = () => {
@@ -19,6 +22,7 @@ export const ClassOffersTab: React.FC = () => {
     state,
     focusedCourseForClasses,
     setFocusedCourseForClasses,
+    setCourseDifficulty,
     deleteClassOffer,
     toggleClassOfferActive,
   } = useAppState();
@@ -26,7 +30,7 @@ export const ClassOffersTab: React.FC = () => {
   const [search, setSearch] = useState('');
   const [onlyWithOffers, setOnlyWithOffers] = useState(false);
   const [selectedCode, setSelectedCode] = useState<string>(
-    focusedCourseForClasses ?? 'EEL410'
+    focusedCourseForClasses ?? state.courses[0]?.code ?? ''
   );
   const [editingOffer, setEditingOffer] = useState<ClassOffer | null | undefined>(undefined);
 
@@ -159,13 +163,22 @@ export const ClassOffersTab: React.FC = () => {
                     {selectedCourse.name}
                   </h1>
                 </div>
-                <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap gap-3">
+                <div className="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400 flex flex-wrap items-center gap-3">
                   <span>{selectedCourse.recommendedPeriod}º Período recomendado</span>
                   <span>
                     Créditos: {selectedCourse.credits.total}-{selectedCourse.credits.theory}-
                     {selectedCourse.credits.practice}
                   </span>
                   <span>{courseOffers.length} turma(s) cadastrada(s)</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>Dificuldade geral:</span>
+                    <StarRating
+                      value={selectedCourse.difficulty}
+                      onChange={(val) => setCourseDifficulty(selectedCourse.code, val)}
+                      size="xs"
+                      showNumericValue
+                    />
+                  </span>
                 </div>
               </div>
 
@@ -226,6 +239,19 @@ export const ClassOffersTab: React.FC = () => {
                             >
                               {offer.active ? 'Ativa' : 'Inativa'}
                             </span>
+                            {typeof offer.difficultyOverride === 'number' && (
+                              <span
+                                title={`Dificuldade específica desta turma (padrão da matéria: ${formatDifficultyValue(
+                                  selectedCourse.difficulty
+                                )}★)`}
+                                className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded border text-[10px] font-medium tabular-nums ${getDifficultyBadgeColors(
+                                  offer.difficultyOverride
+                                )}`}
+                              >
+                                <Star className="w-2.5 h-2.5 fill-current" />
+                                {formatDifficultyValue(offer.difficultyOverride)} (turma)
+                              </span>
+                            )}
                           </div>
                           {offer.professor && (
                             <div className="mt-1 flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400">

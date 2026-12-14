@@ -14,6 +14,7 @@ import {
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, PlannedSemester } from '../../types';
 import type { CourseValidationIssue } from '../../utils/dependencyGraph';
+import { formatDifficultyValue } from '../../utils/storage';
 
 interface SemesterColumnProps {
   semester: PlannedSemester;
@@ -74,15 +75,26 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
     return sum + (c ? c.credits.theory + c.credits.practice : 0);
   }, 0);
 
-  const totalDifficulty = semester.selectedCourses.reduce((sum, sel) => {
-    return sum + (coursesMap.get(sel.courseCode)?.difficulty ?? 3);
-  }, 0);
+  const getSelectedDifficulty = (sel: PlannedSemester['selectedCourses'][number]): number => {
+    if (sel.classOfferId) {
+      const offer = state.classOffers.find((o) => o.id === sel.classOfferId);
+      if (typeof offer?.difficultyOverride === 'number') {
+        return offer.difficultyOverride;
+      }
+    }
+    return coursesMap.get(sel.courseCode)?.difficulty ?? 3;
+  };
+
+  const totalDifficulty =
+    Math.round(
+      semester.selectedCourses.reduce((sum, sel) => sum + getSelectedDifficulty(sel), 0) * 10
+    ) / 10;
   const avgDifficulty =
     semester.selectedCourses.length > 0
       ? Math.round((totalDifficulty / semester.selectedCourses.length) * 10) / 10
       : 0;
   const hardCount = semester.selectedCourses.filter(
-    (sel) => (coursesMap.get(sel.courseCode)?.difficulty ?? 3) >= 4
+    (sel) => getSelectedDifficulty(sel) >= 4
   ).length;
   const isHeavyDifficulty = avgDifficulty >= 4 || hardCount >= 3;
 
@@ -197,7 +209,7 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
                 }`}
               >
                 <Star className="w-3 h-3 fill-current" />
-                Média {avgDifficulty.toFixed(1)}★ ({totalDifficulty}★ total)
+                Média {avgDifficulty.toFixed(1)}★ ({formatDifficultyValue(totalDifficulty)}★ total)
               </span>
               {hardCount > 0 && (
                 <span

@@ -29,6 +29,33 @@ export function offerConflictsWithBlocked(
   return false;
 }
 
+/**
+ * Returns the effective difficulty for a class offer:
+ * uses offer.difficultyOverride (per-class/professor) if set,
+ * otherwise falls back to the general course difficulty (default 3).
+ */
+export function getEffectiveOfferDifficulty(
+  offer: ClassOffer,
+  difficultyByCourse?: Map<string, number>
+): number {
+  if (
+    typeof offer.difficultyOverride === 'number' &&
+    Number.isFinite(offer.difficultyOverride)
+  ) {
+    return offer.difficultyOverride;
+  }
+  return difficultyByCourse?.get(offer.courseCode) ?? 3;
+}
+
+function roundOneDecimal(n: number): number {
+  return Math.round(n * 10) / 10;
+}
+
+function formatStarsCompact(n: number): string {
+  const r = roundOneDecimal(n);
+  return Number.isInteger(r) ? String(r) : r.toFixed(1);
+}
+
 export interface ScheduleConflict {
   type: 'course_vs_course' | 'course_vs_blocked';
   day: DayOfWeek;
@@ -126,12 +153,12 @@ export function computeScheduleMetrics(
 ): ScheduleMetrics {
   const slotsByDay = new Map<DayOfWeek, TimeSlot[]>();
   let totalClassMinutes = 0;
-  let totalDifficulty = 0;
+  let totalDifficultyRaw = 0;
   let hardCoursesCount = 0;
 
   for (const offer of offers) {
-    const diff = difficultyByCourse?.get(offer.courseCode) ?? 3;
-    totalDifficulty += diff;
+    const diff = getEffectiveOfferDifficulty(offer, difficultyByCourse);
+    totalDifficultyRaw += diff;
     if (diff >= 4) hardCoursesCount++;
 
     for (const slot of offer.slots) {
@@ -141,8 +168,9 @@ export function computeScheduleMetrics(
     }
   }
 
+  const totalDifficulty = roundOneDecimal(totalDifficultyRaw);
   const averageDifficulty =
-    offers.length > 0 ? Math.round((totalDifficulty / offers.length) * 10) / 10 : 0;
+    offers.length > 0 ? roundOneDecimal(totalDifficultyRaw / offers.length) : 0;
 
   let gapMinutes = 0;
   for (const day of DAY_ORDER) {
@@ -296,7 +324,7 @@ function buildExplanation(metrics: ScheduleMetrics, droppedCount: number): strin
   const parts: string[] = [];
   parts.push(`${metrics.courseCount} ${metrics.courseCount === 1 ? 'matéria' : 'matérias'}`);
   parts.push(
-    `média ${metrics.averageDifficulty.toFixed(1)}★ (${metrics.totalDifficulty}★)`
+    `média ${metrics.averageDifficulty.toFixed(1)}★ (${formatStarsCompact(metrics.totalDifficulty)}★)`
   );
   parts.push(`${metrics.daysCount} ${metrics.daysCount === 1 ? 'dia' : 'dias'}`);
   parts.push(
@@ -400,7 +428,14 @@ export function solveSchedules(input: SolverInput): SolverResult {
     const valid = preferences.respectBlockedSlots
       ? active.filter((o) => !offerConflictsWithBlocked(o, blockedSlots))
       : active;
-    filteredOffersByCourse.set(cand.courseCode, valid);
+
+    // Sort offers easiest-first so branch-and-bound visits easier professors/classes first
+    const sortedValid = [...valid].sort(
+      (a, b) =>
+        getEffectiveOfferDifficulty(a, difficultyByCourse) -
+        getEffectiveOfferDifficulty(b, difficultyByCourse)
+    );
+    filteredOffersByCourse.set(cand.courseCode, sortedValid);
   }
 
   const requiredSet = new Set(
@@ -532,7 +567,6 @@ export function solveSchedules(input: SolverInput): SolverResult {
     }
 
     const cand = ordered[idx];
-    const candDiff = difficultyByCourse.get(cand.courseCode) ?? 3;
     const offers = filteredOffersByCourse.get(cand.courseCode) ?? [];
 
     const underCourseCap =
@@ -543,20 +577,24 @@ export function solveSchedules(input: SolverInput): SolverResult {
       Boolean(preferences.balanceDifficulty) &&
       (cand.priority === 'optional' || preferences.mode === 'max_courses');
 
-    const exceedsHardCap =
-      enforceBalanceForCand &&
-      preferences.maxHardCourses != null &&
-      candDiff >= 4 &&
-      currentHardCount + 1 > preferences.maxHardCourses;
-
-    const exceedsTotalDiffCap =
-      enforceBalanceForCand &&
-      preferences.maxTotalDifficulty != null &&
-      currentTotalDiff + candDiff > preferences.maxTotalDifficulty;
-
-    // Try each non-conflicting offer if constraints permit
-    if (underCourseCap && !exceedsHardCap && !exceedsTotalDiffCap) {
+    // Try each non-conflicting offer if constraints permit (evaluated per-offer to honor difficultyOverride!)
+    if (underCourseCap) {
       for (const offer of offers) {
+        const offerDiff = getEffectiveOfferDifficulty(offer, difficultyByCourse);
+
+        const exceedsHardCap =
+          enforceBalanceForCand &&
+          preferences.maxHardCourses != null &&
+          offerDiff >= 4 &&
+          currentHardCount + 1 > preferences.maxHardCourses;
+
+        const exceedsTotalDiffCap =
+          enforceBalanceForCand &&
+          preferences.maxTotalDifficulty != null &&
+          roundOneDecimal(currentTotalDiff + offerDiff) > preferences.maxTotalDifficulty;
+
+        if (exceedsHardCap || exceedsTotalDiffCap) continue;
+
         const conflictsWithOffer = conflictMap.get(offer.id);
         let hasCollision = false;
         if (conflictsWithOffer) {
@@ -574,8 +612,8 @@ export function solveSchedules(input: SolverInput): SolverResult {
           idx + 1,
           reqCount + (cand.priority === 'required' ? 1 : 0),
           optCount + (cand.priority === 'optional' ? 1 : 0),
-          currentTotalDiff + candDiff,
-          currentHardCount + (candDiff >= 4 ? 1 : 0)
+          roundOneDecimal(currentTotalDiff + offerDiff),
+          currentHardCount + (offerDiff >= 4 ? 1 : 0)
         );
         currentAssignments.pop();
 
