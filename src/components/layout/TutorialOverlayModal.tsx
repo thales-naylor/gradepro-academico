@@ -8,6 +8,7 @@ import {
   Check,
   CheckCircle2,
   Clock,
+  Columns3,
   FileText,
   GitBranch,
   GripVertical,
@@ -387,6 +388,87 @@ const AnimScheduleDemo: React.FC = () => (
   </div>
 );
 
+const AnimViewSwitchDemo: React.FC = () => {
+  const [view, setView] = useState<'semesters' | 'schedule'>('semesters');
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setView((v) => (v === 'semesters' ? 'schedule' : 'semesters'));
+    }, 1900);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="w-full max-w-md mx-auto space-y-3">
+      {/* Simulated Big Top Switcher */}
+      <div className="flex justify-center">
+        <div className="inline-flex rounded-xl border border-indigo-500/35 bg-white dark:bg-zinc-900 p-1 gap-1 shadow-sm">
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-300 ${
+              view === 'semesters'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-500 dark:text-zinc-400'
+            }`}
+          >
+            <Columns3 className="w-3.5 h-3.5" />
+            Fluxograma de Semestres
+          </div>
+          <div
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold transition-all duration-300 ${
+              view === 'schedule'
+                ? 'bg-indigo-600 text-white shadow-xs scale-[1.03]'
+                : 'text-zinc-500 dark:text-zinc-400'
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            Grade Horária Semanal
+          </div>
+        </div>
+      </div>
+
+      {/* Animated Content Preview */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 h-28 flex items-center justify-center transition-all duration-300">
+        {view === 'semesters' ? (
+          <div className="w-full grid grid-cols-3 gap-2">
+            {['2026.2 · 5º', '2027.1 · 6º', '2027.2 · 7º'].map((t, i) => (
+              <div
+                key={t}
+                className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 p-2 space-y-1"
+              >
+                <div className="font-mono text-[10px] font-bold">{t}</div>
+                <div className="h-2.5 rounded bg-indigo-500/25 w-full" />
+                <div className="h-2.5 rounded bg-indigo-500/20 w-4/5" />
+                {i === 0 && (
+                  <div className="text-[9px] font-semibold text-indigo-600 dark:text-indigo-400 pt-0.5">
+                    Ver Grade Horária →
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="w-full grid grid-cols-5 gap-1.5 h-full items-stretch">
+            {['SEG', 'TER', 'QUA', 'QUI', 'SEX'].map((d, i) => (
+              <div key={d} className="flex flex-col gap-1">
+                <div className="text-[9px] font-semibold text-center text-zinc-400">{d}</div>
+                {i % 2 === 0 ? (
+                  <div className="flex-1 rounded bg-indigo-500/25 border border-indigo-500/50 text-[9px] font-mono font-bold text-indigo-700 dark:text-indigo-200 flex items-center justify-center">
+                    Aula
+                  </div>
+                ) : (
+                  <div className="flex-1 mt-3 rounded bg-emerald-500/25 border border-emerald-500/50 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-200 flex items-center justify-center">
+                    Lab
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
 const AnimMenuPowerDemo: React.FC = () => (
   <div className="w-full max-w-md mx-auto flex items-center justify-center gap-3">
     <div className="gp-anim-slide w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-md grid grid-cols-2 gap-2 text-[11px]">
@@ -507,10 +589,23 @@ const SLIDES_BY_CONTEXT: Record<TutorialContext, { label: string; slides: SlideD
         tips: [
           'O prazo máximo nunca estica o plano: se der para formar antes respeitando as regras, forma antes!',
           'Use "Leve fim / Estágio ++" para aliviar os últimos períodos.',
-          'Para ver os horários na semana, clique em "Ver Grade Horária →" em qualquer período!',
+          'Atualiza seu cenário na hora com botão "Desfazer" em 1 clique.',
         ],
         icon: <Sparkles className="w-4 h-4" />,
         demo: <AnimBalanceDemo />,
+      },
+      {
+        badge: 'Planejamento · Troca de Visualização',
+        title: 'Alterne para a Grade Horária Semanal a qualquer momento',
+        description:
+          'No topo desta tela você alterna em 1 clique entre o Fluxograma de Semestres (visão geral) e a Grade Horária Semanal (aulas na semana).',
+        tips: [
+          'Use a barra "Visualização: Fluxograma de Semestres | Grade Horária Semanal" sempre fixa no topo.',
+          'Ou clique em "Ver Grade Horária →" no rodapé de qualquer período para abrir aquele semestre direto na semana.',
+          'Na Grade Horária você troca turmas/professores, otimiza sem choques e exporta .ics!',
+        ],
+        icon: <CalendarDays className="w-4 h-4" />,
+        demo: <AnimViewSwitchDemo />,
       },
     ],
   },

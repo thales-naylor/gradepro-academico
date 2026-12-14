@@ -216,9 +216,70 @@ export const SemesterPlanTab: React.FC = () => {
     });
   };
 
-  // Integrated Schedule Grid View (triggered by clicking "Ver Grade Horária" on any period or top toggle)
+  // Keep the big View Switcher always pinned at the top of Step 2 so switching
+  // between Semesters Flowchart and Weekly Schedule Grid is 100% unmistakable!
+  const renderTopViewSwitcher = () => (
+    <div className="rounded-xl border border-indigo-500/30 bg-white dark:bg-zinc-900/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Visualização:
+        </span>
+        <div
+          role="tablist"
+          aria-label="Alternar entre Fluxograma de Semestres e Grade Horária Semanal"
+          className="inline-flex rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-950 p-1 gap-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={planSubView === 'semesters'}
+            onClick={() => setPlanSubView('semesters')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              planSubView === 'semesters'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Columns3 className="w-3.5 h-3.5" />
+            Fluxograma de Semestres
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={planSubView === 'schedule'}
+            onClick={() => setPlanSubView('schedule')}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              planSubView === 'schedule'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-800'
+            } ${
+              planSubView === 'semesters' && activeTutorialStep?.id === 'schedule'
+                ? 'ring-2 ring-indigo-500'
+                : ''
+            }`}
+          >
+            <CalendarDays className="w-3.5 h-3.5" />
+            Grade Horária Semanal
+          </button>
+        </div>
+      </div>
+
+      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+        {planSubView === 'semesters'
+          ? 'Troque para Grade Horária Semanal para ver os horários na semana e escolher turmas.'
+          : 'Troque para Fluxograma de Semestres para arrastar matérias entre períodos ou Auto-Balancear.'}
+      </span>
+    </div>
+  );
+
+  // Integrated Schedule Grid View (with the exact same top view switcher!)
   if (planSubView === 'schedule') {
-    return <ScheduleGridTab />;
+    return (
+      <div className="space-y-3.5">
+        {renderTopViewSwitcher()}
+        <ScheduleGridTab />
+      </div>
+    );
   }
 
   const maxWarn = state.settings.maxCreditsWarning;
@@ -236,6 +297,9 @@ export const SemesterPlanTab: React.FC = () => {
 
   return (
     <div className="space-y-3.5">
+      {/* 0. Unmistakable Top View Switcher: Semesters Flowchart <-> Weekly Schedule Grid */}
+      {renderTopViewSwitcher()}
+
       {/* 1. Compact Scenario Bar */}
       <ScenarioManagerBar forecast={forecast} totalIssues={validation.totalIssues} />
 
@@ -449,17 +513,6 @@ export const SemesterPlanTab: React.FC = () => {
           >
             <Sparkles className="w-3.5 h-3.5" />
             Auto-Balancear
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPlanSubView('schedule')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer transition-all ${
-              activeTutorialStep?.id === 'schedule' ? 'ring-2 ring-offset-2 ring-indigo-500' : ''
-            }`}
-          >
-            <CalendarDays className="w-3.5 h-3.5" />
-            Ver Grade Horária
           </button>
 
           <button

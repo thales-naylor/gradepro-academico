@@ -48,7 +48,6 @@ export const ScheduleGridTab: React.FC = () => {
   const {
     state,
     activeScenario,
-    setPlanSubView,
     focusedSemesterForBuilder,
     setFocusedSemesterForBuilder,
     addSemester,
@@ -346,16 +345,10 @@ export const ScheduleGridTab: React.FC = () => {
     <div className="space-y-3.5">
       {/* 1. Clean 1-Click Period Tabs & Actions Bar */}
       <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          <button
-            type="button"
-            onClick={() => setPlanSubView('semesters')}
-            title="Voltar para o Fluxograma de Semestres"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/35 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer shrink-0 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Voltar aos Semestres
-          </button>
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <span className="text-[11px] font-semibold text-zinc-500 dark:text-zinc-400 shrink-0 hidden sm:inline">
+            Período:
+          </span>
 
           {/* 1-Click Horizontal Semester Pills */}
           <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 flex-1 min-w-0">
