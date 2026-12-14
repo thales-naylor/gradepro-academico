@@ -129,8 +129,12 @@ export function generateAiDossierMarkdown(
     }`
   );
   if (balanceCfg.targetGraduationTerm) {
+    const targetLabel =
+      balanceCfg.targetGraduationTerm === 'minimum'
+        ? 'o mínimo possível de períodos'
+        : `até **${balanceCfg.targetGraduationTerm}**`;
     lines.push(
-      `- **Meta obrigatória de formatura:** até **${balanceCfg.targetGraduationTerm}** (se necessário para cumprir esta data, pode flexibilizar o limite de matérias difíceis juntas ou o nº de matérias por período, respeitando pré-requisitos e o teto de ${balanceCfg.maxCreditsPerSemester} cr).`
+      `- **Meta de formatura:** ${targetLabel} (se necessário para cumprir este prazo, pode flexibilizar o limite de matérias difíceis juntas ou o nº de matérias por período, respeitando pré-requisitos e o teto de ${balanceCfg.maxCreditsPerSemester} cr).`
     );
   }
   lines.push('');

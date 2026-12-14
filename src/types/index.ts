@@ -127,7 +127,7 @@ export interface AutoBalanceConfig {
   dayCondensationBias: DayCondensationBias;
   /** Distribution shape over time: uniform vs heavier early & lighter later for internships */
   workloadCurve: WorkloadCurve;
-  /** Optional target graduation termCode (e.g. "2029.1"); when set, progressively relaxes soft rules to meet it */
+  /** Target graduation ceiling: 'minimum' (shortest possible), a specific termCode (e.g. "2029.1"), or null (only jubilamento ceiling) */
   targetGraduationTerm: string | null;
 }
 

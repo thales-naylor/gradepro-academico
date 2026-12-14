@@ -52,9 +52,15 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
   const defaultJubilamento = Math.max(2, activeCatalog.totalPeriods * 2);
 
-  const [config, setConfig] = useState<AutoBalanceConfig>(() =>
-    getDefaultAutoBalanceConfig(state.settings)
-  );
+  const [config, setConfig] = useState<AutoBalanceConfig>(() => {
+    const base = getDefaultAutoBalanceConfig(state.settings);
+    const hasExplicitSavedTarget =
+      state.settings.autoBalanceConfig?.targetGraduationTerm !== undefined;
+    return {
+      ...base,
+      targetGraduationTerm: hasExplicitSavedTarget ? base.targetGraduationTerm : 'minimum',
+    };
+  });
   const [maxCoursePeriods, setMaxCoursePeriods] = useState<number>(
     () => state.settings.maxCoursePeriods ?? defaultJubilamento
   );
@@ -211,7 +217,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       respectBlockedSlots: true,
       dayCondensationBias: 'moderate',
       workloadCurve: 'balanced',
-      targetGraduationTerm: null,
+      targetGraduationTerm: 'minimum',
     });
   };
 
@@ -250,12 +256,23 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     onClose();
   };
 
+  const minGradOption = graduationOptions[0] ?? null;
+  const nonMinGradOptions = graduationOptions.filter((opt) => !opt.isMinimum);
+  const resolvedSelectValue =
+    config.targetGraduationTerm === null
+      ? 'auto'
+      : config.targetGraduationTerm === 'minimum' ||
+          (minGradOption && config.targetGraduationTerm === minGradOption.termCode)
+        ? 'minimum'
+        : config.targetGraduationTerm;
+
   const lastNonEmptySem = [...livePreview.scenario.semesters]
     .reverse()
     .find((s) => s.selectedCourses.length > 0);
   const lastTerm = lastNonEmptySem?.termCode ?? '—';
   const finishedEarlierThanCap =
     Boolean(config.targetGraduationTerm) &&
+    config.targetGraduationTerm !== 'minimum' &&
     lastTerm !== '—' &&
     lastTerm < config.targetGraduationTerm! &&
     livePreview.relaxedRules.length === 0;
@@ -302,7 +319,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   Prazo máximo de conclusão desejado
                 </label>
                 <select
-                  value={config.targetGraduationTerm ?? 'auto'}
+                  value={resolvedSelectValue}
                   onChange={(e) =>
                     setConfig((p) => ({
                       ...p,
@@ -312,16 +329,20 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   }
                   className="w-full px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium"
                 >
-                  <option value="auto">
-                    Sem prazo extra (limite: jubilamento em {jubInfo.deadlineTermCode})
+                  <option value="minimum">
+                    {minGradOption
+                      ? `Mínimo possível — Até ${minGradOption.termCode} (${minGradOption.semestersCount} sem)`
+                      : 'Mínimo possível'}
                   </option>
-                  {graduationOptions.map((opt) => (
+                  {nonMinGradOptions.map((opt) => (
                     <option key={opt.termCode} value={opt.termCode}>
                       Até {opt.termCode} ({opt.semestersCount} sem
-                      {opt.isMinimum ? ' · Mínimo possível' : ''}
                       {opt.isJubilamento ? ' · Jubilamento' : ''})
                     </option>
                   ))}
+                  <option value="auto">
+                    Sem prazo extra (limite: jubilamento em {jubInfo.deadlineTermCode})
+                  </option>
                 </select>
                 <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
                   É um <strong>teto máximo</strong>: se der para formar antes respeitando suas regras,

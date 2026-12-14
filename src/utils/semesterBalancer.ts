@@ -1029,9 +1029,12 @@ export function generateBalancedScenario(
   );
 
   const jubInfo = getJubilamentoInfo(settings, options?.catalogTotalPeriods ?? 10);
-  const requestedMaxSemesters = config.targetGraduationTerm
-    ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
-    : null;
+  const requestedMaxSemesters =
+    config.targetGraduationTerm === 'minimum'
+      ? Math.max(1, computeMinFutureSemesters(effectiveCourses, config.maxCreditsPerSemester))
+      : config.targetGraduationTerm
+        ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
+        : null;
 
   // Target graduation acts STRICTLY as an UPPER BOUND (maximum desired deadline),
   // also bounded by the jubilamento ceiling. If respecting all user rules naturally
