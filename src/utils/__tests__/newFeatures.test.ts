@@ -278,6 +278,17 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(result.scenario.semesters[0].selectedCourses).toHaveLength(1);
     expect(result.scenario.semesters[1].selectedCourses).toHaveLength(1);
     expect(result.assignedOffersCount).toBe(2);
+
+    // Even when targetGraduationTerm is 'minimum' (1 sem) and respectSchedules: false is passed,
+    // the auto-balancer MUST NEVER ignore class schedule conflicts!
+    const forcedMin = generateBalancedScenario(twoCourses, state.settings, {
+      classOffers: clashingOffers,
+      respectSchedules: false,
+      targetGraduationTerm: 'minimum',
+    });
+    expect(forcedMin.scenario.semesters).toHaveLength(2);
+    expect(forcedMin.metTargetGraduation).toBe(false);
+    expect(forcedMin.relaxedRules.join(' ')).not.toContain('choques de turma');
   });
 
   it('generates difficulty calibration prompt and imports course + offer difficulties', () => {

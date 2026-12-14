@@ -346,7 +346,8 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 </select>
                 <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
                   É um <strong>teto máximo</strong>: se der para formar antes respeitando suas regras,
-                  o plano forma antes; se precisar, flexibiliza regras de dificuldade para cumprir.
+                  forma antes; se precisar, flexibiliza dificuldade — <strong>nunca</strong> cria
+                  choques entre turmas.
                 </p>
               </div>
 
@@ -553,32 +554,26 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <span
+                title="Regra obrigatória: o Auto-Balanceador nunca coloca duas turmas com choque de horário no mesmo semestre."
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/35 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                0 choques de horário (sempre ativo)
+              </span>
+
               <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={config.respectSchedules}
+                  checked={config.respectBlockedSlots}
                   onChange={(e) =>
-                    setConfig((p) => ({ ...p, respectSchedules: e.target.checked }))
+                    setConfig((p) => ({ ...p, respectBlockedSlots: e.target.checked }))
                   }
                   className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
                 />
-                0 choques de horário
+                Respeitar horários proibidos ({state.settings.blockedSlots?.length ?? 0})
               </label>
-
-              {config.respectSchedules && (
-                <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={config.respectBlockedSlots}
-                    onChange={(e) =>
-                      setConfig((p) => ({ ...p, respectBlockedSlots: e.target.checked }))
-                    }
-                    className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
-                  />
-                  Respeitar horários proibidos ({state.settings.blockedSlots?.length ?? 0})
-                </label>
-              )}
             </div>
 
             {catalogElectives.length > 0 && genericElectiveSlots.length === 0 && (

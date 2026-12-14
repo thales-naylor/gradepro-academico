@@ -126,7 +126,7 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     prioritizeCriticalPath: saved.prioritizeCriticalPath ?? true,
     lowPriorityNoUnlock: saved.lowPriorityNoUnlock ?? true,
     respectRecommendedOrder: saved.respectRecommendedOrder ?? 'medium',
-    respectSchedules: saved.respectSchedules ?? true,
+    respectSchedules: true,
     respectBlockedSlots: saved.respectBlockedSlots ?? true,
     dayCondensationBias: saved.dayCondensationBias ?? 'moderate',
     workloadCurve: saved.workloadCurve ?? 'balanced',
@@ -338,7 +338,7 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
   const pending = courses.filter((c) => c.status === 'pendente');
   const maxCredits = Math.max(4, config.maxCreditsPerSemester);
   const maxCourses = Math.max(1, config.maxCoursesPerSemester);
-  const respectSchedules = config.respectSchedules && classOffers.length > 0;
+  const respectSchedules = classOffers.length > 0;
   const firstTerm = nextTermCode(settings.currentSemesterLabel);
 
   if (pending.length === 0) {
@@ -901,8 +901,47 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     }
 
     if (chosen.length === 0 && pool.length > 0) {
-      if (!tryAddWithCoreqs(pool[0], false, true)) {
-        tryAddWithCoreqs(pool[0], false, false);
+      // First try every candidate with full schedule + blocked-slot check
+      for (const cand of pool) {
+        if (tryAddWithCoreqs(cand, false, true)) break;
+      }
+      // If nothing fits an empty semester only because of personal blocked slots,
+      // try placing a single course respecting course-vs-course schedules (never creating class clashes)
+      if (chosen.length === 0) {
+        if (respectSchedules && termBlocked.length > 0) {
+          for (const cand of pool) {
+            const bundle: Course[] = [cand];
+            for (const coCode of cand.corequisites) {
+              if (!completed.has(coCode)) {
+                const co = byCode.get(coCode);
+                if (co && remaining.has(coCode)) bundle.push(co);
+              }
+            }
+            const solvedNoBlocks = findConflictFreeAssignment(
+              bundle.map((x) => x.code),
+              activeOffersByCourse,
+              difficultyByCourse,
+              config.dayCondensationBias,
+              [],
+              fixedOffersByCourse
+            );
+            if (solvedNoBlocks) {
+              for (const item of bundle) {
+                chosen.push(item);
+                chosenCodes.add(item.code);
+                semCredits += item.credits.total;
+              }
+              currentAssignments = solvedNoBlocks;
+              semDiff = computeBundleEffectiveDiff(chosen, currentAssignments);
+              break;
+            }
+          }
+        }
+        // Final anti-infinite-loop guard (e.g. mandatory coreqs with no compatible offer pair):
+        // place without assigning clashing offers
+        if (chosen.length === 0) {
+          tryAddWithCoreqs(pool[0], false, false);
+        }
       }
     }
 
@@ -998,7 +1037,8 @@ export function generateBalancedScenario(
     lowPriorityNoUnlock: options?.lowPriorityNoUnlock ?? baseConfig.lowPriorityNoUnlock,
     respectRecommendedOrder:
       options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
-    respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
+    // Class schedule conflict avoidance is an unbreakable hard constraint in the auto-balancer
+    respectSchedules: true,
     respectBlockedSlots: options?.respectBlockedSlots ?? baseConfig.respectBlockedSlots,
     dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
     workloadCurve: options?.workloadCurve ?? baseConfig.workloadCurve,
@@ -1082,7 +1122,7 @@ export function generateBalancedScenario(
 
   // Only reached when strict rules exceed the chosen maximum deadline (or jubilamento):
   // progressively relax soft rules (difficulty cap, max hard courses, max courses, avoid-pairs,
-  // blocked slots, schedule clashes) so the deadline is respected whenever mathematically feasible.
+  // personal blocked slots) — NEVER class-vs-class schedule conflicts!
   const stages: {
     label: string;
     patch: Partial<AutoBalanceConfig>;
@@ -1137,20 +1177,6 @@ export function generateBalancedScenario(
           },
         ]
       : []),
-    {
-      label: 'viabilidade de horários (choques de turma)',
-      patch: {
-        targetDifficultyPerSemester: null,
-        dayCondensationBias: 'none',
-        prioritizeCriticalPath: true,
-        maxHardCoursesPerSemester: null,
-        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
-        avoidPairs: [],
-        respectBlockedSlots: false,
-        respectSchedules: false,
-      },
-      ignoreDifficultyCap: true,
-    },
   ];
 
   let bestRun = firstRun;
