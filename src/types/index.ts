@@ -112,6 +112,8 @@ export interface AutoBalanceConfig {
   dayCondensationBias: DayCondensationBias;
   /** Distribution shape over time: uniform vs heavier early & lighter later for internships */
   workloadCurve: WorkloadCurve;
+  /** Optional target graduation termCode (e.g. "2029.1"); when set, progressively relaxes soft rules to meet it */
+  targetGraduationTerm: string | null;
 }
 
 export interface AppSettings {
@@ -123,6 +125,8 @@ export interface AppSettings {
   maxCreditsLimit?: number;
   theme: 'dark' | 'light';
   showSaturday: boolean;
+  /** Whether the retractable left sidebar starts open by default (default: true) */
+  sidebarDefaultOpen?: boolean;
   autoBalanceConfig?: Partial<AutoBalanceConfig>;
 }
 

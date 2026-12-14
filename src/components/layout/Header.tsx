@@ -1,17 +1,17 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   CalendarRange,
   GitBranch,
   GraduationCap,
   Moon,
-  PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sun,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { ActiveTab } from '../../types';
 import { AiHubModal } from './AiHubModal';
 import { CourseCatalogModal } from './CourseCatalogModal';
-import { SideDrawer } from './SideDrawer';
 
 const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -34,40 +34,57 @@ export const Header: React.FC = () => {
     activeCatalog,
     activeTab,
     setActiveTab,
+    sidebarOpen,
+    toggleSidebar,
+    catalogModalOpen,
+    setCatalogModalOpen,
     aiHubTab,
     closeAiHub,
     updateSettings,
   } = useAppState();
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [catalogModalOpen, setCatalogModalOpen] = useState(false);
-
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md">
-        <div className="max-w-[1680px] mx-auto px-3 sm:px-6">
-          <div className="h-13 flex items-center justify-between gap-3">
-            {/* Left: Retractable Sidebar Toggle + Clean Brand */}
-            <div className="flex items-center gap-2 shrink-0">
+        <div className="px-3 sm:px-5">
+          <div className="h-[52px] flex items-center justify-between gap-3">
+            {/* Left: Eye-catching Sidebar Toggle + Brand */}
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
-                title="Abrir menu lateral (Curso, Catálogo de Turmas, IA, Configurações e Backup)"
-                aria-label="Abrir menu lateral"
-                className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                onClick={toggleSidebar}
+                title={
+                  sidebarOpen
+                    ? 'Recolher barra lateral'
+                    : 'Abrir menu lateral (Curso, Catálogo de Turmas, IA, Configurações e Backup)'
+                }
+                aria-label={sidebarOpen ? 'Recolher barra lateral' : 'Abrir barra lateral'}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all cursor-pointer ${
+                  sidebarOpen
+                    ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                    : 'border-indigo-500/50 bg-indigo-500/12 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shadow-xs'
+                }`}
               >
-                <PanelLeft className="w-4 h-4" />
+                {sidebarOpen ? (
+                  <PanelLeftClose className="w-4 h-4" />
+                ) : (
+                  <>
+                    <PanelLeftOpen className="w-4 h-4" />
+                    <span className="hidden sm:inline">Menu · IA & Opções</span>
+                    <span className="sm:hidden">Menu</span>
+                  </>
+                )}
               </button>
 
               <div className="flex items-center gap-2">
                 <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-xs">
                   <GraduationCap className="w-4 h-4" />
                 </div>
-                <div className="leading-tight hidden sm:block">
+                <div className="leading-tight hidden md:block">
                   <div className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                     GradePro
                   </div>
-                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 max-w-[160px] truncate">
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 max-w-[165px] truncate">
                     {activeCatalog.shortName}
                   </div>
                 </div>
@@ -100,13 +117,13 @@ export const Header: React.FC = () => {
               })}
             </nav>
 
-            {/* Right: Minimal Status Pill + Theme Toggle */}
+            {/* Right: Minimal Period Badge + Theme Toggle */}
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setDrawerOpen(true)}
-                title="Período atual — clique para abrir configurações"
-                className="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 tabular-nums transition-colors cursor-pointer"
+                onClick={toggleSidebar}
+                title="Período atual — clique para abrir/fechar configurações"
+                className="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-900 tabular-nums transition-colors cursor-pointer"
               >
                 {state.settings.currentPeriod}º Per · {state.settings.currentSemesterLabel}
               </button>
@@ -137,11 +154,6 @@ export const Header: React.FC = () => {
         </div>
       </header>
 
-      <SideDrawer
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        onOpenCatalogModal={() => setCatalogModalOpen(true)}
-      />
       {catalogModalOpen && <CourseCatalogModal onClose={() => setCatalogModalOpen(false)} />}
       {aiHubTab && <AiHubModal initialTab={aiHubTab} onClose={closeAiHub} />}
     </>

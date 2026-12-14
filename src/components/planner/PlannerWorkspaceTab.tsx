@@ -46,6 +46,7 @@ import {
 } from '../../utils/scheduleSolver';
 import {
   generateBalancedScenario,
+  getAvailableGraduationTargets,
   getDefaultAutoBalanceConfig,
 } from '../../utils/semesterBalancer';
 import {
@@ -232,6 +233,16 @@ export const PlannerWorkspaceTab: React.FC = () => {
       classOffers: state.classOffers,
     });
   }, [state.courses, state.settings, state.classOffers, balanceCfg]);
+
+  const graduationOptions = useMemo(
+    () =>
+      getAvailableGraduationTargets(
+        state.courses,
+        state.settings,
+        balanceCfg.maxCreditsPerSemester
+      ),
+    [state.courses, state.settings, balanceCfg.maxCreditsPerSemester]
+  );
 
   const getSelectedDifficulty = (sel: PlannedSemester['selectedCourses'][number]): number => {
     if (sel.classOfferId) {
@@ -784,6 +795,31 @@ export const PlannerWorkspaceTab: React.FC = () => {
           </div>
 
           <div className="space-y-2.5 text-xs">
+            {/* Target Graduation Term (Forces soft rules if needed) */}
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                Meta de formatura (forçar data)
+              </label>
+              <select
+                value={balanceCfg.targetGraduationTerm ?? 'auto'}
+                onChange={(e) =>
+                  setBalanceCfg((p) => ({
+                    ...p,
+                    targetGraduationTerm: e.target.value === 'auto' ? null : e.target.value,
+                  }))
+                }
+                className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs"
+              >
+                <option value="auto">Automática (respeitar todas regras)</option>
+                {graduationOptions.map((opt) => (
+                  <option key={opt.termCode} value={opt.termCode}>
+                    {opt.termCode} ({opt.semestersCount} sem
+                    {opt.isMinimum ? ' · Mínimo' : ''})
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Target ★ (Primary) */}
             <div>
               <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
@@ -1018,6 +1054,13 @@ export const PlannerWorkspaceTab: React.FC = () => {
                   Fim: {previewLastTerm}
                 </span>
               </div>
+
+              {balancePreview.relaxedRules.length > 0 && (
+                <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-2 py-1.5 text-[10px] text-amber-800 dark:text-amber-300 leading-snug">
+                  <strong>Para formar em {balanceCfg.targetGraduationTerm}:</strong> flexibilizou{' '}
+                  {balancePreview.relaxedRules[balancePreview.relaxedRules.length - 1]}.
+                </div>
+              )}
 
               <button
                 type="button"

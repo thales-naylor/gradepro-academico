@@ -123,9 +123,12 @@ export function generateAiDossierMarkdown(
         : ''
     }`
   );
+  if (balanceCfg.targetGraduationTerm) {
+    lines.push(
+      `- **Meta obrigatória de formatura:** até **${balanceCfg.targetGraduationTerm}** (se necessário para cumprir esta data, pode flexibilizar o limite de matérias difíceis juntas ou o nº de matérias por período, respeitando pré-requisitos e o teto de ${balanceCfg.maxCreditsPerSemester} cr).`
+    );
+  }
   lines.push('');
-
-  // Completed
   lines.push(`## 1. Matérias Concluídas (${completed.length})`);
   if (completed.length === 0) {
     lines.push('_Nenhuma marcada como concluída._');

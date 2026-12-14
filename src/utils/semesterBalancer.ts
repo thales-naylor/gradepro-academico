@@ -30,6 +30,16 @@ export interface AutoBalanceResult {
   scheduleAware: boolean;
   effectiveTargetDifficulty: number;
   resolvedConfig: AutoBalanceConfig;
+  /** Soft rules that had to be relaxed in order to hit targetGraduationTerm */
+  relaxedRules: string[];
+  /** Whether targetGraduationTerm (if requested) was successfully met */
+  metTargetGraduation: boolean;
+}
+
+export interface GraduationOption {
+  termCode: string;
+  semestersCount: number;
+  isMinimum: boolean;
 }
 
 export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceConfig {
@@ -51,7 +61,73 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     respectSchedules: saved.respectSchedules ?? true,
     dayCondensationBias: saved.dayCondensationBias ?? 'moderate',
     workloadCurve: saved.workloadCurve ?? 'balanced',
+    targetGraduationTerm:
+      saved.targetGraduationTerm === undefined ? null : saved.targetGraduationTerm,
   };
+}
+
+/**
+ * Computes the theoretical minimum number of future semesters needed to finish all
+ * pending courses, based strictly on pending prerequisite chains and the institutional credit cap.
+ */
+export function computeMinFutureSemesters(
+  courses: Course[],
+  maxCreditsPerSemester = 32
+): number {
+  const pending = courses.filter((c) => c.status === 'pendente');
+  if (pending.length === 0) return 0;
+
+  const pendingOnlyCrit = computeCriticalPath(pending);
+  const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
+  const minByCredits = Math.ceil(totalPendingCredits / Math.max(8, maxCreditsPerSemester));
+
+  return Math.max(pendingOnlyCrit.length, minByCredits, 1);
+}
+
+/**
+ * Builds selectable target graduation terms starting from the minimum feasible term.
+ */
+export function getAvailableGraduationTargets(
+  courses: Course[],
+  settings: AppSettings,
+  maxCreditsPerSemester?: number,
+  extraOptions = 6
+): GraduationOption[] {
+  const cap = maxCreditsPerSemester ?? settings.maxCreditsLimit ?? 32;
+  const minSems = computeMinFutureSemesters(courses, cap);
+  if (minSems <= 0) return [];
+
+  const options: GraduationOption[] = [];
+  let term = nextTermCode(settings.currentSemesterLabel);
+  for (let i = 1; i <= minSems + extraOptions; i++) {
+    if (i >= minSems) {
+      options.push({
+        termCode: term,
+        semestersCount: i,
+        isMinimum: i === minSems,
+      });
+    }
+    term = nextTermCode(term);
+  }
+  return options;
+}
+
+/**
+ * Counts how many future semesters lie from nextTermCode(currentSemesterLabel) to targetTermCode (inclusive).
+ * Returns null if targetTermCode is invalid or before the first future term.
+ */
+export function countSemestersUntilTerm(
+  currentSemesterLabel: string,
+  targetTermCode: string
+): number | null {
+  const clean = targetTermCode.trim();
+  if (!clean) return null;
+  let term = nextTermCode(currentSemesterLabel);
+  for (let i = 1; i <= 24; i++) {
+    if (term === clean) return i;
+    term = nextTermCode(term);
+  }
+  return null;
 }
 
 /**
@@ -133,47 +209,33 @@ export function findConflictFreeAssignment(
   return map;
 }
 
-/**
- * Generates a balanced multi-semester scenario for all pending courses using explicit,
- * user-configurable criteria:
- * - Prerequisites, corequisites, and minCreditsRequired
- * - Max credits, max courses, and target ★ difficulty per semester
- * - Hard-course cap (courses >= hardCourseThreshold) & explicit "avoid taking together" pairs
- * - Critical-path priority & low priority for zero-unlock courses ("não prendem nada")
- * - Schedule feasibility (0 conflicts) using active classOffers
- */
-export function generateBalancedScenario(
-  courses: Course[],
-  settings: AppSettings,
-  options?: AutoBalanceOptions
-): AutoBalanceResult {
-  const baseConfig = getDefaultAutoBalanceConfig(settings);
-  const config: AutoBalanceConfig = {
-    maxCreditsPerSemester: options?.maxCreditsPerSemester ?? baseConfig.maxCreditsPerSemester,
-    maxCoursesPerSemester: options?.maxCoursesPerSemester ?? baseConfig.maxCoursesPerSemester,
-    targetDifficultyPerSemester:
-      options?.targetDifficultyPerSemester !== undefined
-        ? options.targetDifficultyPerSemester
-        : baseConfig.targetDifficultyPerSemester,
-    hardCourseThreshold: options?.hardCourseThreshold ?? baseConfig.hardCourseThreshold,
-    maxHardCoursesPerSemester:
-      options?.maxHardCoursesPerSemester !== undefined
-        ? options.maxHardCoursesPerSemester
-        : baseConfig.maxHardCoursesPerSemester,
-    avoidPairs: options?.avoidPairs ?? baseConfig.avoidPairs,
-    prioritizeCriticalPath: options?.prioritizeCriticalPath ?? baseConfig.prioritizeCriticalPath,
-    lowPriorityNoUnlock: options?.lowPriorityNoUnlock ?? baseConfig.lowPriorityNoUnlock,
-    respectRecommendedOrder:
-      options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
-    respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
-    dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
-    workloadCurve: options?.workloadCurve ?? baseConfig.workloadCurve,
-  };
+interface SingleRunOptions {
+  courses: Course[];
+  settings: AppSettings;
+  config: AutoBalanceConfig;
+  classOffers: ClassOffer[];
+  scenarioName: string;
+  forcedTargetSemesters?: number | null;
+  ignoreDifficultyCap?: boolean;
+}
+
+function runSingleBalancePass(params: SingleRunOptions): Omit<
+  AutoBalanceResult,
+  'relaxedRules' | 'metTargetGraduation'
+> {
+  const {
+    courses,
+    settings,
+    config,
+    classOffers,
+    scenarioName,
+    forcedTargetSemesters,
+    ignoreDifficultyCap = false,
+  } = params;
 
   const pending = courses.filter((c) => c.status === 'pendente');
   const maxCredits = Math.max(4, config.maxCreditsPerSemester);
   const maxCourses = Math.max(1, config.maxCoursesPerSemester);
-  const classOffers = options?.classOffers ?? [];
   const respectSchedules = config.respectSchedules && classOffers.length > 0;
   const firstTerm = nextTermCode(settings.currentSemesterLabel);
 
@@ -181,7 +243,7 @@ export function generateBalancedScenario(
     return {
       scenario: {
         id: uid('scenario-bal'),
-        name: options?.scenarioName ?? 'Plano Auto-Balanceado',
+        name: scenarioName,
         semesters: [
           {
             id: uid('sem-bal'),
@@ -206,7 +268,6 @@ export function generateBalancedScenario(
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const difficultyByCourse = new Map(courses.map((c) => [c.code, c.difficulty]));
 
-  // Build symmetric avoid-pairs map
   const avoidMap = new Map<string, Set<string>>();
   for (const [rawA, rawB] of config.avoidPairs) {
     const a = rawA.trim().toUpperCase();
@@ -247,17 +308,24 @@ export function generateBalancedScenario(
   };
 
   const crit = computeCriticalPath(courses);
+  const pendingCrit = computeCriticalPath(pending);
   const unlocks = getUnlockCounts(courses);
 
   const totalPendingDiff = pending.reduce((sum, c) => sum + getMinCourseDiff(c), 0);
   const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
   const softCreditWarning = settings.maxCreditsWarning ?? 26;
-  const estimatedSemesters = Math.max(
-    crit.length,
+
+  const naturalEstimatedSemesters = Math.max(
+    pendingCrit.length,
     Math.ceil(pending.length / maxCourses),
     Math.ceil(totalPendingCredits / Math.max(16, maxCredits)),
     1
   );
+  const estimatedSemesters =
+    forcedTargetSemesters && forcedTargetSemesters > 0
+      ? forcedTargetSemesters
+      : naturalEstimatedSemesters;
+
   const targetDiff =
     config.targetDifficultyPerSemester != null
       ? Math.max(2, config.targetDifficultyPerSemester)
@@ -289,26 +357,43 @@ export function generateBalancedScenario(
   const maxSemestersGuard = 24;
 
   for (let s = 0; s < maxSemestersGuard && remaining.size > 0; s++) {
-    // Progress ratio across remaining timeline: 0 = immediate next semester, 1 = final semesters
     const progressRatio =
       estimatedSemesters <= 1 ? 0 : Math.min(1, s / Math.max(1, estimatedSemesters - 1));
 
-    // Dynamic per-semester difficulty target & course cap based on workloadCurve (internship taper)
+    // When forcing a tight graduation target, dynamically calculate remaining avg needed
+    const remainingSemestersBudget =
+      forcedTargetSemesters && forcedTargetSemesters > s
+        ? forcedTargetSemesters - s
+        : null;
+
     let semTargetDiff = targetDiff;
     let semMaxCourses = maxCourses;
+    if (remainingSemestersBudget != null) {
+      const remDiff = Array.from(remaining).reduce(
+        (acc, code) => acc + getMinCourseDiff(byCode.get(code)!),
+        0
+      );
+      const neededAvgDiff = Math.ceil((remDiff / remainingSemestersBudget) * 2) / 2;
+      semTargetDiff = Math.max(semTargetDiff, neededAvgDiff);
+      const neededAvgCourses = Math.ceil(remaining.size / remainingSemestersBudget);
+      semMaxCourses = Math.max(semMaxCourses, neededAvgCourses);
+    }
+
     if (config.workloadCurve === 'front_loaded') {
-      const mult = 1.18 - 0.36 * progressRatio; // +18% early -> -18% late
-      semTargetDiff = Math.max(4, Math.round(targetDiff * mult * 2) / 2);
-      if (progressRatio >= 0.65 && maxCourses >= 4) {
-        semMaxCourses = Math.max(2, maxCourses - 1);
+      const mult = 1.18 - 0.36 * progressRatio;
+      semTargetDiff = Math.max(4, Math.round(semTargetDiff * mult * 2) / 2);
+      if (progressRatio >= 0.65 && semMaxCourses >= 4 && !remainingSemestersBudget) {
+        semMaxCourses = Math.max(2, semMaxCourses - 1);
       }
     } else if (config.workloadCurve === 'strong_front_loaded') {
-      const mult = 1.35 - 0.7 * progressRatio; // +35% early -> -35% late
-      semTargetDiff = Math.max(3, Math.round(targetDiff * mult * 2) / 2);
-      if (progressRatio >= 0.7) {
-        semMaxCourses = Math.max(2, maxCourses - 2);
-      } else if (progressRatio >= 0.45 && maxCourses >= 4) {
-        semMaxCourses = Math.max(2, maxCourses - 1);
+      const mult = 1.35 - 0.7 * progressRatio;
+      semTargetDiff = Math.max(3, Math.round(semTargetDiff * mult * 2) / 2);
+      if (!remainingSemestersBudget) {
+        if (progressRatio >= 0.7) {
+          semMaxCourses = Math.max(2, semMaxCourses - 2);
+        } else if (progressRatio >= 0.45 && semMaxCourses >= 4) {
+          semMaxCourses = Math.max(2, semMaxCourses - 1);
+        }
       }
     }
 
@@ -343,7 +428,7 @@ export function generateBalancedScenario(
       const unlockCount = unlocks.get(c.code) ?? 0;
       let score = -c.recommendedPeriod * periodOrderWeight;
 
-      if (config.prioritizeCriticalPath) {
+      if (config.prioritizeCriticalPath || forcedTargetSemesters != null) {
         score += depth * 120 + unlockCount * 8;
       } else {
         score += unlockCount * 4;
@@ -414,7 +499,6 @@ export function generateBalancedScenario(
 
       const nextChosen = [...chosen, ...bundle];
 
-      // Explicit "avoid taking together" pairs
       if (strictSoftRules && chosen.length > 0 && violatesAvoidPairs(nextChosen)) {
         return false;
       }
@@ -431,7 +515,6 @@ export function generateBalancedScenario(
         nextAssignments = solved;
       }
 
-      // Max hard courses check (evaluated on actual offer difficulty!)
       if (
         strictSoftRules &&
         chosen.length > 0 &&
@@ -445,10 +528,14 @@ export function generateBalancedScenario(
         }
       }
 
-      // Target ★ difficulty cap (dynamically tapered by workloadCurve)
       const nextDiff = computeBundleEffectiveDiff(nextChosen, nextAssignments);
       const diffSlack = config.targetDifficultyPerSemester != null ? 0.5 : 1.5;
-      if (strictSoftRules && chosen.length > 0 && nextDiff > semTargetDiff + diffSlack) {
+      if (
+        !ignoreDifficultyCap &&
+        strictSoftRules &&
+        chosen.length > 0 &&
+        nextDiff > semTargetDiff + diffSlack
+      ) {
         return false;
       }
 
@@ -462,8 +549,8 @@ export function generateBalancedScenario(
       return true;
     };
 
-    // Pass 1: schedule urgent/critical courses first (if prioritizeCriticalPath is enabled)
-    if (config.prioritizeCriticalPath) {
+    // Pass 1: schedule urgent/critical courses first
+    if (config.prioritizeCriticalPath || forcedTargetSemesters != null) {
       const unlockingPool = config.lowPriorityNoUnlock
         ? pool.filter((c) => (unlocks.get(c.code) ?? 0) > 0)
         : pool;
@@ -479,7 +566,7 @@ export function generateBalancedScenario(
       }
     }
 
-    // Pass 2: fill remaining capacity balancing difficulty ★, hard-course cap, avoidPairs, and priority
+    // Pass 2: fill remaining capacity
     let progress = true;
     while (progress && chosen.length < semMaxCourses) {
       progress = false;
@@ -491,7 +578,6 @@ export function generateBalancedScenario(
         (c) => getEffectiveDiffForCourse(c, currentAssignments) >= config.hardCourseThreshold
       ).length;
 
-      // Current weekdays occupied by already-assigned offers in this semester
       const occupiedDays = new Set<DayOfWeek>();
       if (respectSchedules && config.dayCondensationBias !== 'none') {
         for (const off of currentAssignments.values()) {
@@ -524,16 +610,17 @@ export function generateBalancedScenario(
         const diffA = getMinCourseDiff(a);
         const diffB = getMinCourseDiff(b);
         const softHardPenaltyA =
-          hardAlready >= (config.maxHardCoursesPerSemester ?? 2) &&
+          config.maxHardCoursesPerSemester != null &&
+          hardAlready >= config.maxHardCoursesPerSemester &&
           diffA >= config.hardCourseThreshold
             ? 80
             : 0;
         const softHardPenaltyB =
-          hardAlready >= (config.maxHardCoursesPerSemester ?? 2) &&
+          config.maxHardCoursesPerSemester != null &&
+          hardAlready >= config.maxHardCoursesPerSemester &&
           diffB >= config.hardCourseThreshold
             ? 80
             : 0;
-        // Credits warning (e.g. > 26 cr) is only a mild tie-breaker; difficulty ★ & course count dominate
         const softCreditPenaltyA = semCredits + a.credits.total > softCreditWarning ? 6 : 0;
         const softCreditPenaltyB = semCredits + b.credits.total > softCreditWarning ? 6 : 0;
         const dayPenaltyA = minAddedDaysFor(a.code) * condensationWeight;
@@ -548,7 +635,6 @@ export function generateBalancedScenario(
           softCreditPenaltyB +
           dayPenaltyB +
           Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 12;
-        // Front-load curve: boost harder courses early (progressRatio ~ 0) and lighter courses late (progressRatio ~ 1)
         const curveBoostA = (1 - 2 * progressRatio) * diffA * frontLoadDiffBias;
         const curveBoostB = (1 - 2 * progressRatio) * diffB * frontLoadDiffBias;
 
@@ -565,7 +651,6 @@ export function generateBalancedScenario(
       }
     }
 
-    // Fallback: guarantee forward progress if semester is still empty
     if (chosen.length === 0) {
       if (!tryAddWithCoreqs(pool[0], false, true)) {
         tryAddWithCoreqs(pool[0], false, false);
@@ -606,7 +691,7 @@ export function generateBalancedScenario(
   return {
     scenario: {
       id: uid('scenario-bal'),
-      name: options?.scenarioName ?? 'Plano Auto-Balanceado',
+      name: scenarioName,
       semesters,
     },
     scheduledCount: pending.length - remaining.size,
@@ -616,5 +701,174 @@ export function generateBalancedScenario(
     scheduleAware: respectSchedules,
     effectiveTargetDifficulty: targetDiff,
     resolvedConfig: config,
+  };
+}
+
+/**
+ * Generates a balanced multi-semester scenario for all pending courses.
+ * When `targetGraduationTerm` is set, progressively relaxes soft constraints
+ * (difficulty cap, max hard courses, max courses, avoid-pairs, and finally schedule clashes
+ * if unavoidable) so the requested graduation term is achieved whenever mathematically feasible.
+ */
+export function generateBalancedScenario(
+  courses: Course[],
+  settings: AppSettings,
+  options?: AutoBalanceOptions
+): AutoBalanceResult {
+  const baseConfig = getDefaultAutoBalanceConfig(settings);
+  const config: AutoBalanceConfig = {
+    maxCreditsPerSemester: options?.maxCreditsPerSemester ?? baseConfig.maxCreditsPerSemester,
+    maxCoursesPerSemester: options?.maxCoursesPerSemester ?? baseConfig.maxCoursesPerSemester,
+    targetDifficultyPerSemester:
+      options?.targetDifficultyPerSemester !== undefined
+        ? options.targetDifficultyPerSemester
+        : baseConfig.targetDifficultyPerSemester,
+    hardCourseThreshold: options?.hardCourseThreshold ?? baseConfig.hardCourseThreshold,
+    maxHardCoursesPerSemester:
+      options?.maxHardCoursesPerSemester !== undefined
+        ? options.maxHardCoursesPerSemester
+        : baseConfig.maxHardCoursesPerSemester,
+    avoidPairs: options?.avoidPairs ?? baseConfig.avoidPairs,
+    prioritizeCriticalPath: options?.prioritizeCriticalPath ?? baseConfig.prioritizeCriticalPath,
+    lowPriorityNoUnlock: options?.lowPriorityNoUnlock ?? baseConfig.lowPriorityNoUnlock,
+    respectRecommendedOrder:
+      options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
+    respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
+    dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
+    workloadCurve: options?.workloadCurve ?? baseConfig.workloadCurve,
+    targetGraduationTerm:
+      options?.targetGraduationTerm !== undefined
+        ? options.targetGraduationTerm
+        : baseConfig.targetGraduationTerm,
+  };
+
+  const classOffers = options?.classOffers ?? [];
+  const scenarioName = options?.scenarioName ?? 'Plano Auto-Balanceado';
+
+  const targetSemesters = config.targetGraduationTerm
+    ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
+    : null;
+
+  // Attempt 0: Strict user preferences
+  const firstRun = runSingleBalancePass({
+    courses,
+    settings,
+    config,
+    classOffers,
+    scenarioName,
+    forcedTargetSemesters: targetSemesters,
+  });
+
+  if (
+    targetSemesters == null ||
+    (firstRun.unscheduledCodes.length === 0 &&
+      firstRun.scenario.semesters.length <= targetSemesters)
+  ) {
+    return {
+      ...firstRun,
+      relaxedRules: [],
+      metTargetGraduation: true,
+    };
+  }
+
+  // Progressive relaxation stages to force meeting the chosen graduation term
+  const stages: {
+    label: string;
+    patch: Partial<AutoBalanceConfig>;
+    ignoreDifficultyCap?: boolean;
+  }[] = [
+    {
+      label: 'meta de estrelas (★) e condensação de dias',
+      patch: {
+        targetDifficultyPerSemester: null,
+        dayCondensationBias: 'none',
+        prioritizeCriticalPath: true,
+      },
+      ignoreDifficultyCap: true,
+    },
+    {
+      label: 'limite de matérias difíceis juntas e máx. de matérias/semestre',
+      patch: {
+        targetDifficultyPerSemester: null,
+        dayCondensationBias: 'none',
+        prioritizeCriticalPath: true,
+        maxHardCoursesPerSemester: null,
+        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+      },
+      ignoreDifficultyCap: true,
+    },
+    {
+      label: 'pares "não fazer juntas"',
+      patch: {
+        targetDifficultyPerSemester: null,
+        dayCondensationBias: 'none',
+        prioritizeCriticalPath: true,
+        maxHardCoursesPerSemester: null,
+        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+        avoidPairs: [],
+      },
+      ignoreDifficultyCap: true,
+    },
+    {
+      label: 'viabilidade de horários (choques de turma)',
+      patch: {
+        targetDifficultyPerSemester: null,
+        dayCondensationBias: 'none',
+        prioritizeCriticalPath: true,
+        maxHardCoursesPerSemester: null,
+        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+        avoidPairs: [],
+        respectSchedules: false,
+      },
+      ignoreDifficultyCap: true,
+    },
+  ];
+
+  let bestRun = firstRun;
+  let bestRelaxed: string[] = [];
+  const accumulatedRelaxed: string[] = [];
+
+  for (const stage of stages) {
+    accumulatedRelaxed.push(stage.label);
+    const relaxedConfig: AutoBalanceConfig = {
+      ...config,
+      ...stage.patch,
+    };
+    const attempt = runSingleBalancePass({
+      courses,
+      settings,
+      config: relaxedConfig,
+      classOffers,
+      scenarioName,
+      forcedTargetSemesters: targetSemesters,
+      ignoreDifficultyCap: stage.ignoreDifficultyCap,
+    });
+
+    if (
+      attempt.unscheduledCodes.length <= bestRun.unscheduledCodes.length &&
+      attempt.scenario.semesters.length < bestRun.scenario.semesters.length
+    ) {
+      bestRun = attempt;
+      bestRelaxed = [...accumulatedRelaxed];
+    }
+
+    if (
+      attempt.unscheduledCodes.length === 0 &&
+      attempt.scenario.semesters.length <= targetSemesters
+    ) {
+      return {
+        ...attempt,
+        relaxedRules: [...accumulatedRelaxed],
+        metTargetGraduation: true,
+      };
+    }
+  }
+
+  return {
+    ...bestRun,
+    relaxedRules: bestRelaxed,
+    metTargetGraduation:
+      bestRun.unscheduledCodes.length === 0 &&
+      bestRun.scenario.semesters.length <= targetSemesters,
   };
 }

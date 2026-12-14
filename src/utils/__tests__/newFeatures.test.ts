@@ -20,7 +20,10 @@ import {
   detectScheduleConflicts,
   solveSchedules,
 } from '../scheduleSolver';
-import { generateBalancedScenario } from '../semesterBalancer';
+import {
+  generateBalancedScenario,
+  getAvailableGraduationTargets,
+} from '../semesterBalancer';
 import { clampDifficulty, loadAppState, saveAppState } from '../storage';
 
 function createMemoryStorage() {
@@ -527,5 +530,48 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     const totals = res.semesterDifficultyTotals;
     expect(totals.length).toBeGreaterThanOrEqual(3);
     expect(totals[0]).toBeGreaterThan(totals[totals.length - 1]);
+  });
+
+  it('forces targetGraduationTerm by progressively relaxing hard-course and course-count caps', () => {
+    const state = createDefaultState(true);
+    // 6 hard courses (5★ each), no prereqs, 4 cr each -> total 24 cr -> minimum 1 semester (<= 32 cr)
+    const sixHard = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6'].map((code) => ({
+      id: code,
+      code,
+      name: code,
+      recommendedPeriod: 1,
+      credits: { total: 4, theory: 4, practice: 0 },
+      category: 'obrigatoria' as const,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+      difficulty: 5,
+    }));
+
+    const targets = getAvailableGraduationTargets(sixHard, state.settings, 32);
+    expect(targets[0].semestersCount).toBe(1);
+    expect(targets[0].isMinimum).toBe(true);
+
+    // Without targetGraduationTerm, maxHardCoursesPerSemester=1 forces 6 semesters
+    const relaxedOff = generateBalancedScenario(sixHard, state.settings, {
+      maxCoursesPerSemester: 3,
+      maxHardCoursesPerSemester: 1,
+      hardCourseThreshold: 4,
+      targetGraduationTerm: null,
+      respectSchedules: false,
+    });
+    expect(relaxedOff.scenario.semesters.length).toBeGreaterThan(2);
+
+    // Forcing graduation in 2 semesters relaxes maxHardCoursesPerSemester & maxCoursesPerSemester
+    const forced = generateBalancedScenario(sixHard, state.settings, {
+      maxCoursesPerSemester: 2,
+      maxHardCoursesPerSemester: 1,
+      hardCourseThreshold: 4,
+      targetGraduationTerm: targets[1].termCode, // 2 semesters
+      respectSchedules: false,
+    });
+    expect(forced.metTargetGraduation).toBe(true);
+    expect(forced.scenario.semesters.length).toBeLessThanOrEqual(2);
+    expect(forced.relaxedRules.length).toBeGreaterThan(0);
   });
 });

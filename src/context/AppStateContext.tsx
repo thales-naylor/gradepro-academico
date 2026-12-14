@@ -73,6 +73,11 @@ interface AppStateContextValue {
   activeScenario: Scenario;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  sidebarOpen: boolean;
+  setSidebarOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
+  catalogModalOpen: boolean;
+  setCatalogModalOpen: (open: boolean) => void;
   aiHubTab: AiHubInitialTab | null;
   openAiHub: (tab?: AiHubInitialTab) => void;
   closeAiHub: () => void;
@@ -189,6 +194,12 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [catalogs, setCatalogs] = useState<CourseCatalog[]>(() => getAllCatalogs());
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('flowchart');
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
+    const initial = loadAppState().settings.sidebarDefaultOpen;
+    if (typeof initial === 'boolean') return initial;
+    return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+  });
+  const [catalogModalOpen, setCatalogModalOpen] = useState<boolean>(false);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
@@ -333,6 +344,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const jumpToCourseClasses = useCallback((courseCode: string) => {
     setFocusedCourseForClasses(courseCode);
     setActiveTab('classes');
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen((prev) => !prev);
   }, []);
 
   const openAiHub = useCallback((tab: AiHubInitialTab = 'dossier') => {
@@ -700,13 +715,20 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         activeScenarioId: result.scenario.id,
       }));
       setLastPostponeImpact(null);
+      const relaxedNote =
+        result.relaxedRules.length > 0
+          ? ` (para formar até ${customConfig?.targetGraduationTerm ?? state.settings.autoBalanceConfig?.targetGraduationTerm}, flexibilizou: ${result.relaxedRules.join('; ')})`
+          : '';
       pushToast({
         title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
         description:
           result.unscheduledCodes.length > 0
             ? `${result.scheduledCount} alocadas (${result.assignedOffersCount} turmas sem choque); ${result.unscheduledCodes.length} com pré-req bloqueado.`
-            : `${result.scheduledCount} matérias distribuídas equilibrando ★ com ${result.assignedOffersCount} turma(s) sem choque.`,
-        tone: result.unscheduledCodes.length > 0 ? 'warning' : 'success',
+            : `${result.scheduledCount} matérias distribuídas com ${result.assignedOffersCount} turma(s) sem choque${relaxedNote}.`,
+        tone:
+          result.unscheduledCodes.length > 0 || result.relaxedRules.length > 0
+            ? 'warning'
+            : 'success',
       });
     },
     [state.courses, state.classOffers, state.settings, pushToast]
@@ -1285,6 +1307,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     activeScenario,
     activeTab,
     setActiveTab,
+    sidebarOpen,
+    setSidebarOpen,
+    toggleSidebar,
+    catalogModalOpen,
+    setCatalogModalOpen,
     aiHubTab,
     openAiHub,
     closeAiHub,

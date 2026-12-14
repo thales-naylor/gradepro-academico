@@ -19,6 +19,7 @@ import type {
 } from '../../types';
 import {
   generateBalancedScenario,
+  getAvailableGraduationTargets,
   getDefaultAutoBalanceConfig,
 } from '../../utils/semesterBalancer';
 import { formatDifficultyValue } from '../../utils/storage';
@@ -67,6 +68,16 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     });
   }, [state.courses, state.settings, state.classOffers, config, scenarioName]);
 
+  const graduationOptions = useMemo(
+    () =>
+      getAvailableGraduationTargets(
+        state.courses,
+        state.settings,
+        config.maxCreditsPerSemester
+      ),
+    [state.courses, state.settings, config.maxCreditsPerSemester]
+  );
+
   const handleAddPair = () => {
     if (!pairA || !pairB || pairA === pairB) return;
     const normalized: [string, string] = pairA < pairB ? [pairA, pairB] : [pairB, pairA];
@@ -105,6 +116,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       respectSchedules: true,
       dayCondensationBias: 'moderate',
       workloadCurve: 'balanced',
+      targetGraduationTerm: null,
     });
   };
 
@@ -196,6 +208,12 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   ? ' · Matérias que não prendem nada (Destrava 0) vão por último / preenchem folgas'
                   : ''}
                 .
+              </li>
+              <li>
+                <strong>Meta de formatura:</strong>{' '}
+                {config.targetGraduationTerm
+                  ? `forçar conclusão até ${config.targetGraduationTerm} (flexibilizando limite de difíceis/matérias se precisar, sem quebrar pré-requisitos ou o teto de ${config.maxCreditsPerSemester} cr).`
+                  : 'automática (respeita todas as suas regras de conforto sem forçar prazo).'}
               </li>
               <li>
                 <strong>Curva de carga ao longo do curso:</strong>{' '}
@@ -504,6 +522,30 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                Meta de formatura (dentro do mínimo possível):
+              </span>
+              <select
+                value={config.targetGraduationTerm ?? 'auto'}
+                onChange={(e) =>
+                  setConfig((p) => ({
+                    ...p,
+                    targetGraduationTerm: e.target.value === 'auto' ? null : e.target.value,
+                  }))
+                }
+                className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+              >
+                <option value="auto">Automática (sem forçar prazo)</option>
+                {graduationOptions.map((opt) => (
+                  <option key={opt.termCode} value={opt.termCode}>
+                    {opt.termCode} ({opt.semestersCount} sem
+                    {opt.isMinimum ? ' · Mínimo possível' : ''})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span className="text-xs text-zinc-700 dark:text-zinc-300">
                 Curva de carga (deixar o final mais leve p/ estágio):
               </span>
               <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
@@ -585,6 +627,13 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 </span>
               ))}
             </div>
+
+            {livePreview.relaxedRules.length > 0 && (
+              <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+                <strong>Regras flexibilizadas para formar em {config.targetGraduationTerm}:</strong>{' '}
+                {livePreview.relaxedRules.join(' → ')}.
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-2 pt-1">
               <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
