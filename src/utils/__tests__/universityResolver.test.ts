@@ -1,0 +1,208 @@
+import { describe, expect, it } from 'vitest';
+import {
+  deduplicateOffers,
+  getUniversity,
+  getUniversityOffers,
+  getUniversitySubjects,
+  resolveCurriculum,
+  resolveCurriculumFromRawData,
+} from '../../data/universities/resolver';
+import type { UserProfileData } from '../../types';
+import { parseBatchCatalogImport } from '../aiExportImport';
+import { hydrateAppStateFromProfile } from '../storage';
+
+describe('normalized university data layer & resolveCurriculum', () => {
+  it('resolves UFRJ Engenharia Eletrônica (ufrj-eel) by joining university, subjects, curricula, and term offers', () => {
+    const uni = getUniversity('ufrj');
+    expect(uni).not.toBeNull();
+    expect(uni?.id).toBe('ufrj');
+    expect(uni?.currentTerm).toBe('2026-2');
+
+    const subjects = getUniversitySubjects('ufrj');
+    expect(Object.keys(subjects)).toHaveLength(54);
+    expect(subjects.MAC118).toMatchObject({
+      code: 'MAC118',
+      name: 'Cálculo I',
+      credits: [6, 6, 0],
+    });
+
+    const resolved = resolveCurriculum('ufrj', 'ufrj-eel', '2026-2');
+    expect(resolved.id).toBe('ufrj-eel');
+    expect(resolved.sigaOid).toBe('AD403453-92A4-F799-108D-AD9C754FD6A7');
+    expect(resolved.totalCredits).toBe(237);
+    expect(resolved.courses).toHaveLength(54);
+    expect(resolved.classOffers).toHaveLength(53);
+
+    // Preserves updated FIM240 prerequisite (only FIM230, no MAC238)
+    expect(resolved.courses.find((c) => c.code === 'FIM240')?.prerequisites).toEqual(['FIM230']);
+    // Preserves contiguous slots parsed from schedule strings
+    const eel270El1 = resolved.classOffers.find((o) => o.id === 'ufrj-2026-2-eel270-el1');
+    expect(eel270El1?.slots).toHaveLength(3);
+    expect(eel270El1?.slots[2].type).toBe('Prática');
+  });
+
+  it('allows multiple UFRJ courses to share subjects.json & offers without duplication and deduplicates (courseCode, name)', () => {
+    const uni = getUniversity('ufrj')!;
+    const subjects = getUniversitySubjects('ufrj');
+    const rawOffers = [
+      ...getUniversityOffers('ufrj', '2026-2'),
+      // Duplicate of MAC118 Turma Única that must be deduplicated
+      {
+        id: 'ufrj-2026-2-mac118-dup',
+        courseCode: 'MAC118',
+        name: 'Turma Única',
+        schedule: 'SEG 08-10',
+      },
+    ];
+
+    expect(deduplicateOffers(rawOffers)).toHaveLength(53);
+
+    const mockSecondCourse = resolveCurriculumFromRawData(
+      uni,
+      subjects,
+      {
+        id: 'ufrj-fisica-demo',
+        name: 'Física (Demo)',
+        totalPeriods: 8,
+        maxCreditsPerTerm: 32,
+        curriculum: [
+          {
+            courseCode: 'MAC118',
+            recommendedPeriod: 1,
+            category: 'obrigatoria',
+            prerequisites: [],
+            corequisites: [],
+          },
+          {
+            courseCode: 'FIT112',
+            recommendedPeriod: 1,
+            category: 'obrigatoria',
+            prerequisites: [],
+            corequisites: [],
+          },
+        ],
+      },
+      rawOffers,
+      '2026-2'
+    );
+
+    expect(mockSecondCourse.courses).toHaveLength(2);
+    expect(mockSecondCourse.courses[0].name).toBe('Cálculo I');
+    // Only offers for MAC118 and FIT112 are joined into this course (no EEL offers leaked)
+    expect(mockSecondCourse.classOffers.map((o) => o.courseCode).sort()).toEqual([
+      'FIT112',
+      'MAC118',
+    ]);
+  });
+
+  it('losslessly migrates v2 user profiles (ufrj-eng-eletronica + mural-* offer overrides & difficultyOverride)', () => {
+    const legacyProfile: UserProfileData = {
+      schemaVersion: 2,
+      catalogId: 'ufrj-eng-eletronica',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+      courseStatuses: { EEL410: 'cursando', MAC118: 'concluida' },
+      courseDifficulties: { EEL410: 4.5, MAC118: 3.5 },
+      courseOverrides: {},
+      customCourses: [],
+      deletedCourseCodes: [],
+      classOfferOverrides: {
+        'mural-eel410-el1': {
+          id: 'mural-eel410-el1',
+          courseCode: 'EEL410',
+          name: 'EL1',
+          professor: 'Prof. Personalizado',
+          difficultyOverride: 5,
+          active: true,
+          slots: [
+            { id: 's1', day: 'TER', startMinutes: 480, endMinutes: 600, type: 'Prática' },
+          ],
+        },
+      },
+      customClassOffers: [],
+      deletedOfferIds: [],
+      scenarios: [
+        {
+          id: 'sc-1',
+          name: 'Meu Plano',
+          semesters: [
+            {
+              id: 'sem-1',
+              label: '2027.1 (5º Período)',
+              termCode: '2027.1',
+              periodNumber: 5,
+              selectedCourses: [{ courseCode: 'EEL410', classOfferId: 'mural-eel410-el1' }],
+              blockedSlots: [],
+            },
+          ],
+        },
+      ],
+      activeScenarioId: 'sc-1',
+      settings: {
+        currentPeriod: 4,
+        currentSemesterLabel: '2026.2',
+        maxCreditsWarning: 26,
+        maxCreditsLimit: 32,
+        theme: 'dark',
+        showSaturday: false,
+      },
+    };
+
+    const hydrated = hydrateAppStateFromProfile(legacyProfile);
+    expect(hydrated.catalogId).toBe('ufrj-eel');
+    expect(hydrated.courses.find((c) => c.code === 'EEL410')).toMatchObject({
+      status: 'cursando',
+      difficulty: 4.5,
+    });
+    // Offer override + professor + difficultyOverride preserved under new canonical ID
+    const migratedOffer = hydrated.classOffers.find((o) => o.id === 'ufrj-2026-2-eel410-el1');
+    expect(migratedOffer).toMatchObject({
+      professor: 'Prof. Personalizado',
+      difficultyOverride: 5,
+    });
+    // Scenario selection remapped to canonical ID
+    expect(hydrated.scenarios[0].semesters[0].selectedCourses[0].classOfferId).toBe(
+      'ufrj-2026-2-eel410-el1'
+    );
+  });
+
+  it('supports batch import in BOTH flat { courses, classOffers } and normalized { subjects, curriculum, offers } formats', () => {
+    const normalizedBatch = parseBatchCatalogImport(
+      JSON.stringify({
+        name: 'Ciência da Computação',
+        institution: 'UFRJ',
+        subjects: {
+          ICP121: { code: 'ICP121', name: 'Computação I', credits: [4, 4, 0], defaultDifficulty: 2.5 },
+        },
+        curriculum: [
+          {
+            courseCode: 'ICP121',
+            recommendedPeriod: 1,
+            category: 'obrigatoria',
+            prerequisites: [],
+            corequisites: [],
+          },
+        ],
+        offers: [
+          {
+            id: 'ufrj-2026-2-icp121-t1',
+            courseCode: 'ICP121',
+            name: 'T1',
+            schedule: 'SEG 10-12, QUA 10-12',
+          },
+        ],
+      })
+    );
+
+    expect(normalizedBatch.ok).toBe(true);
+    if (normalizedBatch.ok) {
+      expect(normalizedBatch.data.courses).toHaveLength(1);
+      expect(normalizedBatch.data.courses[0]).toMatchObject({
+        code: 'ICP121',
+        name: 'Computação I',
+        difficulty: 2.5,
+      });
+      expect(normalizedBatch.data.classOffers).toHaveLength(1);
+      expect(normalizedBatch.data.classOffers[0].slots).toHaveLength(2);
+    }
+  });
+});

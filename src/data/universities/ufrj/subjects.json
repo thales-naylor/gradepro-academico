@@ -1,0 +1,550 @@
+{
+  "EEL170": {
+    "code": "EEL170",
+    "name": "Computação I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MAC118": {
+    "code": "MAC118",
+    "name": "Cálculo I",
+    "credits": [
+      6,
+      6,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIT112": {
+    "code": "FIT112",
+    "name": "Física I",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIS111": {
+    "code": "FIS111",
+    "name": "Física Experimental I",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "IQG111": {
+    "code": "IQG111",
+    "name": "Química",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "OPT-RG1-1": {
+    "code": "OPT-RG1-1",
+    "name": "Optativa Escolha Restrita Grupo 1 (I)",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "EEL270": {
+    "code": "EEL270",
+    "name": "Computação II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MAC128": {
+    "code": "MAC128",
+    "name": "Cálculo II",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIT122": {
+    "code": "FIT122",
+    "name": "Física II",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIS121": {
+    "code": "FIS121",
+    "name": "Física Experimental II",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL280": {
+    "code": "EEL280",
+    "name": "Circuitos Lógicos",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "MAE125": {
+    "code": "MAE125",
+    "name": "Álgebra Linear II",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEH210": {
+    "code": "EEH210",
+    "name": "Engenharia e Meio Ambiente",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "MAC238": {
+    "code": "MAC238",
+    "name": "Cálculo III",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIM230": {
+    "code": "FIM230",
+    "name": "Física III",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIN231": {
+    "code": "FIN231",
+    "name": "Física Experimental III",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL350": {
+    "code": "EEL350",
+    "name": "Sistemas Lineares I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL356": {
+    "code": "EEL356",
+    "name": "Métodos Matemáticos",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEG105": {
+    "code": "EEG105",
+    "name": "Sistemas Projetivos",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL315": {
+    "code": "EEL315",
+    "name": "Eletrônica I",
+    "credits": [
+      3,
+      2,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIM240": {
+    "code": "FIM240",
+    "name": "Física IV",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "FIN241": {
+    "code": "FIN241",
+    "name": "Física Experimental IV",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL420": {
+    "code": "EEL420",
+    "name": "Circuitos Elétricos I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL480": {
+    "code": "EEL480",
+    "name": "Sistemas Digitais",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL470": {
+    "code": "EEL470",
+    "name": "Algoritmos e Estruturas de Dados",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL410": {
+    "code": "EEL410",
+    "name": "Eletrônica II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL535": {
+    "code": "EEL535",
+    "name": "Teoria Eletromagnética II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL525": {
+    "code": "EEL525",
+    "name": "Circuitos Elétricos II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL555": {
+    "code": "EEL555",
+    "name": "Sistemas Lineares II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL580": {
+    "code": "EEL580",
+    "name": "Arquitetura de Computadores",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL515": {
+    "code": "EEL515",
+    "name": "Eletrônica III",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL660": {
+    "code": "EEL660",
+    "name": "Controle Linear I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL640": {
+    "code": "EEL640",
+    "name": "Comunicações I",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL630": {
+    "code": "EEL630",
+    "name": "Modelos Probabilísticos",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL670": {
+    "code": "EEL670",
+    "name": "Linguagens de Programação",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL615": {
+    "code": "EEL615",
+    "name": "Eletrônica IV",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EELX00": {
+    "code": "EELX00",
+    "name": "Projeto Integrado",
+    "credits": [
+      1,
+      0,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL760": {
+    "code": "EEL760",
+    "name": "Controle Linear II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL740": {
+    "code": "EEL740",
+    "name": "Comunicações II",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL711": {
+    "code": "EEL711",
+    "name": "Processamento de Sinais",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL770": {
+    "code": "EEL770",
+    "name": "Sistemas Operacionais",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEL710": {
+    "code": "EEL710",
+    "name": "Instrumentação e Técnicas de Medidas",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEE387": {
+    "code": "EEE387",
+    "name": "Conversão de Energia",
+    "credits": [
+      5,
+      4,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEWX00": {
+    "code": "EEWX00",
+    "name": "Projeto de Graduação",
+    "credits": [
+      4,
+      0,
+      4
+    ],
+    "defaultDifficulty": 3
+  },
+  "OPT-COND-8": {
+    "code": "OPT-COND-8",
+    "name": "Optativas Escolha Condicionada (8º Per.)",
+    "credits": [
+      12,
+      12,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "OPT-RG1-8": {
+    "code": "OPT-RG1-8",
+    "name": "Optativa Escolha Restrita Grupo 1 (II)",
+    "credits": [
+      2,
+      2,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "EEI312": {
+    "code": "EEI312",
+    "name": "Economia",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "OPT-RG1-9": {
+    "code": "OPT-RG1-9",
+    "name": "Optativa Escolha Restrita Grupo 1 (III)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "OPT-COND-9": {
+    "code": "OPT-COND-9",
+    "name": "Optativas Escolha Condicionada (9º Per.)",
+    "credits": [
+      12,
+      12,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "OPT-LIV-9": {
+    "code": "OPT-LIV-9",
+    "name": "Optativa Escolha Livre (I)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "EEWU00": {
+    "code": "EEWU00",
+    "name": "Estágio Obrigatório",
+    "credits": [
+      2,
+      0,
+      2
+    ],
+    "defaultDifficulty": 3
+  },
+  "EEI321": {
+    "code": "EEI321",
+    "name": "Organização das Indústrias",
+    "credits": [
+      4,
+      3,
+      1
+    ],
+    "defaultDifficulty": 3
+  },
+  "OPT-COND-10": {
+    "code": "OPT-COND-10",
+    "name": "Optativas Escolha Condicionada (10º Per.)",
+    "credits": [
+      8,
+      8,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  },
+  "OPT-LIV-10": {
+    "code": "OPT-LIV-10",
+    "name": "Optativa Escolha Livre (II)",
+    "credits": [
+      4,
+      4,
+      0
+    ],
+    "defaultDifficulty": 3,
+    "isElectiveSlot": true
+  }
+}

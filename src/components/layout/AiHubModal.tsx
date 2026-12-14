@@ -50,7 +50,7 @@ const DIFFICULTIES_EXAMPLE = `{
     "EEL535": 5.0
   },
   "offerDifficulties": {
-    "mural-eel410-el1": 4.0
+    "ufrj-2026-2-eel410-el1": 4.0
   }
 }`;
 

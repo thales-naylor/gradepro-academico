@@ -1,3 +1,4 @@
+import { getGlobalLegacyOfferIdMap } from '../data/universities/resolver';
 import type {
   AppState,
   ClassOffer,
@@ -273,6 +274,7 @@ export function parseAiPlanImport(rawInput: string, state: AppState): AiPlanImpo
 
   const validCodes = new Set(state.courses.map((c) => c.code.toUpperCase()));
   const offersById = new Map(state.classOffers.map((o) => [o.id, o]));
+  const legacyOfferMap = getGlobalLegacyOfferIdMap();
   const offersByCourse = new Map<string, ClassOffer[]>();
   for (const o of state.classOffers) {
     if (!offersByCourse.has(o.courseCode)) offersByCourse.set(o.courseCode, []);
@@ -332,7 +334,8 @@ export function parseAiPlanImport(rawInput: string, state: AppState): AiPlanImpo
 
       let resolvedOfferId: string | null = null;
       if (offerRef) {
-        const direct = offersById.get(offerRef);
+        const mappedRef = legacyOfferMap[offerRef] ?? offerRef;
+        const direct = offersById.get(mappedRef);
         if (direct && direct.courseCode === code) {
           resolvedOfferId = direct.id;
         } else {
@@ -453,7 +456,29 @@ export function parseBatchCatalogImport(rawInput: string): BatchCatalogImportRes
     ? ({ courses: parsed } as Record<string, unknown>)
     : (parsed as Record<string, unknown>);
 
-  const rawCourses = Array.isArray(obj.courses) ? obj.courses : [];
+  // Support BOTH flat { courses, classOffers } AND normalized { curriculum, subjects, offers }
+  const subjectsLookup =
+    obj.subjects && typeof obj.subjects === 'object' && !Array.isArray(obj.subjects)
+      ? (obj.subjects as Record<string, Record<string, unknown>>)
+      : null;
+
+  const rawCourses = Array.isArray(obj.courses)
+    ? obj.courses
+    : Array.isArray(obj.curriculum)
+      ? obj.curriculum.map((ref) => {
+          if (!ref || typeof ref !== 'object') return ref;
+          const r = ref as Record<string, unknown>;
+          const code = String(r.courseCode ?? r.code ?? '').trim().toUpperCase();
+          const subj = subjectsLookup?.[code];
+          return {
+            ...r,
+            code,
+            name: r.name ?? subj?.name ?? code,
+            credits: r.creditsOverride ?? r.credits ?? subj?.credits,
+            difficulty: r.defaultDifficultyOverride ?? r.difficulty ?? subj?.defaultDifficulty,
+          };
+        })
+      : [];
   const rawOffers = Array.isArray(obj.classOffers)
     ? obj.classOffers
     : Array.isArray(obj.offers)
@@ -684,6 +709,7 @@ export function parseDifficultiesImport(
 
   const validCourseCodes = new Set(state.courses.map((c) => c.code.toUpperCase()));
   const validOfferIds = new Set(state.classOffers.map((o) => o.id));
+  const legacyOfferMap = getGlobalLegacyOfferIdMap();
   const courseDifficulties: Record<string, number> = {};
   const offerDifficulties: Record<string, number> = {};
   const warnings: string[] = [];
@@ -740,17 +766,20 @@ export function parseDifficultiesImport(
         : null;
 
     if (offerSource) {
-      for (const [offerId, rawVal] of Object.entries(offerSource)) {
+      for (const [rawOfferId, rawVal] of Object.entries(offerSource)) {
         const num = typeof rawVal === 'number' ? rawVal : Number(rawVal);
         if (!Number.isFinite(num)) {
-          warnings.push(`Valor inválido ignorado para turma ${offerId}.`);
+          warnings.push(`Valor inválido ignorado para turma ${rawOfferId}.`);
           continue;
         }
-        if (!validOfferIds.has(offerId)) {
-          warnings.push(`Turma não encontrada: ${offerId}`);
+        const resolvedId = validOfferIds.has(rawOfferId)
+          ? rawOfferId
+          : legacyOfferMap[rawOfferId] ?? rawOfferId;
+        if (!validOfferIds.has(resolvedId)) {
+          warnings.push(`Turma não encontrada: ${rawOfferId}`);
           continue;
         }
-        offerDifficulties[offerId] = clampDifficulty(num);
+        offerDifficulties[resolvedId] = clampDifficulty(num);
       }
     }
   }

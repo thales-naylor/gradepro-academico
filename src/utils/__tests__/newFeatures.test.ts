@@ -182,9 +182,10 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(imported.ok).toBe(true);
     if (imported.ok) {
       expect(imported.scenario.name).toBe('Plano Gemini');
+      // Also confirms legacy "mural-eel410-el1" auto-maps to canonical "ufrj-2026-2-eel410-el1"
       expect(imported.scenario.semesters[0].selectedCourses).toEqual([
-        { courseCode: 'EEL410', classOfferId: 'mural-eel410-el1' },
-        { courseCode: 'EEL580', classOfferId: 'mural-eel580-unica' },
+        { courseCode: 'EEL410', classOfferId: 'ufrj-2026-2-eel410-el1' },
+        { courseCode: 'EEL580', classOfferId: 'ufrj-2026-2-eel580-unica' },
       ]);
     }
   });
@@ -294,7 +295,7 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     if (imported.ok) {
       expect(imported.courseDifficulties.EEL410).toBe(4.5);
       expect(imported.courseDifficulties.EEL580).toBe(2.5);
-      expect(imported.offerDifficulties['mural-eel410-el1']).toBe(3.5);
+      expect(imported.offerDifficulties['ufrj-2026-2-eel410-el1']).toBe(3.5);
     }
   });
 

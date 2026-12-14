@@ -1,0 +1,479 @@
+[
+  {
+    "id": "ufrj-2026-2-mac118-unica",
+    "legacyId": "mural-mac118-unica",
+    "courseCode": "MAC118",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 15-17, QUA 15-17, SEX 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eel170-el1",
+    "legacyId": "mural-eel170-el1",
+    "courseCode": "EEL170",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 15-17, QUI 15-17, QUI 08-10 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel170-el2",
+    "legacyId": "mural-eel170-el2",
+    "courseCode": "EEL170",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 15-17, QUI 15-17, QUI 10-12 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-fit112-unica",
+    "legacyId": "mural-fit112-unica",
+    "courseCode": "FIT112",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 13-15, SEX 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-fis111-el1-el2",
+    "legacyId": "mural-fis111-el1-el2",
+    "courseCode": "FIS111",
+    "name": "EL1/EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-fis111-el3",
+    "legacyId": "mural-fis111-el3",
+    "courseCode": "FIS111",
+    "name": "EL3",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 08-10 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-iqg111-unica",
+    "legacyId": "mural-iqg111-unica",
+    "courseCode": "IQG111",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-15, QUI 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-mac128-unica",
+    "legacyId": "mural-mac128-unica",
+    "courseCode": "MAC128",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10, SEX 08-10"
+  },
+  {
+    "id": "ufrj-2026-2-mae125-unica",
+    "legacyId": "mural-mae125-unica",
+    "courseCode": "MAE125",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 10-12, QUI 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-fit122-unica",
+    "legacyId": "mural-fit122-unica",
+    "courseCode": "FIT122",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12, SEX 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-fis121-el1-el2",
+    "legacyId": "mural-fis121-el1-el2",
+    "courseCode": "FIS121",
+    "name": "EL1/EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel280-el1",
+    "legacyId": "mural-eel280-el1",
+    "courseCode": "EEL280",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 08-10, QUI 08-10, SEG 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel280-el2",
+    "legacyId": "mural-eel280-el2",
+    "courseCode": "EEL280",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 08-10, QUI 08-10, SEG 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel270-el1",
+    "legacyId": "mural-eel270-el1",
+    "courseCode": "EEL270",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-12, TER 08-10, TER 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel270-el2",
+    "legacyId": "mural-eel270-el2",
+    "courseCode": "EEL270",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-12, TER 08-10, TER 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eeh210-poli-2",
+    "legacyId": "mural-eeh210-poli2",
+    "courseCode": "EEH210",
+    "name": "POLI 2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 17-19, SEX 17-19"
+  },
+  {
+    "id": "ufrj-2026-2-mac238-unica",
+    "legacyId": "mural-mac238-unica",
+    "courseCode": "MAC238",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 15-17, QUI 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-fim230-unica",
+    "legacyId": "mural-fim230-unica",
+    "courseCode": "FIM230",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 15-17, SEX 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-fin231-el1-el2",
+    "legacyId": "mural-fin231-el1-el2",
+    "courseCode": "FIN231",
+    "name": "EL1/EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEX 10-12 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel356-unica",
+    "legacyId": "mural-eel356-unica",
+    "courseCode": "EEL356",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-15, QUI 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eel350-unica",
+    "legacyId": "mural-eel350-unica",
+    "courseCode": "EEL350",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 12-13 (Prática), QUA 13-15, SEX 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eeg105-unica",
+    "legacyId": "mural-eeg105-unica",
+    "courseCode": "EEG105",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10"
+  },
+  {
+    "id": "ufrj-2026-2-eel470-unica",
+    "legacyId": "mural-eel470-unica",
+    "courseCode": "EEL470",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 15-17, QUI 15-17, QUI 17-18 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel420-unica",
+    "legacyId": "mural-eel420-unica",
+    "courseCode": "EEL420",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 10-12, TER 12-13 (Prática), QUI 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-eel315-el1",
+    "legacyId": "mural-eel315-el1",
+    "courseCode": "EEL315",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12, QUA 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel315-el2",
+    "legacyId": "mural-eel315-el2",
+    "courseCode": "EEL315",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12, QUA 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-fim240-unica",
+    "legacyId": "mural-fim240-unica",
+    "courseCode": "FIM240",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 08-10, SEX 08-10"
+  },
+  {
+    "id": "ufrj-2026-2-fin241-el1-el2",
+    "legacyId": "mural-fin241-el1-el2",
+    "courseCode": "FIN241",
+    "name": "EL1/EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUI 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel480-el1",
+    "legacyId": "mural-eel480-el1",
+    "courseCode": "EEL480",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10, SEX 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel480-el2",
+    "legacyId": "mural-eel480-el2",
+    "courseCode": "EEL480",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10, SEX 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel580-unica",
+    "legacyId": "mural-eel580-unica",
+    "courseCode": "EEL580",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-15, QUI 12-13 (Prática), QUI 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eel525-unica",
+    "legacyId": "mural-eel525-unica",
+    "courseCode": "EEL525",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 12-13 (Prática), QUA 13-15, SEX 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eel410-el1",
+    "legacyId": "mural-eel410-el1",
+    "courseCode": "EEL410",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10 (Prática), TER 15-17, QUI 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eel410-el2",
+    "legacyId": "mural-eel410-el2",
+    "courseCode": "EEL410",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 10-12 (Prática), TER 15-17, QUI 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eel555-unica",
+    "legacyId": "mural-eel555-unica",
+    "courseCode": "EEL555",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 15-17, SEG 17-18 (Prática), SEX 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eel535-unica",
+    "legacyId": "mural-eel535-unica",
+    "courseCode": "EEL535",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 13-15, QUA 15-17, QUA 17-18 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel640-unica",
+    "legacyId": "mural-eel640-unica",
+    "courseCode": "EEL640",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-12, SEG 12-13 (Prática), QUA 08-10"
+  },
+  {
+    "id": "ufrj-2026-2-eel660-unica",
+    "legacyId": "mural-eel660-unica",
+    "courseCode": "EEL660",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 10-12, TER 12-13 (Prática), QUI 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-eel515-el1",
+    "legacyId": "mural-eel515-el1",
+    "courseCode": "EEL515",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10, QUI 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel515-el2",
+    "legacyId": "mural-eel515-el2",
+    "courseCode": "EEL515",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10, QUI 15-17 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel670-unica",
+    "legacyId": "mural-eel670-unica",
+    "courseCode": "EEL670",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 08-10, SEX 08-10, SEX 13-15 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel630-unica",
+    "legacyId": "mural-eel630-unica",
+    "courseCode": "EEL630",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12, SEX 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-eel740-unica",
+    "legacyId": "mural-eel740-unica",
+    "courseCode": "EEL740",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 15-17, QUA 15-17, QUA 17-18 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel760-unica",
+    "legacyId": "mural-eel760-unica",
+    "courseCode": "EEL760",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 12-13 (Prática), SEG 13-15, SEX 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eel615-el1",
+    "legacyId": "mural-eel615-el1",
+    "courseCode": "EEL615",
+    "name": "EL1",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-15, QUI 08-10 (Prática), QUI 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eel615-el2",
+    "legacyId": "mural-eel615-el2",
+    "courseCode": "EEL615",
+    "name": "EL2",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 13-15, QUI 10-12 (Prática), QUI 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eel711-unica",
+    "legacyId": "mural-eel711-unica",
+    "courseCode": "EEL711",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 13-15, SEX 12-13 (Prática), SEX 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eelx00-unica",
+    "legacyId": "mural-eelx00-unica",
+    "courseCode": "EELX00",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "QUA 10-12 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel770-unica",
+    "legacyId": "mural-eel770-unica",
+    "courseCode": "EEL770",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 15-17, TER 17-18 (Prática), QUI 15-17"
+  },
+  {
+    "id": "ufrj-2026-2-eee387-unica",
+    "legacyId": "mural-eee387-unica",
+    "courseCode": "EEE387",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 10-12, QUA 10-12, QUA 12-13 (Prática)"
+  },
+  {
+    "id": "ufrj-2026-2-eel710-unica",
+    "legacyId": "mural-eel710-unica",
+    "courseCode": "EEL710",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 10-12, TER 12-13 (Prática), SEX 10-12"
+  },
+  {
+    "id": "ufrj-2026-2-eei312-unica",
+    "legacyId": "mural-eei312-unica",
+    "courseCode": "EEI312",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "SEG 13-15, QUA 13-15"
+  },
+  {
+    "id": "ufrj-2026-2-eei321-unica",
+    "legacyId": "mural-eei321-unica",
+    "courseCode": "EEI321",
+    "name": "Turma Única",
+    "professor": null,
+    "difficultyOverride": null,
+    "schedule": "TER 08-10, QUI 08-10"
+  }
+]

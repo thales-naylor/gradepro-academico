@@ -1,0 +1,23 @@
+{
+  "id": "ufrj",
+  "name": "Universidade Federal do Rio de Janeiro",
+  "shortName": "UFRJ",
+  "currentTerm": "2026-2",
+  "currentTermLabel": "2026.2",
+  "maxCreditsPerTerm": 32,
+  "defaultCreditsWarning": 26,
+  "availableTerms": [
+    "2026-2"
+  ],
+  "courses": [
+    {
+      "id": "ufrj-eel",
+      "name": "Engenharia Eletrônica e de Computação",
+      "shortName": "Eng. Eletrônica (UFRJ)",
+      "sigaOid": "AD403453-92A4-F799-108D-AD9C754FD6A7",
+      "totalPeriods": 10,
+      "totalCredits": 237,
+      "curriculumFile": "curricula/ufrj-eel.json"
+    }
+  ]
+}

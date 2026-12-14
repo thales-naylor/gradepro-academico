@@ -1,18 +1,38 @@
 import type { AppState, Course, CourseCatalog, PlannedSemester, Scenario } from '../../types';
 import { nextTermCode } from '../../utils/semesterUtils';
 import {
+  findBuiltInCurriculumById,
+  resolveAllBuiltInCatalogs,
+} from '../universities/resolver';
+import {
   CURRENT_OFFERS_SEED_VERSION,
+  LEGACY_UFRJ_ENG_ELETRONICA_ID,
   UFRJ_ENG_ELETRONICA_ID,
   createUfrjEngEletronicaState,
-  getUfrjEngEletronicaCatalog,
 } from './ufrj-eng-eletronica';
 
 export const DEFAULT_CATALOG_ID = UFRJ_ENG_ELETRONICA_ID;
 export const CUSTOM_CATALOGS_KEY = 'gradepro:custom-catalogs:v1';
 export const ACTIVE_CATALOG_KEY = 'gradepro:active-catalog:v1';
 
+/**
+ * Normalizes legacy catalog IDs (e.g. "ufrj-eng-eletronica") to their canonical university curriculum ID ("ufrj-eel").
+ */
+export function normalizeCatalogId(catalogId?: string): string {
+  if (!catalogId || catalogId === LEGACY_UFRJ_ENG_ELETRONICA_ID) {
+    return DEFAULT_CATALOG_ID;
+  }
+  const builtIn = findBuiltInCurriculumById(catalogId);
+  if (builtIn) return builtIn.id;
+  return catalogId;
+}
+
+export function isDefaultCatalogId(catalogId?: string): boolean {
+  return normalizeCatalogId(catalogId) === DEFAULT_CATALOG_ID;
+}
+
 export function getBuiltInCatalogs(): CourseCatalog[] {
-  return [getUfrjEngEletronicaCatalog()];
+  return resolveAllBuiltInCatalogs();
 }
 
 export function loadCustomCatalogs(): CourseCatalog[] {
@@ -50,11 +70,10 @@ export function getAllCatalogs(): CourseCatalog[] {
 }
 
 export function getCatalogById(catalogId?: string): CourseCatalog {
+  const normalized = normalizeCatalogId(catalogId);
   const all = getAllCatalogs();
-  if (catalogId) {
-    const found = all.find((c) => c.id === catalogId);
-    if (found) return found;
-  }
+  const found = all.find((c) => c.id === normalized);
+  if (found) return found;
   return all[0];
 }
 
@@ -62,8 +81,9 @@ export function getActiveCatalogId(): string {
   try {
     const saved = localStorage.getItem(ACTIVE_CATALOG_KEY);
     if (saved) {
+      const normalized = normalizeCatalogId(saved);
       const all = getAllCatalogs();
-      if (all.some((c) => c.id === saved)) return saved;
+      if (all.some((c) => c.id === normalized)) return normalized;
     }
   } catch {
     // Ignore storage access error
@@ -73,7 +93,7 @@ export function getActiveCatalogId(): string {
 
 export function setActiveCatalogId(catalogId: string): void {
   try {
-    localStorage.setItem(ACTIVE_CATALOG_KEY, catalogId);
+    localStorage.setItem(ACTIVE_CATALOG_KEY, normalizeCatalogId(catalogId));
   } catch {
     // Ignore storage quota errors
   }
@@ -164,11 +184,12 @@ export function createDefaultStateForCatalog(
   catalogId: string = DEFAULT_CATALOG_ID,
   startBlank = false
 ): AppState {
-  if (catalogId === UFRJ_ENG_ELETRONICA_ID) {
+  const normalized = normalizeCatalogId(catalogId);
+  if (normalized === UFRJ_ENG_ELETRONICA_ID) {
     return createUfrjEngEletronicaState(startBlank);
   }
 
-  const catalog = getCatalogById(catalogId);
+  const catalog = getCatalogById(normalized);
   const courses = catalog.courses.map((c) => ({
     ...c,
     status: startBlank ? ('pendente' as const) : c.status,

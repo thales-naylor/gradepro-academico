@@ -45,7 +45,7 @@ describe('default mural offers & safe migration', () => {
     const offers = createDefaultClassOffers();
     const byId = new Map(offers.map((o) => [o.id, o]));
 
-    const eel350 = byId.get('mural-eel350-unica')!;
+    const eel350 = byId.get('ufrj-2026-2-eel350-unica')!;
     expect(eel350.slots).toHaveLength(3);
     expect(eel350.slots[0]).toMatchObject({
       day: 'QUA',
@@ -60,7 +60,7 @@ describe('default mural offers & safe migration', () => {
       type: 'Teórica',
     });
 
-    const eel580 = byId.get('mural-eel580-unica')!;
+    const eel580 = byId.get('ufrj-2026-2-eel580-unica')!;
     expect(eel580.slots[1]).toMatchObject({
       day: 'QUI',
       startMinutes: 12 * 60,
@@ -74,7 +74,7 @@ describe('default mural offers & safe migration', () => {
       type: 'Teórica',
     });
 
-    const eel420 = byId.get('mural-eel420-unica')!;
+    const eel420 = byId.get('ufrj-2026-2-eel420-unica')!;
     expect(eel420.slots[0]).toMatchObject({
       day: 'TER',
       startMinutes: 10 * 60,
@@ -147,9 +147,9 @@ describe('default mural offers & safe migration', () => {
     expect(migratedOnce.scenarios).toHaveLength(1);
     expect(migratedOnce.scenarios[0].name).toBe('Meu Plano Personalizado');
 
-    // Remapped legacy offer ID to mural offer ID
+    // Remapped legacy offer ID to canonical university term offer ID
     expect(migratedOnce.scenarios[0].semesters[0].selectedCourses[0].classOfferId).toBe(
-      'mural-eel410-el1'
+      'ufrj-2026-2-eel410-el1'
     );
 
     // Removed legacy seed offer, kept user custom offer, added 53 mural offers => 54 total

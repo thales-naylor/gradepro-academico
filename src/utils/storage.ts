@@ -3,12 +3,15 @@ import {
   createDefaultStateForCatalog,
   getActiveCatalogId,
   getCatalogById,
+  isDefaultCatalogId,
+  normalizeCatalogId,
 } from '../data/catalogs';
 import {
   CURRENT_OFFERS_SEED_VERSION,
   LEGACY_OFFER_REMAP,
   LEGACY_SEED_OFFER_IDS,
 } from '../data/defaultCurriculum';
+import { getGlobalLegacyOfferIdMap } from '../data/universities/resolver';
 import type {
   AppState,
   ClassOffer,
@@ -29,15 +32,16 @@ export function getProfileStorageKeys(catalogId: string = DEFAULT_CATALOG_ID): {
   primary: string;
   backup: string;
 } {
-  if (!catalogId || catalogId === DEFAULT_CATALOG_ID) {
+  const normalized = normalizeCatalogId(catalogId);
+  if (isDefaultCatalogId(normalized)) {
     return {
       primary: USER_PROFILE_KEY,
       backup: USER_PROFILE_BACKUP_KEY,
     };
   }
   return {
-    primary: `${USER_PROFILE_KEY}:${catalogId}`,
-    backup: `${USER_PROFILE_BACKUP_KEY}:${catalogId}`,
+    primary: `${USER_PROFILE_KEY}:${normalized}`,
+    backup: `${USER_PROFILE_BACKUP_KEY}:${normalized}`,
   };
 }
 
@@ -137,13 +141,21 @@ function normalizeOffer(offer: ClassOffer): ClassOffer {
   return { ...offer, difficultyOverride: clamped };
 }
 
+function buildOfferRemapForCatalog(catalogId: string): Record<string, string> {
+  const globalLegacy = getGlobalLegacyOfferIdMap();
+  if (isDefaultCatalogId(catalogId)) {
+    return { ...globalLegacy, ...LEGACY_OFFER_REMAP };
+  }
+  return globalLegacy;
+}
+
 /**
  * Extracts only the user's personal memory (progress, difficulty stars, edits,
  * custom courses/offers, scenarios, and settings) so catalog/code updates
  * never overwrite user state.
  */
 export function extractUserProfileFromState(state: AppState): UserProfileData {
-  const catalogId = state.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalogId = normalizeCatalogId(state.catalogId);
   const catalog = getCatalogById(catalogId);
   const defaultCourses = catalog.courses;
   const defaultCourseByCode = new Map(defaultCourses.map((c) => [c.code, c]));
@@ -174,20 +186,27 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
     }
   }
 
-  const legacyOfferSet = new Set<string>(
-    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
-  );
+  const offerRemap = buildOfferRemapForCatalog(catalogId);
+  const legacyOfferSet = new Set<string>([
+    ...(isDefaultCatalogId(catalogId) ? LEGACY_SEED_OFFER_IDS : []),
+    ...Object.keys(offerRemap),
+  ]);
   const defaultOffers = catalog.classOffers;
   const defaultOfferById = new Map(defaultOffers.map((o) => [o.id, o]));
-  const currentOfferById = new Map(state.classOffers.map((o) => [o.id, o]));
+  const currentOfferById = new Map<string, ClassOffer>();
 
   const classOfferOverrides: Record<string, ClassOffer> = {};
   const customClassOffers: ClassOffer[] = [];
   const deletedOfferIds: string[] = [];
 
   for (const rawOffer of state.classOffers) {
-    const offer = normalizeOffer(rawOffer);
-    if (legacyOfferSet.has(offer.id)) continue;
+    const remappedId = offerRemap[rawOffer.id] ?? rawOffer.id;
+    const offer = normalizeOffer(
+      remappedId !== rawOffer.id ? { ...rawOffer, id: remappedId } : rawOffer
+    );
+    currentOfferById.set(offer.id, offer);
+
+    if (legacyOfferSet.has(rawOffer.id) && !defaultOfferById.has(remappedId)) continue;
     const base = defaultOfferById.get(offer.id);
     if (!base) {
       customClassOffers.push(offer);
@@ -223,11 +242,12 @@ export function extractUserProfileFromState(state: AppState): UserProfileData {
 }
 
 /**
- * Reconstructs live AppState by merging the latest default catalog
- * with the user's separated profile memory.
+ * Reconstructs live AppState by merging the latest normalized university catalog
+ * with the user's separated profile memory, seamlessly migrating legacy offer IDs
+ * (v1 offer-eel* and v2 mural-*) without losing custom difficulties or professors.
  */
 export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
-  const catalogId = profile.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalogId = normalizeCatalogId(profile.catalogId);
   const catalog = getCatalogById(catalogId);
   const defaultCourses = catalog.courses;
   const deletedCourses = new Set(profile.deletedCourseCodes ?? []);
@@ -266,19 +286,32 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
 
   const courses = [...hydratedCatalogCourses, ...customCourses];
 
-  const legacyOfferSet = new Set<string>(
-    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
-  );
+  const offerRemap = buildOfferRemapForCatalog(catalogId);
+  const legacyOfferSet = new Set<string>([
+    ...(isDefaultCatalogId(catalogId) ? LEGACY_SEED_OFFER_IDS : []),
+    ...Object.keys(offerRemap),
+  ]);
   const defaultOffers = catalog.classOffers;
-  const deletedOffers = new Set(profile.deletedOfferIds ?? []);
-  const offerOverrides = profile.classOfferOverrides ?? {};
+
+  // Remap deletedOfferIds & classOfferOverrides from any legacy ID -> canonical ID
+  const deletedOffers = new Set(
+    (profile.deletedOfferIds ?? []).map((id) => offerRemap[id] ?? id)
+  );
+  const remappedOfferOverrides: Record<string, ClassOffer> = {};
+  for (const [key, rawOverride] of Object.entries(profile.classOfferOverrides ?? {})) {
+    const targetId = offerRemap[key] ?? key;
+    remappedOfferOverrides[targetId] = normalizeOffer({
+      ...rawOverride,
+      id: targetId,
+    });
+  }
 
   const hydratedCatalogOffers: ClassOffer[] = [];
   const seenOfferIds = new Set<string>();
 
   for (const base of defaultOffers) {
     if (deletedOffers.has(base.id)) continue;
-    const offer = normalizeOffer(offerOverrides[base.id] ?? base);
+    const offer = normalizeOffer(remappedOfferOverrides[base.id] ?? base);
     hydratedCatalogOffers.push(offer);
     seenOfferIds.add(offer.id);
   }
@@ -296,8 +329,8 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
       ...sem,
       selectedCourses: sem.selectedCourses.map((sel) => {
         if (!sel.classOfferId) return sel;
-        if (legacyOfferSet.has(sel.classOfferId)) {
-          const remapped = LEGACY_OFFER_REMAP[sel.classOfferId] ?? null;
+        if (sel.classOfferId in offerRemap || legacyOfferSet.has(sel.classOfferId)) {
+          const remapped = offerRemap[sel.classOfferId] ?? null;
           return {
             ...sel,
             classOfferId: remapped && validOfferIds.has(remapped) ? remapped : null,
@@ -325,12 +358,11 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
 /**
  * Safely migrates persisted AppState to CURRENT_OFFERS_SEED_VERSION in an idempotent way:
  * - Preserves all user courses (statuses, difficulty stars, edits, additions), scenarios, semesters, and custom offers.
- * - Removes only legacy v1 sample offers (LEGACY_SEED_OFFER_IDS).
- * - Merges in the 53 mural offers (skipping any whose id already exists).
- * - Remaps any scenario selectedCourses[].classOfferId referencing legacy v1 IDs.
+ * - Remaps v1 legacy sample offers and v2 mural-* offers to canonical university term offer IDs,
+ *   preserving any user custom professor/notes/difficultyOverride on migrated offers.
  */
 export function migrateAppState(state: AppState): AppState {
-  const catalogId = state.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalogId = normalizeCatalogId(state.catalogId);
   const catalog = getCatalogById(catalogId);
   const hasActive = state.scenarios.some((s) => s.id === state.activeScenarioId);
   const normalizedActiveId = hasActive ? state.activeScenarioId : state.scenarios[0].id;
@@ -343,7 +375,11 @@ export function migrateAppState(state: AppState): AppState {
     const needsDiffFix = state.courses.some(
       (c, idx) => c.difficulty !== normalizedCourses[idx].difficulty
     );
-    if (normalizedActiveId === state.activeScenarioId && !needsDiffFix && state.catalogId) {
+    if (
+      normalizedActiveId === state.activeScenarioId &&
+      !needsDiffFix &&
+      state.catalogId === catalogId
+    ) {
       return state;
     }
     return {
@@ -354,14 +390,40 @@ export function migrateAppState(state: AppState): AppState {
     };
   }
 
-  const legacySet = new Set<string>(
-    catalogId === DEFAULT_CATALOG_ID ? LEGACY_SEED_OFFER_IDS : []
+  const offerRemap = buildOfferRemapForCatalog(catalogId);
+  const v1LegacySet = new Set<string>(
+    isDefaultCatalogId(catalogId) ? LEGACY_SEED_OFFER_IDS : []
   );
-  const preservedOffers = state.classOffers.filter((o) => !legacySet.has(o.id)).map(normalizeOffer);
-  const existingIds = new Set(preservedOffers.map((o) => o.id));
-  const muralOffers = catalog.classOffers.filter((o) => !existingIds.has(o.id));
-  const mergedOffers = [...preservedOffers, ...muralOffers];
 
+  // Preserve custom offers & carry over any user customization on v2 mural-* offers
+  const v2Customizations = new Map<string, Partial<ClassOffer>>();
+  const preservedOffers: ClassOffer[] = [];
+  for (const raw of state.classOffers) {
+    if (v1LegacySet.has(raw.id)) continue;
+    const mapped = offerRemap[raw.id];
+    if (mapped) {
+      const norm = normalizeOffer(raw);
+      if (norm.professor || norm.notes || typeof norm.difficultyOverride === 'number' || !norm.active) {
+        v2Customizations.set(mapped, {
+          professor: norm.professor,
+          notes: norm.notes,
+          difficultyOverride: norm.difficultyOverride,
+          active: norm.active,
+        });
+      }
+      continue;
+    }
+    preservedOffers.push(normalizeOffer(raw));
+  }
+
+  const existingIds = new Set(preservedOffers.map((o) => o.id));
+  const seedOffers = catalog.classOffers
+    .filter((o) => !existingIds.has(o.id))
+    .map((o) => {
+      const cust = v2Customizations.get(o.id);
+      return cust ? normalizeOffer({ ...o, ...cust }) : o;
+    });
+  const mergedOffers = [...preservedOffers, ...seedOffers];
   const mergedOfferIds = new Set(mergedOffers.map((o) => o.id));
 
   const migratedScenarios = state.scenarios.map((sc) => ({
@@ -369,10 +431,11 @@ export function migrateAppState(state: AppState): AppState {
     semesters: sc.semesters.map((sem) => ({
       ...sem,
       selectedCourses: sem.selectedCourses.map((sel) => {
-        if (!sel.classOfferId || !legacySet.has(sel.classOfferId)) {
+        if (!sel.classOfferId) return sel;
+        if (!(sel.classOfferId in offerRemap) && !v1LegacySet.has(sel.classOfferId)) {
           return sel;
         }
-        const mapped = LEGACY_OFFER_REMAP[sel.classOfferId] ?? null;
+        const mapped = offerRemap[sel.classOfferId] ?? null;
         return {
           ...sel,
           classOfferId: mapped && mergedOfferIds.has(mapped) ? mapped : null,
@@ -405,9 +468,9 @@ function tryReadUserProfile(key: string): UserProfileData | null {
 }
 
 function writeSeparatedStorage(profile: UserProfileData): void {
-  const catalogId = profile.catalogId ?? DEFAULT_CATALOG_ID;
+  const catalogId = normalizeCatalogId(profile.catalogId);
   const keys = getProfileStorageKeys(catalogId);
-  const serialized = JSON.stringify(profile);
+  const serialized = JSON.stringify({ ...profile, catalogId });
   localStorage.setItem(keys.primary, serialized);
   localStorage.setItem(keys.backup, serialized);
   localStorage.setItem(
@@ -421,7 +484,7 @@ function writeSeparatedStorage(profile: UserProfileData): void {
 }
 
 export function loadAppState(catalogId?: string): AppState {
-  const targetCatalogId = catalogId ?? getActiveCatalogId();
+  const targetCatalogId = normalizeCatalogId(catalogId ?? getActiveCatalogId());
   const keys = getProfileStorageKeys(targetCatalogId);
 
   // 1. Primary separated user profile
@@ -443,7 +506,7 @@ export function loadAppState(catalogId?: string): AppState {
   }
 
   // 3. Automatic migration from legacy v1 full-state storage (default catalog only)
-  if (targetCatalogId === DEFAULT_CATALOG_ID) {
+  if (isDefaultCatalogId(targetCatalogId)) {
     try {
       const legacyRaw = localStorage.getItem(STORAGE_KEY);
       if (legacyRaw) {

@@ -1,0 +1,465 @@
+{
+  "id": "ufrj-eel",
+  "legacyCatalogId": "ufrj-eng-eletronica",
+  "sigaOid": "AD403453-92A4-F799-108D-AD9C754FD6A7",
+  "name": "Engenharia Eletrônica e de Computação",
+  "shortName": "Eng. Eletrônica (UFRJ)",
+  "totalPeriods": 10,
+  "totalCredits": 237,
+  "maxCreditsPerTerm": 32,
+  "defaultCurrentPeriod": 4,
+  "description": "Matriz curricular completa de 10 períodos com ofertas de turmas integradas.",
+  "curriculum": [
+    {
+      "courseCode": "EEL170",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MAC118",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIT112",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIS111",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "IQG111",
+      "recommendedPeriod": 1,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "OPT-RG1-1",
+      "recommendedPeriod": 1,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "EEL270",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL170"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MAC128",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC118"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIT122",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC118",
+        "FIT112"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIS121",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "FIS111",
+        "FIT112"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL280",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MAE125",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEH210",
+      "recommendedPeriod": 2,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "MAC238",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC128"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIM230",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC128",
+        "FIT122"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIN231",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "FIT122",
+        "FIS121"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL350",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC128",
+        "MAE125"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL356",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "MAC128",
+        "MAE125"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEG105",
+      "recommendedPeriod": 3,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL315",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIM240",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "FIM230"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "FIN241",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "FIM230",
+        "FIN231"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL420",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL350"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL480",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL280"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL470",
+      "recommendedPeriod": 4,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL410",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL315",
+        "EEL420"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL535",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "FIM230",
+        "FIM240"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL525",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL420"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL555",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL350"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL580",
+      "recommendedPeriod": 5,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL515",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL410"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL660",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL555"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL640",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL555"
+      ],
+      "corequisites": [
+        "EEL630"
+      ]
+    },
+    {
+      "courseCode": "EEL630",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL356"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL670",
+      "recommendedPeriod": 6,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL615",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL515"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EELX00",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL760",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL660"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL740",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL640"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL711",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL555"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL770",
+      "recommendedPeriod": 7,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEL710",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL615"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEE387",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [
+        "EEL525"
+      ],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEWX00",
+      "recommendedPeriod": 8,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "OPT-COND-8",
+      "recommendedPeriod": 8,
+      "category": "condicionada",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "OPT-RG1-8",
+      "recommendedPeriod": 8,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "EEI312",
+      "recommendedPeriod": 9,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "OPT-RG1-9",
+      "recommendedPeriod": 9,
+      "category": "restrita",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "OPT-COND-9",
+      "recommendedPeriod": 9,
+      "category": "condicionada",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "OPT-LIV-9",
+      "recommendedPeriod": 9,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "EEWU00",
+      "recommendedPeriod": 10,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "EEI321",
+      "recommendedPeriod": 10,
+      "category": "obrigatoria",
+      "prerequisites": [],
+      "corequisites": []
+    },
+    {
+      "courseCode": "OPT-COND-10",
+      "recommendedPeriod": 10,
+      "category": "condicionada",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    },
+    {
+      "courseCode": "OPT-LIV-10",
+      "recommendedPeriod": 10,
+      "category": "livre",
+      "prerequisites": [],
+      "corequisites": [],
+      "isElectiveSlot": true
+    }
+  ]
+}
