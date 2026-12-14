@@ -36,6 +36,7 @@ export const FlowchartTab: React.FC = () => {
     setActiveTab,
     setPlanSubView,
     openOnboarding,
+    openTutorial,
     openAiHub,
     updateSettings,
     cycleCourseStatus,
@@ -234,6 +235,14 @@ export const FlowchartTab: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => openTutorial(0)}
+              className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium border border-indigo-500/35 bg-white/80 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer transition-colors"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              Ver tutorial animado
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setPlanSubView('semesters');
                 setActiveTab('plan');
@@ -246,7 +255,7 @@ export const FlowchartTab: React.FC = () => {
             <button
               type="button"
               onClick={dismissGuide}
-              title="Ocultar guia (pode reabrir no botão ?)"
+              title="Ocultar aviso"
               className="p-1.5 rounded-lg text-zinc-500 hover:bg-indigo-500/15 cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -255,14 +264,23 @@ export const FlowchartTab: React.FC = () => {
         </div>
       ) : (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={reopenGuide}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
-          >
-            <HelpCircle className="w-3.5 h-3.5" />
-            Como funciona esta tela?
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openTutorial(0)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              Ver tutorial animado
+            </button>
+            <button
+              type="button"
+              onClick={reopenGuide}
+              className="text-[11px] text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300 cursor-pointer"
+            >
+              Mostrar dica rápida
+            </button>
+          </div>
 
           <button
             type="button"

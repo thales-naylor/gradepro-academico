@@ -88,6 +88,10 @@ interface AppStateContextValue {
     currentSemesterLabel: string;
     autoFillIdealProgress: boolean;
   }) => void;
+  tutorialOpen: boolean;
+  tutorialStartSlide: number;
+  openTutorial: (startSlide?: number) => void;
+  closeTutorial: () => void;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
   toggleSidebar: () => void;
@@ -244,6 +248,13 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
   const [catalogModalOpen, setCatalogModalOpen] = useState<boolean>(false);
   const [catalogModalInitialCreate, setCatalogModalInitialCreate] = useState<boolean>(false);
+  const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => {
+    const hasSaved = hasSavedUserProfile();
+    if (!hasSaved) return false; // Will auto-open right after OnboardingScreen finishes
+    const loaded = loadAppState();
+    return loaded.settings.onboardingCompleted !== false && loaded.settings.tutorialSeen !== true;
+  });
+  const [tutorialStartSlide, setTutorialStartSlide] = useState<number>(0);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
@@ -409,6 +420,20 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCatalogModalOpen(true);
   }, []);
 
+  const openTutorial = useCallback((startSlide = 0) => {
+    setTutorialStartSlide(startSlide);
+    setTutorialOpen(true);
+  }, []);
+
+  const closeTutorial = useCallback(() => {
+    setTutorialOpen(false);
+    setState((prev) =>
+      prev.settings.tutorialSeen
+        ? prev
+        : { ...prev, settings: { ...prev.settings, tutorialSeen: true } }
+    );
+  }, []);
+
   const openOnboarding = useCallback(() => {
     setShowOnboarding(true);
   }, []);
@@ -500,6 +525,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setPlanSubView('semesters');
       setLastPostponeImpact(null);
       setLastBalanceUndoSnapshot(null);
+      setTutorialStartSlide(0);
+      setTutorialOpen(true);
 
       pushToast({
         title: `Tudo pronto para o ${period}º período!`,
@@ -1621,6 +1648,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     openOnboarding,
     skipOnboarding,
     applyOnboardingSetup,
+    tutorialOpen,
+    tutorialStartSlide,
+    openTutorial,
+    closeTutorial,
     sidebarOpen,
     setSidebarOpen,
     toggleSidebar,

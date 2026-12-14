@@ -121,6 +121,7 @@ export const SemesterPlanTab: React.FC = () => {
     canUndoAutoBalance,
     undoLastAutoBalance,
     jumpToSemesterBuilder,
+    openTutorial,
     updateSettings,
     pushToast,
   } = useAppState();
@@ -148,13 +149,6 @@ export const SemesterPlanTab: React.FC = () => {
     updateSettings({
       dismissedGuides: { ...(state.settings.dismissedGuides ?? {}), planner: true },
     });
-
-  const reopenTutorial = () => {
-    setTutorialStepIdx(0);
-    updateSettings({
-      dismissedGuides: { ...(state.settings.dismissedGuides ?? {}), planner: false },
-    });
-  };
 
   const coursesMap = useMemo(
     () => new Map(state.courses.map((c) => [c.code, c])),
@@ -263,6 +257,13 @@ export const SemesterPlanTab: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => openTutorial(1)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-indigo-500/35 bg-white/80 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer"
+            >
+              Ver em tela cheia
+            </button>
             {tutorialStepIdx > 0 && (
               <button
                 type="button"
@@ -419,12 +420,12 @@ export const SemesterPlanTab: React.FC = () => {
           {guideDismissed && (
             <button
               type="button"
-              onClick={reopenTutorial}
-              title="Reabrir guia passo a passo desta tela"
-              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
+              onClick={() => openTutorial(1)}
+              title="Abrir tutorial animado completo"
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
-              Guia
+              Tutorial
             </button>
           )}
 

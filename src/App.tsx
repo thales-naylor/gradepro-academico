@@ -6,6 +6,7 @@ import { Header } from './components/layout/Header';
 import { OnboardingScreen } from './components/layout/OnboardingScreen';
 import { SideDrawer } from './components/layout/SideDrawer';
 import { ToastContainer } from './components/layout/ToastContainer';
+import { TutorialOverlayModal } from './components/layout/TutorialOverlayModal';
 import { SemesterPlanTab } from './components/planner/SemesterPlanTab';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 
@@ -49,6 +50,7 @@ const MainShell: React.FC = () => {
         </main>
       </div>
 
+      <TutorialOverlayModal />
       <ToastContainer />
     </div>
   );

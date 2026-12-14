@@ -147,6 +147,8 @@ export interface AppSettings {
   sidebarDefaultOpen?: boolean;
   /** Whether the first-time onboarding wizard has been completed or skipped */
   onboardingCompleted?: boolean;
+  /** Whether the big animated tutorial overlay has been viewed/dismissed */
+  tutorialSeen?: boolean;
   /** Which inline tutorial guides the user has dismissed */
   dismissedGuides?: {
     flowchart?: boolean;

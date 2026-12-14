@@ -603,3 +603,71 @@ html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color
     rgba(239, 68, 68, 0.08) 12px
   );
 }
+
+/* ============================================================================
+   TUTORIAL OVERLAY MICRO-ANIMATIONS (60fps, theme-aware, zero video overhead)
+   ============================================================================ */
+@keyframes gp-tour-float-card {
+  0%, 15% { transform: translate(0, 0) scale(1); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+  35% { transform: translate(12px, -10px) scale(1.04) rotate(1.5deg); box-shadow: 0 14px 28px rgba(79, 70, 229, 0.28); }
+  60%, 82% { transform: translate(148px, 0px) scale(1); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18); }
+  100% { transform: translate(0, 0) scale(1); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+}
+
+@keyframes gp-tour-paint-sweep {
+  0%, 12% { height: 0%; opacity: 0.25; }
+  45%, 82% { height: 72%; opacity: 1; }
+  100% { height: 0%; opacity: 0.25; }
+}
+
+@keyframes gp-tour-cursor-drag {
+  0%, 12% { transform: translate(0, 0); opacity: 0.9; }
+  45%, 82% { transform: translate(0, 82px); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 0.9; }
+}
+
+@keyframes gp-tour-bar-balance-1 {
+  0%, 20% { height: 92%; }
+  50%, 85% { height: 68%; }
+  100% { height: 92%; }
+}
+
+@keyframes gp-tour-bar-balance-2 {
+  0%, 20% { height: 34%; }
+  50%, 85% { height: 60%; }
+  100% { height: 34%; }
+}
+
+@keyframes gp-tour-bar-balance-3 {
+  0%, 20% { height: 84%; }
+  50%, 85% { height: 50%; }
+  100% { height: 84%; }
+}
+
+@keyframes gp-tour-bar-balance-4 {
+  0%, 20% { height: 58%; }
+  50%, 85% { height: 34%; }
+  100% { height: 58%; }
+}
+
+@keyframes gp-tour-pop-in {
+  0%, 15% { opacity: 0; transform: translateY(6px) scale(0.96); }
+  30%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+@keyframes gp-tour-slide-in {
+  0%, 10% { transform: translateX(-18px); opacity: 0.4; }
+  30%, 82% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-18px); opacity: 0.4; }
+}
+
+.gp-anim-drag { animation: gp-tour-float-card 3.8s ease-in-out infinite; }
+.gp-anim-paint { animation: gp-tour-paint-sweep 3.4s ease-in-out infinite; }
+.gp-anim-cursor { animation: gp-tour-cursor-drag 3.4s ease-in-out infinite; }
+.gp-anim-bar-1 { animation: gp-tour-bar-balance-1 3.6s ease-in-out infinite; }
+.gp-anim-bar-2 { animation: gp-tour-bar-balance-2 3.6s ease-in-out infinite; }
+.gp-anim-bar-3 { animation: gp-tour-bar-balance-3 3.6s ease-in-out infinite; }
+.gp-anim-bar-4 { animation: gp-tour-bar-balance-4 3.6s ease-in-out infinite; }
+.gp-anim-pop { animation: gp-tour-pop-in 3.4s ease-in-out infinite; }
+.gp-anim-slide { animation: gp-tour-slide-in 3.8s ease-in-out infinite; }

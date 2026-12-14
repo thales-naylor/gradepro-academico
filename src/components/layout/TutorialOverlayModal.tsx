@@ -1,0 +1,631 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Ban,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  Clock,
+  FileText,
+  GitBranch,
+  GripVertical,
+  Lock,
+  MousePointer2,
+  Palette,
+  Pin,
+  ShieldAlert,
+  Sparkles,
+  Star,
+  Undo2,
+  Wand2,
+  X,
+} from 'lucide-react';
+import { useAppState } from '../../context/AppStateContext';
+
+/* ============================================================================
+   6 MINI ANIMATED INTERACTIVE DEMOS (theme-aware, 60fps, zero video weight)
+   ============================================================================ */
+
+const AnimFlowchartDemo: React.FC = () => {
+  // Cycles through 0: Pendente -> 1: Cursando -> 2: Concluída -> 3: Dependency X-Ray!
+  const [phase, setPhase] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setPhase((p) => (p + 1) % 4);
+    }, 1500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const isXray = phase === 3;
+  const centerState =
+    phase === 0
+      ? { label: '○ Liberada', cls: 'border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900' }
+      : phase === 1
+        ? { label: '● Cursando', cls: 'border-sky-500 bg-sky-500/12 text-sky-900 dark:text-sky-100' }
+        : { label: '● Concluída', cls: 'border-emerald-500 bg-emerald-500/12 text-emerald-900 dark:text-emerald-100' };
+
+  return (
+    <div className="w-full max-w-lg mx-auto flex items-center justify-center gap-3 sm:gap-4 px-2">
+      {/* Ancestor Card */}
+      <div
+        className={`relative w-36 rounded-xl border p-2.5 transition-all duration-300 ${
+          isXray
+            ? 'border-amber-500 ring-2 ring-amber-400/70 bg-amber-500/10 scale-[1.03]'
+            : 'border-emerald-500/40 bg-emerald-500/8 opacity-80'
+        }`}
+      >
+        {isXray && (
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-amber-500 text-white shadow-xs">
+            Pré-req
+          </span>
+        )}
+        <div className="font-mono text-[10px] font-bold">MAC128</div>
+        <div className="text-[11px] font-medium truncate">Cálculo II</div>
+        <div className="mt-1.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+          ● Concluída
+        </div>
+      </div>
+
+      {/* Center Target Card */}
+      <div className="relative">
+        <div
+          className={`relative w-40 rounded-xl border-2 p-3 transition-all duration-300 shadow-md ${
+            centerState.cls
+          } ${isXray ? 'ring-2 ring-indigo-500 border-indigo-500' : ''}`}
+        >
+          {isXray && (
+            <span className="absolute -top-2 right-2 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-indigo-600 text-white">
+              <Pin className="w-2.5 h-2.5" /> Fixada
+            </span>
+          )}
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[11px] font-bold">EEL350</span>
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              <Star className="w-2.5 h-2.5 fill-current" /> 4.0
+            </span>
+          </div>
+          <div className="text-xs font-semibold truncate mt-0.5">Circuitos I</div>
+          <div className="mt-2 text-[10px] font-semibold">{centerState.label}</div>
+        </div>
+
+        {/* Simulated Mouse Pointer */}
+        <div
+          className={`absolute -bottom-3 -right-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shadow-md transition-all duration-300 ${
+            isXray
+              ? 'bg-indigo-600 text-white'
+              : 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+          }`}
+        >
+          <MousePointer2 className="w-3 h-3" />
+          {isXray ? 'Botão direito' : 'Clique'}
+        </div>
+      </div>
+
+      {/* Dependent Card */}
+      <div
+        className={`relative w-36 rounded-xl border p-2.5 transition-all duration-300 ${
+          isXray
+            ? 'border-cyan-500 ring-2 ring-cyan-400/70 bg-cyan-500/10 scale-[1.03]'
+            : 'border-zinc-200 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/70 opacity-75'
+        }`}
+      >
+        {isXray && (
+          <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-cyan-600 text-white shadow-xs">
+            Desbloqueia
+          </span>
+        )}
+        <div className="font-mono text-[10px] font-bold">EEL410</div>
+        <div className="text-[11px] font-medium truncate">Eletrônica I</div>
+        <div className="mt-1.5 text-[10px] text-zinc-500">○ Próximo per.</div>
+      </div>
+    </div>
+  );
+};
+
+const AnimBlockedDemo: React.FC = () => {
+  const days = ['SEG', 'TER', 'QUA', 'QUI', 'SEX'];
+  const hours = ['08h', '10h', '13h', '15h'];
+  return (
+    <div className="w-full max-w-md mx-auto space-y-2.5">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden shadow-sm">
+        <div className="grid grid-cols-6 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 text-[10px] font-semibold text-center">
+          <div className="py-1 text-zinc-400 border-r border-zinc-200 dark:border-zinc-800">
+            Hora
+          </div>
+          {days.map((d) => (
+            <div
+              key={d}
+              className="py-1 border-r last:border-r-0 border-zinc-200 dark:border-zinc-800"
+            >
+              {d}
+            </div>
+          ))}
+        </div>
+
+        <div className="relative grid grid-cols-6">
+          <div className="divide-y divide-zinc-100 dark:divide-zinc-800/70 border-r border-zinc-200 dark:border-zinc-800 text-[10px] font-mono text-zinc-400 text-center">
+            {hours.map((h) => (
+              <div key={h} className="h-7 flex items-center justify-center">
+                {h}
+              </div>
+            ))}
+          </div>
+
+          {days.map((d) => {
+            const isPaintedDay = d === 'SEG' || d === 'QUA' || d === 'SEX';
+            return (
+              <div
+                key={d}
+                className="relative divide-y divide-zinc-100 dark:divide-zinc-800/70 border-r last:border-r-0 border-zinc-200 dark:border-zinc-800"
+              >
+                {hours.map((h) => (
+                  <div key={h} className="h-7" />
+                ))}
+                {isPaintedDay && (
+                  <div className="gp-anim-paint absolute inset-x-0.5 top-0.5 rounded-md bg-rose-500/80 text-white text-[9px] font-semibold flex items-center justify-center overflow-hidden shadow-xs">
+                    Proibido
+                  </div>
+                )}
+                {d === 'SEX' && (
+                  <div className="gp-anim-cursor absolute right-1 top-1 z-10 text-zinc-900 dark:text-white drop-shadow">
+                    <MousePointer2 className="w-4 h-4 fill-current" />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px]">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300 font-mono font-semibold">
+          <Ban className="w-3 h-3" /> SEG · QUA · SEX 08:00–12:00
+        </span>
+        <span className="px-2 py-0.5 rounded-md bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 font-medium">
+          Todos os períodos
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const AnimDragPinDemo: React.FC = () => (
+  <div className="w-full max-w-md mx-auto flex items-start justify-center gap-4 px-2">
+    {/* Sem 1 */}
+    <div className="w-44 rounded-xl border border-indigo-500/45 bg-indigo-500/5 p-2.5 space-y-2">
+      <div className="flex items-center justify-between text-[11px] font-bold">
+        <span>2026.2 · 5º</span>
+        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px]">
+          <Lock className="w-2.5 h-2.5" /> Fixo
+        </span>
+      </div>
+
+      {/* Pinned card */}
+      <div className="rounded-lg border border-indigo-500/60 bg-white dark:bg-zinc-900 p-2 text-[10px]">
+        <div className="flex items-center justify-between">
+          <span className="font-mono font-bold">EEL410</span>
+          <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-indigo-600 text-white text-[9px]">
+            <Pin className="w-2.5 h-2.5" />
+          </span>
+        </div>
+        <div className="text-zinc-500 truncate">Eletrônica I · Prof. X</div>
+      </div>
+
+      {/* Animated draggable card flying to Sem 2 */}
+      <div className="gp-anim-drag relative z-20 rounded-lg border border-indigo-400 bg-white dark:bg-zinc-900 p-2 text-[10px]">
+        <div className="flex items-center gap-1">
+          <GripVertical className="w-3 h-3 text-indigo-500" />
+          <span className="font-mono font-bold">EEL580</span>
+        </div>
+        <div className="text-zinc-500 truncate pl-4">Sinais e Sistemas</div>
+      </div>
+    </div>
+
+    {/* Sem 2 */}
+    <div className="w-44 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/60 p-2.5 space-y-2">
+      <div className="flex items-center justify-between text-[11px] font-bold">
+        <span>2027.1 · 6º</span>
+        <span className="px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-500 text-[9px]">
+          Auto
+        </span>
+      </div>
+      <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-2 text-[10px]">
+        <div className="font-mono font-bold">EEL670</div>
+        <div className="text-zinc-500 truncate">Sistemas Digitais</div>
+      </div>
+      <div className="h-[44px] rounded-lg border border-dashed border-indigo-400/60 bg-indigo-500/5 flex items-center justify-center text-[9px] text-indigo-500 font-medium">
+        Solte aqui
+      </div>
+    </div>
+  </div>
+);
+
+const AnimBalanceDemo: React.FC = () => (
+  <div className="w-full max-w-md mx-auto space-y-3">
+    <div className="flex items-center justify-between gap-2 text-[11px]">
+      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold shadow-xs">
+        <Sparkles className="w-3.5 h-3.5" /> Auto-Balancear
+      </span>
+      <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold">
+        <CheckCircle2 className="w-3.5 h-3.5" /> Até 2029.2 · Sem atraso
+      </span>
+    </div>
+
+    {/* Animated Workload Bars */}
+    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5">
+      <div className="flex items-end justify-around h-28 gap-4 px-2">
+        {[
+          { term: '2026.2', cls: 'gp-anim-bar-1 bg-indigo-500', tag: 'Mais pesado' },
+          { term: '2027.1', cls: 'gp-anim-bar-2 bg-indigo-500/90', tag: 'Equilibrado' },
+          { term: '2027.2', cls: 'gp-anim-bar-3 bg-indigo-400', tag: 'Leve' },
+          { term: '2028.1', cls: 'gp-anim-bar-4 bg-emerald-500', tag: 'Estágio!' },
+        ].map((b) => (
+          <div key={b.term} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
+            <div className="w-full max-w-[44px] h-full flex items-end">
+              <div className={`w-full rounded-t-lg transition-all ${b.cls}`} />
+            </div>
+            <span className="font-mono text-[10px] font-semibold">{b.term}</span>
+            <span className="text-[9px] text-zinc-400">{b.tag}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div className="flex items-center justify-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400">
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">
+        <ShieldAlert className="w-3 h-3 text-rose-500" /> Jubilamento: 2× duração
+      </span>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300">
+        <Undo2 className="w-3 h-3" /> Desfazer em 1 clique
+      </span>
+    </div>
+  </div>
+);
+
+const AnimScheduleDemo: React.FC = () => (
+  <div className="w-full max-w-md mx-auto space-y-2.5">
+    <div className="flex items-center justify-between text-[11px]">
+      <div className="flex items-center gap-1">
+        <span className="px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono font-semibold">
+          2026.2
+        </span>
+        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono">
+          2027.1
+        </span>
+        <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-500 font-mono">
+          2027.2
+        </span>
+      </div>
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold">
+        <Check className="w-3 h-3" /> 0 choques · .ics
+      </span>
+    </div>
+
+    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-2.5 grid grid-cols-5 gap-1.5 h-32">
+      <div className="space-y-1.5">
+        <div className="text-[9px] text-center font-semibold text-zinc-400">SEG</div>
+        <div className="gp-anim-pop rounded-md bg-indigo-500/20 border border-indigo-500/50 p-1 text-[9px] font-mono font-bold text-indigo-700 dark:text-indigo-200">
+          EEL410
+        </div>
+        <div className="rounded-md bg-emerald-500/20 border border-emerald-500/50 p-1 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-200">
+          MAC238
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-[9px] text-center font-semibold text-zinc-400">TER</div>
+        <div className="rounded-md bg-sky-500/20 border border-sky-500/50 p-1 text-[9px] font-mono font-bold text-sky-700 dark:text-sky-200 mt-4">
+          EEL580
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-[9px] text-center font-semibold text-zinc-400">QUA</div>
+        <div className="gp-anim-pop rounded-md bg-indigo-500/20 border border-indigo-500/50 p-1 text-[9px] font-mono font-bold text-indigo-700 dark:text-indigo-200">
+          EEL410
+        </div>
+        <div className="rounded-md bg-emerald-500/20 border border-emerald-500/50 p-1 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-200">
+          MAC238
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-[9px] text-center font-semibold text-zinc-400">QUI</div>
+        <div className="rounded-md bg-sky-500/20 border border-sky-500/50 p-1 text-[9px] font-mono font-bold text-sky-700 dark:text-sky-200 mt-4">
+          EEL580
+        </div>
+      </div>
+      <div className="space-y-1.5">
+        <div className="text-[9px] text-center font-semibold text-zinc-400">SEX</div>
+        <div className="hatch-blocked rounded-md border border-rose-500/40 p-1 h-20 flex items-center justify-center text-[9px] font-semibold text-rose-600 dark:text-rose-400 text-center">
+          Bloqueado (Estágio)
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+const AnimMenuPowerDemo: React.FC = () => (
+  <div className="w-full max-w-md mx-auto flex items-center justify-center gap-3">
+    <div className="gp-anim-slide w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 shadow-md grid grid-cols-2 gap-2 text-[11px]">
+      <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/8 p-2 space-y-0.5">
+        <div className="flex items-center gap-1.5 font-semibold text-indigo-700 dark:text-indigo-300">
+          <Sparkles className="w-3.5 h-3.5" /> Qualquer Curso
+        </div>
+        <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+          Prompt padrão p/ IA importar qualquer faculdade
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/8 p-2 space-y-0.5">
+        <div className="flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-300">
+          <Clock className="w-3.5 h-3.5" /> Mapa de Turmas
+        </div>
+        <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+          Todas as turmas na grade + cadastro por arraste
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-amber-500/30 bg-amber-500/8 p-2 space-y-0.5">
+        <div className="flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
+          <FileText className="w-3.5 h-3.5" /> Dossiê p/ IA
+        </div>
+        <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+          Exporte .md pro Gemini/AGY e importe a grade
+        </div>
+      </div>
+
+      <div className="rounded-lg border border-violet-500/30 bg-violet-500/8 p-2 space-y-0.5">
+        <div className="flex items-center gap-1.5 font-semibold text-violet-700 dark:text-violet-300">
+          <Palette className="w-3.5 h-3.5" /> 4 Temas
+        </div>
+        <div className="text-[10px] text-zinc-500 dark:text-zinc-400">
+          Moderno, Acadêmico, Pastel e Botânico
+        </div>
+      </div>
+    </div>
+  </div>
+);
+
+interface SlideDef {
+  badge: string;
+  title: string;
+  description: string;
+  tips: string[];
+  icon: React.ReactNode;
+  demo: React.ReactNode;
+}
+
+const SLIDES: SlideDef[] = [
+  {
+    badge: 'Passo 1 · Fluxograma',
+    title: 'Marque suas matérias feitas e inspecione pré-requisitos',
+    description:
+      'No Fluxograma você ajusta sua situação real em segundos. Tudo que você concluir destrava automaticamente as matérias seguintes.',
+    tips: [
+      'Clique em qualquer card para alternar: Pendente → Cursando → Concluída.',
+      'Botão direito (ou alfinete 📌) no card trava os pré-requisitos e dependentes na tela.',
+      'Use "Calibrar ★" para dar notas de 0.5 a 5 estrelas (o balanceador usa isso!).',
+    ],
+    icon: <GitBranch className="w-4 h-4" />,
+    demo: <AnimFlowchartDemo />,
+  },
+  {
+    badge: 'Passo 2 · Horários Proibidos',
+    title: 'Pinte seus horários indisponíveis direto na grade',
+    description:
+      'Antes de balancear, marque os turnos em que você faz estágio, trabalha ou quer folga — sem precisar digitar nada.',
+    tips: [
+      'Arraste o mouse em retângulo por vários horários e vários dias de uma vez.',
+      'Escolha se vale para "Todos os períodos" ou apenas períodos específicos.',
+      'Motivo é totalmente opcional: pode deixar em branco se for só horário livre.',
+    ],
+    icon: <Ban className="w-4 h-4" />,
+    demo: <AnimBlockedDemo />,
+  },
+  {
+    badge: 'Passo 2 · Controle Total',
+    title: 'Arraste matérias e fixe (📌 / 🔒) o que não quer mexer',
+    description:
+      'O Plano de Semestres tem a mesma cara do Fluxograma, mas aqui você move as matérias futuras livremente e trava suas escolhas pessoais.',
+    tips: [
+      'Arraste qualquer card de um período para outro para testar mudanças.',
+      '📌 Fixa uma matéria (e a turma dela) naquele período; 🔒 trava o período inteiro.',
+      'O alerta no topo avisa na hora se suas escolhas atrasam a formatura em +1 semestre.',
+    ],
+    icon: <Pin className="w-4 h-4" />,
+    demo: <AnimDragPinDemo />,
+  },
+  {
+    badge: 'Passo 2 · Auto-Balanceador',
+    title: 'Balanceie o resto com prazo máximo e curva para Estágio',
+    description:
+      'Clique em "Auto-Balancear" para distribuir todas as matérias restantes respeitando o que você fixou, seus bloqueios e o teto de jubilamento.',
+    tips: [
+      'Prazo máximo desejado nunca estica o plano: se der pra formar antes, forma antes!',
+      'Ative "Leve fim / Estágio ++" para concentrar matérias pesadas agora e aliviar o final.',
+      'Atualiza seu cenário na hora com botão "Desfazer" em 1 clique.',
+    ],
+    icon: <Sparkles className="w-4 h-4" />,
+    demo: <AnimBalanceDemo />,
+  },
+  {
+    badge: 'Passo 2 · Grade Horária',
+    title: 'Veja a semana de cada período e otimize turmas sem choques',
+    description:
+      'Clique em "Ver Grade Horária →" em qualquer semestre para enxergar sua semana inteira, trocar professores e evitar conflitos.',
+    tips: [
+      'Troque entre períodos em 1 clique pelas abas no topo da Grade Horária.',
+      'Use "Otimizar horários" para testar combinações automáticas com menos dias ou janelas.',
+      'Exporte sua grade pronta em .ics para o Google Calendar, Outlook ou Apple Calendar.',
+    ],
+    icon: <CalendarDays className="w-4 h-4" />,
+    demo: <AnimScheduleDemo />,
+  },
+  {
+    badge: 'Recursos Extras · Menu Lateral',
+    title: 'Cadastre qualquer faculdade com IA, veja turmas e mude o tema',
+    description:
+      'Abra o botão "Menu · IA & Opções" no canto superior esquerdo sempre que quiser personalizar ainda mais o GradePro.',
+    tips: [
+      'Prompt Padrão p/ IA: cole o PDF/print da grade de qualquer curso e gere o JSON pronto.',
+      'Catálogo de Turmas: veja todas as turmas juntas (célula dividida) e crie novas arrastando.',
+      'Dossiê p/ IA (.md) + 4 temas visuais (Moderno, Acadêmico, Pastel e Botânico).',
+    ],
+    icon: <Wand2 className="w-4 h-4" />,
+    demo: <AnimMenuPowerDemo />,
+  },
+];
+
+export const TutorialOverlayModal: React.FC = () => {
+  const { tutorialOpen, tutorialStartSlide, closeTutorial } = useAppState();
+  const [slideIdx, setSlideIdx] = useState(tutorialStartSlide);
+
+  useEffect(() => {
+    if (tutorialOpen) {
+      setSlideIdx(Math.max(0, Math.min(SLIDES.length - 1, tutorialStartSlide)));
+    }
+  }, [tutorialOpen, tutorialStartSlide]);
+
+  useEffect(() => {
+    if (!tutorialOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setSlideIdx((i) => Math.max(0, i - 1));
+      } else if (e.key === 'Escape') {
+        closeTutorial();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [tutorialOpen, closeTutorial]);
+
+  if (!tutorialOpen) return null;
+
+  const slide = SLIDES[slideIdx] ?? SLIDES[0];
+  const isFirst = slideIdx === 0;
+  const isLast = slideIdx === SLIDES.length - 1;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Tutorial interativo do GradePro"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5"
+    >
+      <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+        {/* Top Bar with Explicit Close X */}
+        <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
+              {slide.icon}
+              {slide.badge}
+            </span>
+            <span className="text-xs font-mono text-zinc-400 tabular-nums">
+              Dica {slideIdx + 1} de {SLIDES.length}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={closeTutorial}
+            title="Fechar tutorial"
+            aria-label="Fechar tutorial"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer transition-colors"
+          >
+            <X className="w-4 h-4" />
+            <span className="hidden sm:inline">Fechar</span>
+          </button>
+        </div>
+
+        {/* Animated Stage + Text Content */}
+        <div className="overflow-y-auto flex-1">
+          {/* Big Visual Animated Stage */}
+          <div className="px-5 py-6 sm:py-7 bg-zinc-50 dark:bg-zinc-950/70 border-b border-zinc-200 dark:border-zinc-800 min-h-[215px] flex items-center justify-center">
+            {slide.demo}
+          </div>
+
+          {/* Explanation & Practical Bullets */}
+          <div className="p-5 sm:p-6 space-y-4">
+            <div className="space-y-1.5">
+              <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
+                {slide.title}
+              </h2>
+              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                {slide.description}
+              </p>
+            </div>
+
+            <ul className="space-y-2">
+              {slide.tips.map((tip, idx) => (
+                <li
+                  key={idx}
+                  className="flex items-start gap-2.5 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-200 leading-snug"
+                >
+                  <span className="w-5 h-5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        {/* Footer: Progress Dots + Prev / Next / Finish */}
+        <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex flex-wrap items-center justify-between gap-3">
+          {/* Clickable Dots */}
+          <div className="flex items-center gap-1.5">
+            {SLIDES.map((s, i) => (
+              <button
+                key={s.title}
+                type="button"
+                onClick={() => setSlideIdx(i)}
+                aria-label={`Ir para dica ${i + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  i === slideIdx
+                    ? 'w-7 bg-indigo-600 dark:bg-indigo-400'
+                    : 'w-2 bg-zinc-300 dark:bg-zinc-700 hover:bg-zinc-400'
+                }`}
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {!isFirst && (
+              <button
+                type="button"
+                onClick={() => setSlideIdx((i) => Math.max(0, i - 1))}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Anterior
+              </button>
+            )}
+
+            {!isLast ? (
+              <button
+                type="button"
+                onClick={() => setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1))}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer"
+              >
+                Próxima dica
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={closeTutorial}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                Entendi, começar a usar!
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
