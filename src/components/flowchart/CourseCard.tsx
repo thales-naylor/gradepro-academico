@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock, Flame, Lock, Pencil, Star, Unlock } from 'lucide-react';
+import { Clock, Flame, Lock, Pencil, Pin, Star, Unlock } from 'lucide-react';
 import type { Course } from '../../types';
 import type { FlowchartCourseEvaluation } from '../../utils/dependencyGraph';
 import { formatDifficultyValue } from '../../utils/storage';
@@ -14,9 +14,12 @@ interface CourseCardProps {
   isCritical: boolean;
   highlightCritical: boolean;
   hoverRole: HoverHighlightRole;
+  isPinned: boolean;
   offerCount: number;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
+  onTogglePin: (e: React.MouseEvent) => void;
+  onContextMenu: (e: React.MouseEvent) => void;
   onClickCycleStatus: () => void;
   onEdit: (e: React.MouseEvent) => void;
   onOpenClasses: (e: React.MouseEvent) => void;
@@ -48,9 +51,12 @@ export const CourseCard: React.FC<CourseCardProps> = ({
   isCritical,
   highlightCritical,
   hoverRole,
+  isPinned,
   offerCount,
   onMouseEnter,
   onMouseLeave,
+  onTogglePin,
+  onContextMenu,
   onClickCycleStatus,
   onEdit,
   onOpenClasses,
@@ -79,15 +85,15 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
   let ringClass = '';
   if (hoverRole === 'hovered') {
-    ringClass = 'ring-2 ring-indigo-500 opacity-100!';
+    ringClass = 'ring-2 ring-indigo-500/90 opacity-100!';
   } else if (hoverRole === 'ancestor') {
     ringClass =
-      'ring-2 ring-amber-400 dark:ring-amber-400 border-amber-400! bg-amber-500/10! opacity-100!';
+      'ring-2 ring-amber-400/90 dark:ring-amber-400/85 border-amber-400! bg-amber-500/10! opacity-100!';
   } else if (hoverRole === 'dependent') {
     ringClass =
-      'ring-2 ring-cyan-400 dark:ring-cyan-400 border-cyan-400! bg-cyan-500/10! opacity-100!';
+      'ring-2 ring-cyan-400/90 dark:ring-cyan-400/85 border-cyan-400! bg-cyan-500/10! opacity-100!';
   } else if (hoverRole === 'dimmed') {
-    ringClass = 'opacity-30!';
+    ringClass = 'opacity-45!';
   } else if (highlightCritical && isCritical) {
     ringClass = 'ring-2 ring-amber-500/80 border-amber-500/80!';
   }
@@ -105,20 +111,40 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
   const tooltipText =
     visualState === 'bloqueada' && tooltipReasons.length > 0
-      ? tooltipReasons.join(' · ')
-      : `${course.code} — Clique para alternar status`;
+      ? `${tooltipReasons.join(' · ')} · Botão direito trava dependências`
+      : `${course.code} — Clique para alternar status · Botão direito trava dependências`;
 
   return (
     <div
       data-state={visualState}
       data-critical={highlightCritical && isCritical ? 'true' : 'false'}
       data-hover-role={hoverRole}
+      data-pinned={isPinned ? 'true' : 'false'}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onContextMenu={onContextMenu}
       onClick={onClickCycleStatus}
       title={tooltipText}
-      className={`gp-course-card group relative rounded-xl border p-2.5 transition-all duration-150 cursor-pointer select-none ${containerStyle} ${ringClass}`}
+      className={`gp-course-card group relative rounded-xl border p-2.5 transition-[opacity,box-shadow,border-color,background-color] duration-200 cursor-pointer select-none ${containerStyle} ${ringClass}`}
     >
+      {/* Floating Dependency Pill (no layout shift!) */}
+      {hoverRole === 'ancestor' && (
+        <span className="pointer-events-none absolute -top-2 right-2 z-10 px-1.5 py-0.5 rounded-full text-[9px] font-semibold tracking-tight bg-amber-500 text-white shadow-xs">
+          Pré-req
+        </span>
+      )}
+      {hoverRole === 'dependent' && (
+        <span className="pointer-events-none absolute -top-2 right-2 z-10 px-1.5 py-0.5 rounded-full text-[9px] font-semibold tracking-tight bg-cyan-600 text-white shadow-xs">
+          Desbloqueia
+        </span>
+      )}
+      {isPinned && (
+        <span className="pointer-events-none absolute -top-2 right-2 z-10 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold tracking-tight bg-indigo-600 text-white shadow-xs">
+          <Pin className="w-2.5 h-2.5" />
+          Fixada
+        </span>
+      )}
+
       {/* Top row: Code + Status/Planned Badge + Quick Hover Actions */}
       <div className="flex items-center justify-between gap-1">
         <div className="flex items-center gap-1.5 min-w-0">
@@ -132,8 +158,28 @@ export const CourseCard: React.FC<CourseCardProps> = ({
           </span>
         </div>
 
-        {/* Hover action buttons */}
-        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+        {/* Hover / Pinned action buttons */}
+        <div
+          className={`flex items-center gap-0.5 transition-opacity ${
+            isPinned ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={onTogglePin}
+            title={
+              isPinned
+                ? 'Desafixar dependências (Esc ou clique direito)'
+                : 'Fixar pré-requisitos e dependentes (ou clique direito)'
+            }
+            className={`p-1 rounded transition-colors cursor-pointer ${
+              isPinned
+                ? 'bg-indigo-600 text-white hover:bg-indigo-500'
+                : 'hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 text-zinc-500 dark:text-zinc-300'
+            }`}
+          >
+            <Pin className="w-3 h-3" />
+          </button>
           <button
             type="button"
             onClick={onOpenClasses}
@@ -157,18 +203,6 @@ export const CourseCard: React.FC<CourseCardProps> = ({
       <div className="mt-1 text-xs font-medium leading-snug line-clamp-2 min-h-[2rem]">
         {course.name}
       </div>
-
-      {/* Hover Dependency / Blocked Hint */}
-      {hoverRole === 'ancestor' && (
-        <div className="mt-1 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-          Pré / Co-requisito
-        </div>
-      )}
-      {hoverRole === 'dependent' && (
-        <div className="mt-1 text-[10px] font-semibold text-cyan-600 dark:text-cyan-400">
-          Desbloqueada por ela
-        </div>
-      )}
 
       {/* Bottom meta row */}
       <div className="mt-2 flex items-center justify-between gap-1 text-[10px] tabular-nums">

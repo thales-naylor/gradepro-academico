@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Flame, GitBranch, Plus, Search, Star } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Flame, GitBranch, Pin, Plus, Search, Star, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, CourseCategory, CourseStatus } from '../../types';
 import {
@@ -32,9 +32,83 @@ export const FlowchartTab: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState<CourseStatus | 'all'>('all');
   const [highlightCritical, setHighlightCritical] = useState(true);
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
+  const [pinnedCode, setPinnedCode] = useState<string | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null | undefined>(undefined);
   const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
   const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
+
+  const hoverEnterTimerRef = useRef<number | null>(null);
+  const hoverLeaveTimerRef = useRef<number | null>(null);
+
+  const clearHoverTimers = useCallback(() => {
+    if (hoverEnterTimerRef.current !== null) {
+      window.clearTimeout(hoverEnterTimerRef.current);
+      hoverEnterTimerRef.current = null;
+    }
+    if (hoverLeaveTimerRef.current !== null) {
+      window.clearTimeout(hoverLeaveTimerRef.current);
+      hoverLeaveTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => clearHoverTimers();
+  }, [clearHoverTimers]);
+
+  useEffect(() => {
+    if (!pinnedCode && !hoveredCode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        clearHoverTimers();
+        setPinnedCode(null);
+        setHoveredCode(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [pinnedCode, hoveredCode, clearHoverTimers]);
+
+  const handleCardMouseEnter = useCallback(
+    (code: string) => {
+      if (pinnedCode) return;
+      clearHoverTimers();
+      hoverEnterTimerRef.current = window.setTimeout(() => {
+        setHoveredCode(code);
+        hoverEnterTimerRef.current = null;
+      }, 500);
+    },
+    [pinnedCode, clearHoverTimers]
+  );
+
+  const handleCardMouseLeave = useCallback(
+    (code: string) => {
+      if (hoverEnterTimerRef.current !== null) {
+        window.clearTimeout(hoverEnterTimerRef.current);
+        hoverEnterTimerRef.current = null;
+      }
+      if (pinnedCode) return;
+      hoverLeaveTimerRef.current = window.setTimeout(() => {
+        setHoveredCode((prev) => (prev === code ? null : prev));
+        hoverLeaveTimerRef.current = null;
+      }, 120);
+    },
+    [pinnedCode]
+  );
+
+  const togglePinCourse = useCallback(
+    (code: string) => {
+      clearHoverTimers();
+      setHoveredCode(null);
+      setPinnedCode((prev) => (prev === code ? null : code));
+    },
+    [clearHoverTimers]
+  );
+
+  const activeFocusCode = pinnedCode ?? hoveredCode;
+  const pinnedCourse = useMemo(
+    () => (pinnedCode ? state.courses.find((c) => c.code === pinnedCode) ?? null : null),
+    [pinnedCode, state.courses]
+  );
 
   // Map planned term code for pending courses in the active scenario
   const plannedTermByCode = useMemo(() => {
@@ -63,14 +137,14 @@ export const FlowchartTab: React.FC = () => {
   );
 
   const hoverRelations = useMemo(() => {
-    if (!hoveredCode) return null;
-    const anc = getAncestors(hoveredCode, state.courses);
-    const desc = getDescendants(hoveredCode, state.courses);
+    if (!activeFocusCode) return null;
+    const anc = getAncestors(activeFocusCode, state.courses);
+    const desc = getDescendants(activeFocusCode, state.courses);
     return {
       ancestors: anc.allAncestors,
       dependents: desc.allDependents,
     };
-  }, [hoveredCode, state.courses]);
+  }, [activeFocusCode, state.courses]);
 
   const offerCountByCourse = useMemo(() => {
     const map = new Map<string, number>();
@@ -177,13 +251,19 @@ export const FlowchartTab: React.FC = () => {
               <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500/70" />
               Planejada
             </span>
-            <span className="flex items-center gap-1">
+            <span
+              className="flex items-center gap-1"
+              title="Pause o mouse por 0,5s ou clique direito no card para travar o foco"
+            >
               <span className="w-2.5 h-2.5 rounded-sm border border-amber-400 bg-amber-400/30" />
-              Pré-req (hover)
+              Pré-req
             </span>
-            <span className="flex items-center gap-1">
+            <span
+              className="flex items-center gap-1"
+              title="Pause o mouse por 0,5s ou clique direito no card para travar o foco"
+            >
               <span className="w-2.5 h-2.5 rounded-sm border border-cyan-400 bg-cyan-400/30" />
-              Desbloqueia (hover)
+              Desbloqueia
             </span>
           </div>
 
@@ -218,8 +298,48 @@ export const FlowchartTab: React.FC = () => {
         </div>
       </div>
 
+      {/* Active Pinned Dependency Focus Banner */}
+      {pinnedCourse && hoverRelations && (
+        <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/8 dark:bg-indigo-500/12 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300">
+              <Pin className="w-3.5 h-3.5" />
+              Foco travado:
+            </span>
+            <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+              {pinnedCourse.code}
+            </span>
+            <span className="text-zinc-600 dark:text-zinc-300 truncate max-w-xs sm:max-w-md">
+              {pinnedCourse.name}
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              {hoverRelations.ancestors.size} pré-req
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+              {hoverRelations.dependents.size} desbloqueada(s)
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPinnedCode(null)}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3 h-3" />
+            Limpar foco (Esc)
+          </button>
+        </div>
+      )}
+
       {/* 10-Period Horizontal Flowchart */}
-      <div className="overflow-x-auto pb-3">
+      <div
+        className="overflow-x-auto pb-3"
+        onClick={(e) => {
+          if (pinnedCode && !(e.target as HTMLElement).closest('.gp-course-card')) {
+            setPinnedCode(null);
+          }
+        }}
+      >
         <div className="inline-flex gap-3 min-w-full">
           {periods.map((period) => {
             const periodCourses = state.courses.filter(
@@ -262,8 +382,8 @@ export const FlowchartTab: React.FC = () => {
                       );
 
                       let hoverRole: HoverHighlightRole = 'none';
-                      if (hoveredCode) {
-                        if (hoveredCode === course.code) hoverRole = 'hovered';
+                      if (activeFocusCode) {
+                        if (activeFocusCode === course.code) hoverRole = 'hovered';
                         else if (hoverRelations?.ancestors.has(course.code))
                           hoverRole = 'ancestor';
                         else if (hoverRelations?.dependents.has(course.code))
@@ -280,9 +400,18 @@ export const FlowchartTab: React.FC = () => {
                           isCritical={criticalPath.criticalSet.has(course.code)}
                           highlightCritical={highlightCritical}
                           hoverRole={hoverRole}
+                          isPinned={pinnedCode === course.code}
                           offerCount={offerCountByCourse.get(course.code) ?? 0}
-                          onMouseEnter={() => setHoveredCode(course.code)}
-                          onMouseLeave={() => setHoveredCode(null)}
+                          onMouseEnter={() => handleCardMouseEnter(course.code)}
+                          onMouseLeave={() => handleCardMouseLeave(course.code)}
+                          onTogglePin={(e) => {
+                            e.stopPropagation();
+                            togglePinCourse(course.code);
+                          }}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            togglePinCourse(course.code);
+                          }}
                           onClickCycleStatus={() => cycleCourseStatus(course.code)}
                           onEdit={(e) => {
                             e.stopPropagation();

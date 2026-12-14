@@ -29,6 +29,52 @@ html.dark[data-theme="botanico"] header {
   background-color: var(--color-zinc-900) !important;
 }
 
+/* Calm, non-neon dependency focus states for matte themes */
+html[data-theme="academico"] .gp-course-card[data-hover-role="dimmed"],
+html[data-theme="pastel"] .gp-course-card[data-hover-role="dimmed"],
+html[data-theme="botanico"] .gp-course-card[data-hover-role="dimmed"] {
+  opacity: 0.45 !important;
+}
+
+html[data-theme="academico"] .gp-course-card[data-hover-role="hovered"],
+html[data-theme="pastel"] .gp-course-card[data-hover-role="hovered"],
+html[data-theme="botanico"] .gp-course-card[data-hover-role="hovered"] {
+  opacity: 1 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 0 0 2px var(--color-indigo-600), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-hover-role="hovered"],
+html.dark[data-theme="pastel"] .gp-course-card[data-hover-role="hovered"],
+html.dark[data-theme="botanico"] .gp-course-card[data-hover-role="hovered"] {
+  box-shadow: 0 0 0 2px var(--color-indigo-400), 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+html[data-theme="academico"] .gp-course-card[data-hover-role="ancestor"],
+html[data-theme="pastel"] .gp-course-card[data-hover-role="ancestor"],
+html[data-theme="botanico"] .gp-course-card[data-hover-role="ancestor"] {
+  opacity: 1 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 0 0 2px #c48829, 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-hover-role="ancestor"],
+html.dark[data-theme="pastel"] .gp-course-card[data-hover-role="ancestor"],
+html.dark[data-theme="botanico"] .gp-course-card[data-hover-role="ancestor"] {
+  box-shadow: 0 0 0 2px #d4a04a, 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-theme="academico"] .gp-course-card[data-hover-role="dependent"],
+html[data-theme="pastel"] .gp-course-card[data-hover-role="dependent"],
+html[data-theme="botanico"] .gp-course-card[data-hover-role="dependent"] {
+  opacity: 1 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 0 0 2px #2b7a8a, 0 2px 8px rgba(0, 0, 0, 0.06) !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-hover-role="dependent"],
+html.dark[data-theme="pastel"] .gp-course-card[data-hover-role="dependent"],
+html.dark[data-theme="botanico"] .gp-course-card[data-hover-role="dependent"] {
+  box-shadow: 0 0 0 2px #5ba3b3, 0 2px 10px rgba(0, 0, 0, 0.3) !important;
+}
+
 /* ============================================================================
    2. ACADÊMICO — Editorial, Papel & Tinta (Serif + Cantos Retos + Sólido + Bordô)
    ============================================================================ */
