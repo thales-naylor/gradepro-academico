@@ -1,10 +1,44 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#6366f1"/>
-      <stop offset="100%" stop-color="#4338ca"/>
+    <linearGradient id="bgc2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M256 122 96 196l160 74 130-60v88h30V196L256 122zm-108 130v72c0 36 48 66 108 66s108-30 108-66v-72l-108 50-108-50z" fill="#ffffff"/>
+  <rect width="512" height="512" rx="112" fill="url(#bgc2)"/>
+  <g fill="#93c5fd" fill-opacity="0.78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="27" font-weight="700" text-anchor="middle">
+    <text x="112" y="102">S</text>
+    <text x="184" y="102">T</text>
+    <text x="256" y="102">Q</text>
+    <text x="328" y="102">Q</text>
+    <text x="400" y="102">S</text>
+  </g>
+  <line x1="72" y1="122" x2="440" y2="122" stroke="#60a5fa" stroke-opacity="0.24" stroke-width="3"/>
+  <g stroke="#60a5fa" stroke-opacity="0.11" stroke-width="2">
+    <line x1="148" y1="122" x2="148" y2="448"/>
+    <line x1="220" y1="122" x2="220" y2="448"/>
+    <line x1="292" y1="122" x2="292" y2="448"/>
+    <line x1="364" y1="122" x2="364" y2="448"/>
+  </g>
+  <!-- Automation sparkle in top-right corner -->
+  <path d="M442 66 l6 14 14 6 -14 6 -6 14 -6-14 -14-6 14-6z" fill="#fbbf24"/>
+  <!-- Cascading flowchart connectors -->
+  <path d="M180 250 V348 H234 M208 228 H258 V276" fill="none" stroke="#60a5fa" stroke-opacity="0.72" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 3 connected course blocks -->
+  <rect x="152" y="206" width="56" height="44" rx="11" fill="#6366f1"/>
+  <rect x="163" y="223" width="34" height="10" rx="5" fill="#e0e7ff" fill-opacity="0.85"/>
+  <rect x="152" y="326" width="56" height="44" rx="11" fill="#38bdf8"/>
+  <rect x="163" y="343" width="34" height="10" rx="5" fill="#e0f2fe" fill-opacity="0.85"/>
+  <rect x="228" y="326" width="56" height="44" rx="11" fill="#818cf8"/>
+  <rect x="239" y="343" width="34" height="10" rx="5" fill="#ede9fe" fill-opacity="0.85"/>
+  <!-- Architectural G -->
+  <path d="M396 196 V182 A26 26 0 0 0 370 156 H142 A26 26 0 0 0 116 182 V394 A26 26 0 0 0 142 420 H370 A26 26 0 0 0 396 394 V298 H266" fill="none" stroke="#f8fafc" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Emerald highlighted class block -->
+  <rect x="246" y="274" width="170" height="48" rx="16" fill="url(#mint)"/>
+  <circle cx="274" cy="298" r="9" fill="#ffffff"/>
+  <rect x="296" y="291" width="96" height="14" rx="7" fill="#ffffff" fill-opacity="0.92"/>
 </svg>

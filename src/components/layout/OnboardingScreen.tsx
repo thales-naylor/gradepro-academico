@@ -5,7 +5,6 @@ import {
   CalendarDays,
   Check,
   GitBranch,
-  GraduationCap,
   Sparkles,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
@@ -67,9 +66,11 @@ export const OnboardingScreen: React.FC = () => {
       <div className="w-full max-w-2xl space-y-5">
         {/* Hero Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-indigo-600 text-white shadow-md mx-auto">
-            <GraduationCap className="w-6 h-6" />
-          </div>
+          <img
+            src="./icon.svg"
+            alt="GradePro"
+            className="w-14 h-14 rounded-2xl shadow-md mx-auto"
+          />
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
             Bem-vindo ao GradePro
           </h1>

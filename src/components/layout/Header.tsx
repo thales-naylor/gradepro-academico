@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   CalendarRange,
   GitBranch,
-  GraduationCap,
   HelpCircle,
   Moon,
   Palette,
@@ -103,9 +102,11 @@ export const Header: React.FC = () => {
               </button>
 
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-indigo-600 dark:bg-indigo-500 flex items-center justify-center text-white shadow-xs shrink-0">
-                  <GraduationCap className="w-4 h-4" />
-                </div>
+                <img
+                  src="./icon.svg"
+                  alt="GradePro"
+                  className="w-7 h-7 rounded-lg shadow-xs shrink-0"
+                />
                 <div className="leading-tight min-w-0">
                   <div className="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
                     GradePro
