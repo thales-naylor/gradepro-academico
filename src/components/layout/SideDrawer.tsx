@@ -177,7 +177,7 @@ export const SideDrawer: React.FC = () => {
             {/* 2. AI & Batch Tools */}
             <section className="space-y-1">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1 mb-1">
-                IA & Importação (AGY / Gemini / SIGA)
+                IA &amp; Importação (AGY / Gemini / ChatGPT)
               </div>
 
               <button
@@ -222,7 +222,7 @@ export const SideDrawer: React.FC = () => {
                 className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer"
               >
                 <FileJson className="w-4 h-4 text-emerald-500 shrink-0" />
-                Importar Lote de Matérias (SIGA)
+                Importar Lote de Matérias (JSON / IA)
               </button>
             </section>
 
@@ -305,6 +305,27 @@ export const SideDrawer: React.FC = () => {
                       onChange={(e) =>
                         updateSettings({
                           maxCreditsWarning: Math.max(10, Number(e.target.value) || 26),
+                        })
+                      }
+                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                    />
+                  </div>
+
+                  <div className="col-span-2">
+                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                      Teto de jubilamento (períodos · padrão {activeCatalog.totalPeriods * 2})
+                    </label>
+                    <input
+                      type="number"
+                      min={activeCatalog.totalPeriods}
+                      max={40}
+                      value={state.settings.maxCoursePeriods ?? activeCatalog.totalPeriods * 2}
+                      onChange={(e) =>
+                        updateSettings({
+                          maxCoursePeriods: Math.max(
+                            activeCatalog.totalPeriods,
+                            Number(e.target.value) || activeCatalog.totalPeriods * 2
+                          ),
                         })
                       }
                       className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"

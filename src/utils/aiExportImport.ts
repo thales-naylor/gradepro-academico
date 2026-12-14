@@ -17,8 +17,12 @@ import { clampDifficulty, clampOptionalDifficulty, formatDifficultyValue } from 
 
 function stripMarkdownFences(raw: string): string {
   const trimmed = raw.trim();
-  const fenceMatch = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
-  return fenceMatch ? fenceMatch[1].trim() : trimmed;
+  const exactFence = trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  if (exactFence) return exactFence[1].trim();
+  // Also tolerate AI replies with explanatory text before/after a ```json block
+  const embeddedFence = trimmed.match(/```(?:json)?\s*\r?\n([\s\S]*?)\r?\n```/i);
+  if (embeddedFence) return embeddedFence[1].trim();
+  return trimmed;
 }
 
 function formatOfferSlots(slots: TimeSlot[]): string {
@@ -817,4 +821,99 @@ export function parseDifficultiesImport(
     offerDifficulties,
     warnings,
   };
+}
+
+/**
+ * Generates a universal, university-agnostic prompt so any student (from any university/portal)
+ * can paste their curriculum PDF/HTML/screenshots/table into ChatGPT, Gemini, Claude, or AGY
+ * and receive a ready-to-import GradePro course JSON.
+ */
+export function generateNewCourseAiPrompt(params?: {
+  name?: string;
+  institution?: string;
+  totalPeriods?: number;
+}): string {
+  const courseName = params?.name?.trim() || 'Nome do Curso';
+  const inst = params?.institution?.trim() || 'Nome da Universidade';
+  const periods = params?.totalPeriods && params.totalPeriods > 0 ? params.totalPeriods : 8;
+
+  const exampleJson = JSON.stringify(
+    {
+      name: courseName,
+      institution: inst,
+      totalPeriods: periods,
+      courses: [
+        {
+          code: 'MAT101',
+          name: 'Cálculo I',
+          recommendedPeriod: 1,
+          credits: { total: 4, theory: 4, practice: 0 },
+          category: 'obrigatoria',
+          prerequisites: [],
+          corequisites: [],
+          difficulty: 3.5,
+        },
+        {
+          code: 'FIS102',
+          name: 'Física II',
+          recommendedPeriod: 2,
+          credits: { total: 4, theory: 3, practice: 1 },
+          category: 'obrigatoria',
+          prerequisites: ['MAT101'],
+          corequisites: ['MAT102'],
+          difficulty: 4.0,
+        },
+      ],
+      classOffers: [
+        {
+          courseCode: 'MAT101',
+          name: 'T1',
+          professor: 'Prof. Exemplo',
+          schedule: 'SEG 08-10, QUA 08-10',
+        },
+        {
+          courseCode: 'FIS102',
+          name: 'T1',
+          professor: 'Profa. Exemplo',
+          schedule: 'TER 10-12, QUI 10-12, SEX 13-15 (Lab)',
+        },
+      ],
+    },
+    null,
+    2
+  );
+
+  return [
+    `Você é um assistente que converte grades curriculares e quadros de horários de qualquer universidade em JSON compatível com o aplicativo GradePro.`,
+    ``,
+    `## Dados do curso`,
+    `- **Curso:** ${courseName}`,
+    `- **Instituição:** ${inst}`,
+    `- **Duração padrão:** ${periods} períodos`,
+    ``,
+    `## Regras de conversão`,
+    `1. Extraia TODAS as disciplinas das fontes que eu enviar abaixo (PDF, HTML, print do portal do aluno, tabela de horários ou texto colado).`,
+    `2. Para cada disciplina em \`courses\`:`,
+    `   - \`code\`: código único em maiúsculas sem espaços (ex.: \`MAT101\`, \`MAC118\`). Se a fonte não tiver código, crie um código curto padronizado (ex.: \`DSC01\`).`,
+    `   - \`name\`: nome completo da disciplina.`,
+    `   - \`recommendedPeriod\`: número inteiro do período recomendado (1 a ${periods}).`,
+    `   - \`credits\`: objeto \`{ "total": N, "theory": T, "practice": P }\` (se só houver carga horária em horas, use horas/15 como créditos aproximados).`,
+    `   - \`category\`: um de \`"obrigatoria"\`, \`"restrita"\`, \`"condicionada"\` ou \`"livre"\`.`,
+    `   - \`prerequisites\` e \`corequisites\`: listas de códigos \`code\` exatamente iguais aos de \`courses\`.`,
+    `   - \`difficulty\`: estimativa inicial de \`0.5\` a \`5.0\` em passos de \`0.5\` (padrão \`3.0\`).`,
+    `3. Para turmas/horários em \`classOffers\` (se eu enviar quadro de horários; se eu NÃO enviar horários, devolva \`"classOffers": []\`):`,
+    `   - \`courseCode\`: código exato da disciplina em \`courses\`.`,
+    `   - \`name\`: código/nome da turma (ex.: \`T1\`, \`EL1\`, \`A\`).`,
+    `   - \`professor\`: nome do docente (opcional).`,
+    `   - \`schedule\`: horários no formato \`"SEG 08-10, QUA 08-10, SEX 13-15 (Lab)"\` usando os dias \`SEG\`, \`TER\`, \`QUA\`, \`QUI\`, \`SEX\`, \`SAB\` e tipo opcional \`(Teórica)\`, \`(Prática)\` ou \`(Lab)\`.`,
+    `4. **Retorne APENAS um único bloco JSON válido** (sem comentários dentro do JSON e sem truncar matérias), seguindo exatamente este formato:`,
+    ``,
+    '```json',
+    exampleJson,
+    '```',
+    ``,
+    `---`,
+    `Abaixo estão as fontes (grade curricular / pré-requisitos / horários) do curso:`,
+    `[COLE OU ANEXE AQUI SUAS FONTES — PDF, PRINT, HTML OU TEXTO]`,
+  ].join('\n');
 }

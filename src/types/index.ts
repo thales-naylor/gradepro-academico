@@ -137,6 +137,8 @@ export interface AppSettings {
   maxCreditsWarning: number;
   /** Hard institutional credit ceiling per semester (e.g. UFRJ = 32 cr) */
   maxCreditsLimit?: number;
+  /** Maximum total periods before jubilamento (defaults automatically to 2 * course totalPeriods) */
+  maxCoursePeriods?: number;
   theme: 'dark' | 'light';
   /** Visual color palette (each supports both light and dark modes) */
   themePalette?: ThemePalette;

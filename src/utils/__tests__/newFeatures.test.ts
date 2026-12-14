@@ -10,6 +10,7 @@ import type { BlockedSlot, ClassOffer } from '../../types';
 import {
   generateAiDossierMarkdown,
   generateDifficultyCalibrationPrompt,
+  generateNewCourseAiPrompt,
   parseAiPlanImport,
   parseBatchCatalogImport,
   parseDifficultiesImport,
@@ -25,6 +26,7 @@ import {
   evaluatePlanGraduationImpact,
   generateBalancedScenario,
   getAvailableGraduationTargets,
+  getJubilamentoInfo,
 } from '../semesterBalancer';
 import { clampDifficulty, loadAppState, saveAppState } from '../storage';
 
@@ -789,5 +791,60 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(selectedOnly.scenario.semesters[1].selectedCourses).toEqual([
       { courseCode: 'E', classOfferId: null },
     ]);
+  });
+
+  it('treats targetGraduationTerm strictly as a max deadline (finishes earlier if rules allow), enforces jubilamento default 2x, and generates valid universal AI course prompt', () => {
+    const state = createDefaultState(true);
+    const settings = { ...state.settings, currentPeriod: 2, currentSemesterLabel: '2026.1' };
+
+    // 4 easy courses with no prereqs -> naturally finishes in 1 semester (2026.2)
+    const fourEasy = ['C1', 'C2', 'C3', 'C4'].map((code) => ({
+      id: code,
+      code,
+      name: code,
+      recommendedPeriod: 1,
+      credits: { total: 4, theory: 4, practice: 0 },
+      category: 'obrigatoria' as const,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+      difficulty: 2,
+    }));
+
+    // Setting a generous max deadline (2030.2) must NOT stretch the plan past 2026.2!
+    const generous = generateBalancedScenario(fourEasy, settings, {
+      targetGraduationTerm: '2030.2',
+      maxCoursesPerSemester: 6,
+      respectSchedules: false,
+    });
+    expect(generous.scenario.semesters).toHaveLength(1);
+    expect(generous.scenario.semesters[0].termCode).toBe('2026.2');
+    expect(generous.relaxedRules).toHaveLength(0);
+    expect(generous.exceedsJubilamento).toBe(false);
+
+    // Default jubilamento = 2 * totalPeriods (e.g. 2 * 10 = 20 periods)
+    const jubDefault = getJubilamentoInfo(settings, 10);
+    expect(jubDefault.maxCoursePeriods).toBe(20);
+    expect(jubDefault.remainingSemesters).toBe(18);
+
+    // Custom editable jubilamento (e.g. 14 periods)
+    const jubCustom = getJubilamentoInfo({ ...settings, maxCoursePeriods: 14 }, 10);
+    expect(jubCustom.maxCoursePeriods).toBe(14);
+    expect(jubCustom.remainingSemesters).toBe(12);
+
+    // Universal AI prompt contains an example JSON that parses cleanly via parseBatchCatalogImport
+    const prompt = generateNewCourseAiPrompt({
+      name: 'Ciência da Computação',
+      institution: 'USP',
+      totalPeriods: 8,
+    });
+    expect(prompt).toContain('Ciência da Computação');
+    expect(prompt).toContain('USP');
+    const parsedExample = parseBatchCatalogImport(prompt);
+    expect(parsedExample.ok).toBe(true);
+    if (parsedExample.ok) {
+      expect(parsedExample.data.courses.length).toBeGreaterThanOrEqual(2);
+      expect(parsedExample.data.classOffers.length).toBeGreaterThanOrEqual(2);
+    }
   });
 });

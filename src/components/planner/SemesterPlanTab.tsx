@@ -14,6 +14,7 @@ import {
   PauseCircle,
   Pin,
   Plus,
+  ShieldAlert,
   Sparkles,
   Star,
   Trash2,
@@ -34,7 +35,10 @@ import {
   detectScheduleConflicts,
   getEffectiveBlockedSlotsForTerm,
 } from '../../utils/scheduleSolver';
-import { evaluatePlanGraduationImpact } from '../../utils/semesterBalancer';
+import {
+  evaluatePlanGraduationImpact,
+  getJubilamentoInfo,
+} from '../../utils/semesterBalancer';
 import { formatDifficultyValue } from '../../utils/storage';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 import { CoursePickerModal } from '../simulator/CoursePickerModal';
@@ -70,6 +74,7 @@ const CATEGORY_TAG: Record<Course['category'], { label: string; cls: string }> =
 export const SemesterPlanTab: React.FC = () => {
   const {
     state,
+    activeCatalog,
     activeScenario,
     addSemester,
     removeSemester,
@@ -127,6 +132,13 @@ export const SemesterPlanTab: React.FC = () => {
     () => evaluatePlanGraduationImpact(state.courses, activeScenario, state.settings),
     [state.courses, activeScenario, state.settings]
   );
+
+  const jubInfo = useMemo(
+    () => getJubilamentoInfo(state.settings, activeCatalog.totalPeriods),
+    [state.settings, activeCatalog.totalPeriods]
+  );
+  const exceedsJubilamento =
+    graduationImpact.projectedSemesters > jubInfo.remainingSemesters;
 
   const globalBlockedSlots = useMemo(
     () => state.settings.blockedSlots ?? [],
@@ -190,6 +202,12 @@ export const SemesterPlanTab: React.FC = () => {
                 </span>
               )}
             </div>
+          )}
+          {exceedsJubilamento && (
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/12 border border-rose-500/40 text-xs font-semibold text-rose-700 dark:text-rose-300">
+              <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
+              Risco de jubilamento (teto: {jubInfo.maxCoursePeriods} per. → {jubInfo.deadlineTermCode})
+            </span>
           )}
         </div>
 

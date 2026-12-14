@@ -11,6 +11,7 @@ import {
   Pin,
   Plus,
   RotateCcw,
+  ShieldAlert,
   SlidersHorizontal,
   Sparkles,
   X,
@@ -27,6 +28,7 @@ import {
   generateBalancedScenario,
   getAvailableGraduationTargets,
   getDefaultAutoBalanceConfig,
+  getJubilamentoInfo,
 } from '../../utils/semesterBalancer';
 import { formatDifficultyValue } from '../../utils/storage';
 
@@ -37,14 +39,20 @@ interface AutoBalanceModalProps {
 export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) => {
   const {
     state,
+    activeCatalog,
     activeScenario,
     applyAutoBalance,
     updateSettings,
     pushToast,
   } = useAppState();
 
+  const defaultJubilamento = Math.max(2, activeCatalog.totalPeriods * 2);
+
   const [config, setConfig] = useState<AutoBalanceConfig>(() =>
     getDefaultAutoBalanceConfig(state.settings)
+  );
+  const [maxCoursePeriods, setMaxCoursePeriods] = useState<number>(
+    () => state.settings.maxCoursePeriods ?? defaultJubilamento
   );
   const [scopeMode, setScopeMode] = useState<AutoBalanceScopeMode>('respect_pinned');
   const [startFromIdx, setStartFromIdx] = useState<number>(() =>
@@ -64,6 +72,19 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
+
+  const effectiveSettings = useMemo(
+    () => ({
+      ...state.settings,
+      maxCoursePeriods,
+    }),
+    [state.settings, maxCoursePeriods]
+  );
+
+  const jubInfo = useMemo(
+    () => getJubilamentoInfo(effectiveSettings, activeCatalog.totalPeriods),
+    [effectiveSettings, activeCatalog.totalPeriods]
+  );
 
   const lockedCount = useMemo(
     () => activeScenario.semesters.filter((s) => s.locked).length,
@@ -91,15 +112,18 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     () =>
       getAvailableGraduationTargets(
         state.courses,
-        state.settings,
-        config.maxCreditsPerSemester
+        effectiveSettings,
+        config.maxCreditsPerSemester,
+        10,
+        activeCatalog.totalPeriods
       ),
-    [state.courses, state.settings, config.maxCreditsPerSemester]
+    [state.courses, effectiveSettings, config.maxCreditsPerSemester, activeCatalog.totalPeriods]
   );
 
   const livePreview = useMemo(() => {
-    return generateBalancedScenario(state.courses, state.settings, {
+    return generateBalancedScenario(state.courses, effectiveSettings, {
       ...config,
+      catalogTotalPeriods: activeCatalog.totalPeriods,
       baseScenario: scopeMode === 'scratch' ? undefined : activeScenario,
       scopeMode,
       startFromSemesterIndex: startFromIdx,
@@ -109,8 +133,10 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     });
   }, [
     state.courses,
-    state.settings,
+    effectiveSettings,
     state.classOffers,
+    state.settings.blockedSlots,
+    activeCatalog.totalPeriods,
     activeScenario,
     config,
     scopeMode,
@@ -149,6 +175,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
   };
 
   const handleResetDefaults = () => {
+    setMaxCoursePeriods(defaultJubilamento);
     setConfig({
       maxCreditsPerSemester: state.settings.maxCreditsLimit ?? 32,
       maxCoursesPerSemester: 6,
@@ -172,9 +199,13 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
   const handleRun = (mode: 'update_current' | 'new_scenario') => {
     if (!canApply) return;
+    if (maxCoursePeriods !== state.settings.maxCoursePeriods) {
+      updateSettings({ maxCoursePeriods });
+    }
     applyAutoBalance(
       {
         ...config,
+        catalogTotalPeriods: activeCatalog.totalPeriods,
         baseScenario: scopeMode === 'scratch' ? undefined : activeScenario,
         scopeMode,
         startFromSemesterIndex: startFromIdx,
@@ -186,10 +217,10 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
   };
 
   const handleSavePrefsOnly = () => {
-    updateSettings({ autoBalanceConfig: config });
+    updateSettings({ autoBalanceConfig: config, maxCoursePeriods });
     pushToast({
       title: 'Preferências salvas',
-      description: 'Também incluídas no Dossiê p/ IA (.md).',
+      description: 'Critérios e teto de jubilamento atualizados.',
       tone: 'success',
     });
     onClose();
@@ -199,6 +230,11 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     .reverse()
     .find((s) => s.selectedCourses.length > 0);
   const lastTerm = lastNonEmptySem?.termCode ?? '—';
+  const finishedEarlierThanCap =
+    Boolean(config.targetGraduationTerm) &&
+    lastTerm !== '—' &&
+    lastTerm < config.targetGraduationTerm! &&
+    livePreview.relaxedRules.length === 0;
 
   return (
     <div
@@ -219,7 +255,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 Auto-Balancear Semestres
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Escolha o que manter fixo e deixe o algoritmo distribuir o resto sem choques.
+                Defina seu prazo máximo de conclusão, o que manter fixo e o ritmo desejado.
               </p>
             </div>
           </div>
@@ -234,86 +270,142 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
-          {/* 1. SCOPE (SIMPLE & CLEAR) */}
+          {/* 1. PRIMARY: MAX GRADUATION DEADLINE + JUBILAMENTO CEILING */}
+          <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/5 p-3.5 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
+              <div className="sm:col-span-7">
+                <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                  Prazo máximo de conclusão desejado
+                </label>
+                <select
+                  value={config.targetGraduationTerm ?? 'auto'}
+                  onChange={(e) =>
+                    setConfig((p) => ({
+                      ...p,
+                      targetGraduationTerm:
+                        e.target.value === 'auto' ? null : e.target.value,
+                    }))
+                  }
+                  className="w-full px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium"
+                >
+                  <option value="auto">
+                    Sem prazo extra (limite: jubilamento em {jubInfo.deadlineTermCode})
+                  </option>
+                  {graduationOptions.map((opt) => (
+                    <option key={opt.termCode} value={opt.termCode}>
+                      Até {opt.termCode} ({opt.semestersCount} sem
+                      {opt.isMinimum ? ' · Mínimo possível' : ''}
+                      {opt.isJubilamento ? ' · Jubilamento' : ''})
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                  É um <strong>teto máximo</strong>: se der para formar antes respeitando suas regras,
+                  o plano forma antes; se precisar, flexibiliza regras de dificuldade para cumprir.
+                </p>
+              </div>
+
+              <div className="sm:col-span-5">
+                <label className="flex items-center justify-between text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                  <span className="inline-flex items-center gap-1">
+                    <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
+                    Teto de jubilamento
+                  </span>
+                  {maxCoursePeriods !== defaultJubilamento && (
+                    <button
+                      type="button"
+                      onClick={() => setMaxCoursePeriods(defaultJubilamento)}
+                      className="text-[10px] font-normal text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    >
+                      padrão 2× ({defaultJubilamento})
+                    </button>
+                  )}
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="number"
+                    min={Math.max(activeCatalog.totalPeriods, state.settings.currentPeriod + 1)}
+                    max={40}
+                    value={maxCoursePeriods}
+                    onChange={(e) =>
+                      setMaxCoursePeriods(
+                        Math.max(
+                          state.settings.currentPeriod + 1,
+                          Number(e.target.value) || defaultJubilamento
+                        )
+                      )
+                    }
+                    className="w-20 px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono font-semibold"
+                  />
+                  <div className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-tight">
+                    <div>
+                      períodos → <strong>{jubInfo.deadlineTermCode}</strong>
+                    </div>
+                    <div className="text-[10px] text-zinc-400">
+                      2× duração ({activeCatalog.totalPeriods} per.) · restam{' '}
+                      {jubInfo.remainingSemesters}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 2. COMPACT SCOPE BAR */}
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                1. O que você quer balancear?
+                Escopo do balanceamento
               </span>
               {(lockedCount > 0 || pinnedCount > 0) && (
                 <span className="inline-flex items-center gap-2 text-[11px] text-indigo-600 dark:text-indigo-400">
                   {lockedCount > 0 && (
                     <span className="inline-flex items-center gap-0.5">
-                      <Lock className="w-3 h-3" /> {lockedCount} período(s) fixo(s)
+                      <Lock className="w-3 h-3" /> {lockedCount} fixo(s)
                     </span>
                   )}
                   {pinnedCount > 0 && (
                     <span className="inline-flex items-center gap-0.5">
-                      <Pin className="w-3 h-3" /> {pinnedCount} matéria(s) fixada(s)
+                      <Pin className="w-3 h-3" /> {pinnedCount} fixada(s)
                     </span>
                   )}
                 </span>
               )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 sm:grid-cols-4 rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
               {(
                 [
-                  {
-                    id: 'respect_pinned',
-                    title: 'Respeitar meus fixos',
-                    desc: 'Mantém períodos 🔒 e matérias 📌 no lugar e preenche o resto.',
-                  },
-                  {
-                    id: 'from_semester',
-                    title: 'Só daqui pra frente',
-                    desc: 'Congela os períodos iniciais já montados e balanceia o futuro.',
-                  },
-                  {
-                    id: 'selected_semesters',
-                    title: 'Só períodos selecionados',
-                    desc: 'Preenche apenas 1 ou 2 semestres escolhidos sem mexer nos outros.',
-                  },
-                  {
-                    id: 'scratch',
-                    title: 'Recomeçar do zero',
-                    desc: 'Ignora fixações e redistribui todas as matérias pendentes.',
-                  },
-                ] as { id: AutoBalanceScopeMode; title: string; desc: string }[]
-              ).map((opt) => {
-                const active = scopeMode === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setScopeMode(opt.id)}
-                    className={`text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
-                      active
-                        ? 'border-indigo-500 bg-indigo-500/10 ring-1 ring-indigo-500/30'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-950/30 hover:border-zinc-300 dark:hover:border-zinc-700'
-                    }`}
-                  >
-                    <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                      {opt.title}
-                    </div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 mt-0.5 leading-snug">
-                      {opt.desc}
-                    </div>
-                  </button>
-                );
-              })}
+                  { id: 'respect_pinned', label: 'Respeitar fixos' },
+                  { id: 'from_semester', label: 'Daqui pra frente' },
+                  { id: 'selected_semesters', label: 'Só selecionados' },
+                  { id: 'scratch', label: 'Do zero' },
+                ] as { id: AutoBalanceScopeMode; label: string }[]
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setScopeMode(opt.id)}
+                  className={`py-2 px-2 font-medium cursor-pointer transition-colors border-r last:border-r-0 border-zinc-200 dark:border-zinc-700 ${
+                    scopeMode === opt.id
+                      ? 'bg-indigo-600 text-white'
+                      : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
 
-            {/* Extra selector for from_semester */}
             {scopeMode === 'from_semester' && (
-              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-zinc-700 dark:text-zinc-200 font-medium">
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-zinc-600 dark:text-zinc-300">
                   Começar a balancear a partir de:
                 </span>
                 <select
                   value={startFromIdx}
                   onChange={(e) => setStartFromIdx(Number(e.target.value))}
-                  className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
+                  className="px-2.5 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono"
                 >
                   {activeScenario.semesters.map((sem, idx) => (
                     <option key={sem.id} value={idx}>
@@ -327,48 +419,38 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               </div>
             )}
 
-            {/* Extra selector for selected_semesters */}
             {scopeMode === 'selected_semesters' && (
-              <div className="rounded-xl border border-indigo-500/30 bg-indigo-500/5 p-3 space-y-2">
-                <div className="text-xs font-medium text-zinc-700 dark:text-zinc-200">
-                  Selecione quais períodos deseja preencher:
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeScenario.semesters.map((sem) => {
-                    const checked = selectedSemesterIds.includes(sem.id);
-                    return (
-                      <button
-                        key={sem.id}
-                        type="button"
-                        disabled={Boolean(sem.locked)}
-                        onClick={() => toggleSelectedSemester(sem.id)}
-                        title={sem.locked ? 'Período travado com 🔒' : undefined}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
-                          checked
-                            ? 'bg-indigo-600 border-indigo-600 text-white'
-                            : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
-                        }`}
-                      >
-                        {sem.locked ? '🔒 ' : ''}
-                        {sem.termCode} ({sem.periodNumber}º)
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40 p-2.5 flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] text-zinc-500 mr-1">Preencher só:</span>
+                {activeScenario.semesters.map((sem) => {
+                  const checked = selectedSemesterIds.includes(sem.id);
+                  return (
+                    <button
+                      key={sem.id}
+                      type="button"
+                      disabled={Boolean(sem.locked)}
+                      onClick={() => toggleSelectedSemester(sem.id)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        checked
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-white dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                      }`}
+                    >
+                      {sem.locked ? '🔒 ' : ''}
+                      {sem.termCode} ({sem.periodNumber}º)
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {/* 2. ESSENTIALS (SIMPLE MODE) */}
+          {/* 3. WORKLOAD & SCHEDULE ESSENTIALS */}
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3.5 space-y-3">
-            <span className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 block">
-              2. Ritmo e preferências essenciais
-            </span>
-
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                  Carga por semestre (Dificuldade ★)
+                  Ritmo de dificuldade (★ / semestre)
                 </label>
                 <select
                   value={
@@ -426,7 +508,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-2 pt-1">
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
               <label className="inline-flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
@@ -455,7 +537,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             </div>
           </div>
 
-          {/* 3. ADVANCED ACCORDION (CLOSED BY DEFAULT) */}
+          {/* 4. ADVANCED ACCORDION (CLOSED BY DEFAULT) */}
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
             <button
               type="button"
@@ -464,7 +546,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             >
               <span className="inline-flex items-center gap-1.5">
                 <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-500" />
-                Ajustes avançados (limites, meta de formatura, pares proibidos, condensação)
+                Ajustes avançados (limites de difíceis juntas, créditos, pares proibidos, condensação)
               </span>
               {showAdvanced ? (
                 <ChevronUp className="w-4 h-4 text-zinc-400" />
@@ -499,7 +581,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Teto créditos (UFRJ: 32)
+                      Teto créditos / sem.
                     </label>
                     <input
                       type="number"
@@ -517,30 +599,26 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Meta de formatura
+                      Condensação de dias
                     </label>
                     <select
-                      value={config.targetGraduationTerm ?? 'auto'}
+                      value={config.dayCondensationBias}
                       onChange={(e) =>
                         setConfig((p) => ({
                           ...p,
-                          targetGraduationTerm:
-                            e.target.value === 'auto' ? null : e.target.value,
+                          dayCondensationBias: e.target.value as DayCondensationBias,
                         }))
                       }
                       className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
                     >
-                      <option value="auto">Automática</option>
-                      {graduationOptions.map((opt) => (
-                        <option key={opt.termCode} value={opt.termCode}>
-                          {opt.termCode} ({opt.semestersCount} sem{opt.isMinimum ? ' · Mín' : ''})
-                        </option>
-                      ))}
+                      <option value="none">Desligada</option>
+                      <option value="moderate">Moderada</option>
+                      <option value="strong">Forte (menos dias)</option>
                     </select>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
                       Difícil a partir de
@@ -563,7 +641,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   </div>
                   <div>
                     <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Máx. difíceis juntas
+                      Máx. difíceis simultâneas
                     </label>
                     <select
                       value={
@@ -584,25 +662,6 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                       <option value="2">Até 2</option>
                       <option value="3">Até 3</option>
                       <option value="none">Sem limite</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Condensação de dias
-                    </label>
-                    <select
-                      value={config.dayCondensationBias}
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          dayCondensationBias: e.target.value as DayCondensationBias,
-                        }))
-                      }
-                      className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    >
-                      <option value="none">Desligada</option>
-                      <option value="moderate">Moderada</option>
-                      <option value="strong">Forte (menos dias)</option>
                     </select>
                   </div>
                 </div>
@@ -733,12 +792,24 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             )}
           </div>
 
-          {/* 4. LIVE PREVIEW SUMMARY */}
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3 space-y-2">
+          {/* 5. LIVE PREVIEW SUMMARY */}
+          <div
+            className={`rounded-xl border p-3 space-y-2 ${
+              livePreview.exceedsJubilamento
+                ? 'border-rose-500/45 bg-rose-500/8'
+                : 'border-emerald-500/30 bg-emerald-500/5'
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                  livePreview.exceedsJubilamento
+                    ? 'text-rose-700 dark:text-rose-300'
+                    : 'text-emerald-700 dark:text-emerald-300'
+                }`}
+              >
                 <CalendarCheck2 className="w-4 h-4" />
-                Prévia do resultado: {livePreview.scenario.semesters.length} semestres · Último:{' '}
+                Prévia: {livePreview.scenario.semesters.length} semestres · Formatura em{' '}
                 {lastTerm}
               </span>
               <span className="text-[11px] text-zinc-600 dark:text-zinc-300 tabular-nums">
@@ -746,12 +817,28 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               </span>
             </div>
 
+            {finishedEarlierThanCap && (
+              <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                ✓ Conclui antes do seu teto ({config.targetGraduationTerm}) respeitando todas as regras!
+              </div>
+            )}
+
+            {livePreview.exceedsJubilamento && (
+              <div className="flex items-start gap-1.5 text-[11px] text-rose-700 dark:text-rose-300 font-medium">
+                <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <span>
+                  Atenção: ultrapassa o teto de jubilamento ({maxCoursePeriods} períodos →{' '}
+                  {jubInfo.deadlineTermCode}).
+                </span>
+              </div>
+            )}
+
             {livePreview.relaxedRules.length > 0 && (
               <div className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
-                  Para atingir a meta de formatura ({config.targetGraduationTerm}), flexibilizou:{' '}
-                  <strong>{livePreview.relaxedRules.join('; ')}</strong>.
+                  Para cumprir o prazo máximo ({config.targetGraduationTerm ?? jubInfo.deadlineTermCode}),
+                  flexibilizou: <strong>{livePreview.relaxedRules.join('; ')}</strong>.
                 </span>
               </div>
             )}

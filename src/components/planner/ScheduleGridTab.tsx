@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   Ban,
   Calendar,
@@ -8,6 +9,7 @@ import {
   ChevronRight,
   ChevronUp,
   Download,
+  Lock,
   MousePointerClick,
   Plus,
   Star,
@@ -21,6 +23,7 @@ import { downloadFile, generateSemesterICS } from '../../utils/icsExport';
 import {
   type CandidatePriority,
   type SolverResult,
+  detectScheduleConflicts,
   getEffectiveBlockedSlotsForTerm,
   offerConflictsWithBlocked,
   offersConflict,
@@ -341,78 +344,105 @@ export const ScheduleGridTab: React.FC = () => {
 
   return (
     <div className="space-y-3.5">
-      {/* 1. Clean Top Semester Selector Bar */}
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-2">
+      {/* 1. Clean 1-Click Period Tabs & Actions Bar */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex items-center gap-1.5 flex-1 min-w-0">
           <button
             type="button"
             onClick={() => setActiveTab('plan')}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer"
+            title="Voltar ao Plano de Semestres"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Plano
+            <span className="hidden sm:inline">Plano</span>
           </button>
 
-          {currentSemester ? (
-            <div className="inline-flex items-center gap-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-0.5">
-              <button
-                type="button"
-                disabled={currentSemesterIndex <= 0}
-                onClick={() => {
-                  const prev = activeScenario.semesters[currentSemesterIndex - 1];
-                  if (prev) setSelectedSemesterId(prev.id);
-                }}
-                title="Período anterior"
-                className="p-1 rounded hover:bg-zinc-200/70 dark:hover:bg-zinc-800 disabled:opacity-30 cursor-pointer"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
+          {/* 1-Click Horizontal Semester Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto py-0.5 flex-1 min-w-0">
+            {activeScenario.semesters.map((sem) => {
+              const isSelected = currentSemester?.id === sem.id;
+              const semOffers: { courseCode: string; offer: ClassOffer }[] = [];
+              for (const sel of sem.selectedCourses) {
+                if (!sel.classOfferId) continue;
+                const off = offersById.get(sel.classOfferId);
+                if (off) semOffers.push({ courseCode: sel.courseCode, offer: off });
+              }
+              const semConflicts = detectScheduleConflicts(
+                semOffers,
+                getEffectiveBlockedSlotsForTerm(
+                  sem.termCode,
+                  globalBlockedSlots,
+                  sem.blockedSlots
+                )
+              ).conflicts.length;
 
-              <select
-                value={currentSemester.id}
-                onChange={(e) => setSelectedSemesterId(e.target.value)}
-                aria-label="Selecionar período da grade"
-                className="bg-transparent px-1.5 py-1 text-xs font-semibold text-zinc-900 dark:text-zinc-100 focus:outline-none cursor-pointer"
-              >
-                {activeScenario.semesters.map((s) => (
-                  <option key={s.id} value={s.id} className="bg-white dark:bg-zinc-900">
-                    {s.label} · {s.selectedCourses.length} mat.
-                  </option>
-                ))}
-              </select>
+              return (
+                <button
+                  key={sem.id}
+                  type="button"
+                  onClick={() => setSelectedSemesterId(sem.id)}
+                  title={`${sem.label} · ${sem.selectedCourses.length} matéria(s)${
+                    semConflicts > 0 ? ` · ${semConflicts} choque(s)` : ''
+                  }`}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs'
+                      : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-indigo-400/70 hover:bg-zinc-100/70 dark:hover:bg-zinc-800/70'
+                  }`}
+                >
+                  {sem.locked && (
+                    <Lock
+                      className={`w-3 h-3 shrink-0 ${
+                        isSelected ? 'text-indigo-200' : 'text-indigo-500'
+                      }`}
+                    />
+                  )}
+                  <span className="font-mono font-semibold">{sem.termCode}</span>
+                  <span
+                    className={`text-[11px] ${
+                      isSelected ? 'text-indigo-100' : 'text-zinc-400'
+                    }`}
+                  >
+                    {sem.periodNumber}º
+                  </span>
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full tabular-nums ${
+                      isSelected
+                        ? 'bg-white/20 text-white'
+                        : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+                    }`}
+                  >
+                    {sem.selectedCourses.length}m
+                  </span>
+                  {semConflicts > 0 && (
+                    <AlertTriangle
+                      className={`w-3 h-3 shrink-0 ${
+                        isSelected ? 'text-amber-200' : 'text-rose-500'
+                      }`}
+                    />
+                  )}
+                </button>
+              );
+            })}
 
-              <button
-                type="button"
-                disabled={currentSemesterIndex >= activeScenario.semesters.length - 1}
-                onClick={() => {
-                  const next = activeScenario.semesters[currentSemesterIndex + 1];
-                  if (next) setSelectedSemesterId(next.id);
-                }}
-                title="Próximo período"
-                className="p-1 rounded hover:bg-zinc-200/70 dark:hover:bg-zinc-800 disabled:opacity-30 cursor-pointer"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
             <button
               type="button"
               onClick={addSemester}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white cursor-pointer"
+              title="Adicionar novo período"
+              className="inline-flex items-center justify-center p-1.5 rounded-lg border border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer shrink-0"
             >
-              <Plus className="w-3.5 h-3.5" /> Criar Semestre
+              <Plus className="w-3.5 h-3.5" />
             </button>
-          )}
+          </div>
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           {currentSemester && (
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums hidden sm:inline">
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums hidden xl:inline">
               {manualSelectedOffers.length}/{currentSemester.selectedCourses.length} turmas ·{' '}
               {totalCredits} cr
             </span>
           )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
           {currentSemester && (
             <button
               type="button"

@@ -29,6 +29,8 @@ export interface AutoBalanceOptions extends Partial<AutoBalanceConfig> {
   scenarioName?: string;
   classOffers?: ClassOffer[];
   blockedSlots?: BlockedSlot[];
+  /** Course standard duration in periods (used to compute default jubilamento = 2 * totalPeriods) */
+  catalogTotalPeriods?: number;
   /** Existing scenario to preserve locked semesters & pinned courses from */
   baseScenario?: Scenario;
   /** How to scope the auto-balance against baseScenario (default: 'respect_pinned' when baseScenario is given, else 'scratch') */
@@ -37,6 +39,12 @@ export interface AutoBalanceOptions extends Partial<AutoBalanceConfig> {
   startFromSemesterIndex?: number;
   /** Used with scopeMode === 'selected_semesters': only these semester IDs are rebalanced */
   selectedSemesterIds?: string[];
+}
+
+export interface JubilamentoInfo {
+  maxCoursePeriods: number;
+  remainingSemesters: number;
+  deadlineTermCode: string;
 }
 
 export interface PlanGraduationImpact {
@@ -60,16 +68,45 @@ export interface AutoBalanceResult {
   scheduleAware: boolean;
   effectiveTargetDifficulty: number;
   resolvedConfig: AutoBalanceConfig;
-  /** Soft rules that had to be relaxed in order to hit targetGraduationTerm */
+  /** Soft rules that had to be relaxed in order to hit targetGraduationTerm or jubilamento */
   relaxedRules: string[];
-  /** Whether targetGraduationTerm (if requested) was successfully met */
+  /** Whether targetGraduationTerm / jubilamento deadline was successfully met */
   metTargetGraduation: boolean;
+  /** Whether the resulting plan exceeds the jubilamento period ceiling */
+  exceedsJubilamento: boolean;
 }
 
 export interface GraduationOption {
   termCode: string;
   semestersCount: number;
   isMinimum: boolean;
+  isJubilamento?: boolean;
+}
+
+/**
+ * Computes the jubilamento ceiling:
+ * defaults to 2 * catalogTotalPeriods (e.g., 20 periods for a 10-period degree),
+ * editable via settings.maxCoursePeriods.
+ */
+export function getJubilamentoInfo(
+  settings: AppSettings,
+  catalogTotalPeriods = 10
+): JubilamentoInfo {
+  const defaultMax = Math.max(2, (catalogTotalPeriods || 10) * 2);
+  const maxCoursePeriods = Math.max(
+    settings.currentPeriod + 1,
+    settings.maxCoursePeriods ?? defaultMax
+  );
+  const remainingSemesters = Math.max(1, maxCoursePeriods - settings.currentPeriod);
+  let term = nextTermCode(settings.currentSemesterLabel);
+  for (let i = 1; i < remainingSemesters; i++) {
+    term = nextTermCode(term);
+  }
+  return {
+    maxCoursePeriods,
+    remainingSemesters,
+    deadlineTermCode: term,
+  };
 }
 
 export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceConfig {
@@ -116,26 +153,35 @@ export function computeMinFutureSemesters(
 }
 
 /**
- * Builds selectable target graduation terms starting from the minimum feasible term.
+ * Builds selectable maximum graduation terms starting from the minimum feasible term
+ * up to the jubilamento ceiling (default 2 * catalogTotalPeriods).
  */
 export function getAvailableGraduationTargets(
   courses: Course[],
   settings: AppSettings,
   maxCreditsPerSemester?: number,
-  extraOptions = 6
+  extraOptions = 8,
+  catalogTotalPeriods = 10
 ): GraduationOption[] {
   const cap = maxCreditsPerSemester ?? settings.maxCreditsLimit ?? 32;
   const minSems = computeMinFutureSemesters(courses, cap);
   if (minSems <= 0) return [];
 
+  const jub = getJubilamentoInfo(settings, catalogTotalPeriods);
+  const maxSelectable = Math.max(
+    minSems,
+    Math.min(jub.remainingSemesters, minSems + extraOptions)
+  );
+
   const options: GraduationOption[] = [];
   let term = nextTermCode(settings.currentSemesterLabel);
-  for (let i = 1; i <= minSems + extraOptions; i++) {
+  for (let i = 1; i <= maxSelectable; i++) {
     if (i >= minSems) {
       options.push({
         termCode: term,
         semestersCount: i,
         isMinimum: i === minSems,
+        isJubilamento: i === jub.remainingSemesters,
       });
     }
     term = nextTermCode(term);
@@ -265,7 +311,7 @@ interface SingleRunOptions {
 
 function runSingleBalancePass(params: SingleRunOptions): Omit<
   AutoBalanceResult,
-  'relaxedRules' | 'metTargetGraduation'
+  'relaxedRules' | 'metTargetGraduation' | 'exceedsJubilamento'
 > {
   const {
     courses,
@@ -951,11 +997,28 @@ export function generateBalancedScenario(
   const startFromSemesterIndex = options?.startFromSemesterIndex ?? 0;
   const selectedSemesterIds = options?.selectedSemesterIds ?? [];
 
-  const targetSemesters = config.targetGraduationTerm
+  const jubInfo = getJubilamentoInfo(settings, options?.catalogTotalPeriods ?? 10);
+  const requestedMaxSemesters = config.targetGraduationTerm
     ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
     : null;
 
-  // Attempt 0: Strict user preferences
+  // Target graduation acts STRICTLY as an UPPER BOUND (maximum desired deadline),
+  // also bounded by the jubilamento ceiling. If respecting all user rules naturally
+  // finishes EARLIER, we keep the earlier completion and never stretch it!
+  const effectiveMaxSemesters =
+    requestedMaxSemesters != null
+      ? Math.min(requestedMaxSemesters, jubInfo.remainingSemesters)
+      : jubInfo.remainingSemesters;
+
+  const countNonEmptySemesters = (s: Scenario): number => {
+    let last = 0;
+    s.semesters.forEach((sem, i) => {
+      if (sem.selectedCourses.length > 0) last = i + 1;
+    });
+    return last;
+  };
+
+  // Attempt 0: Strict user preferences, NEVER artificially stretched to a later deadline!
   const firstRun = runSingleBalancePass({
     courses,
     settings,
@@ -967,23 +1030,25 @@ export function generateBalancedScenario(
     scopeMode,
     startFromSemesterIndex,
     selectedSemesterIds,
-    forcedTargetSemesters: targetSemesters,
+    forcedTargetSemesters: null,
   });
 
+  const firstLen = countNonEmptySemesters(firstRun.scenario);
   if (
     scopeMode === 'selected_semesters' ||
-    targetSemesters == null ||
-    (firstRun.unscheduledCodes.length === 0 &&
-      firstRun.scenario.semesters.length <= targetSemesters)
+    (firstRun.unscheduledCodes.length === 0 && firstLen <= effectiveMaxSemesters)
   ) {
     return {
       ...firstRun,
       relaxedRules: [],
       metTargetGraduation: true,
+      exceedsJubilamento: firstLen > jubInfo.remainingSemesters,
     };
   }
 
-  // Progressive relaxation stages to force meeting the chosen graduation term
+  // Only reached when strict rules exceed the chosen maximum deadline (or jubilamento):
+  // progressively relax soft rules (difficulty cap, max hard courses, max courses, avoid-pairs,
+  // blocked slots, schedule clashes) so the deadline is respected whenever mathematically feasible.
   const stages: {
     label: string;
     patch: Partial<AutoBalanceConfig>;
@@ -999,7 +1064,7 @@ export function generateBalancedScenario(
       ignoreDifficultyCap: true,
     },
     {
-      label: 'limite de matérias difíceis juntas e máx. de matérias/semestre',
+      label: 'limite de matérias difíceis simultâneas e máx. de matérias/semestre',
       patch: {
         targetDifficultyPerSemester: null,
         dayCondensationBias: 'none',
@@ -1055,6 +1120,7 @@ export function generateBalancedScenario(
   ];
 
   let bestRun = firstRun;
+  let bestLen = firstLen;
   let bestRelaxed: string[] = [];
   const accumulatedRelaxed: string[] = [];
 
@@ -1075,26 +1141,29 @@ export function generateBalancedScenario(
       scopeMode,
       startFromSemesterIndex,
       selectedSemesterIds,
-      forcedTargetSemesters: targetSemesters,
+      forcedTargetSemesters: effectiveMaxSemesters,
       ignoreDifficultyCap: stage.ignoreDifficultyCap,
     });
 
+    const attemptLen = countNonEmptySemesters(attempt.scenario);
     if (
       attempt.unscheduledCodes.length <= bestRun.unscheduledCodes.length &&
-      attempt.scenario.semesters.length < bestRun.scenario.semesters.length
+      attemptLen < bestLen
     ) {
       bestRun = attempt;
+      bestLen = attemptLen;
       bestRelaxed = [...accumulatedRelaxed];
     }
 
     if (
       attempt.unscheduledCodes.length === 0 &&
-      attempt.scenario.semesters.length <= targetSemesters
+      attemptLen <= effectiveMaxSemesters
     ) {
       return {
         ...attempt,
         relaxedRules: [...accumulatedRelaxed],
         metTargetGraduation: true,
+        exceedsJubilamento: attemptLen > jubInfo.remainingSemesters,
       };
     }
   }
@@ -1104,7 +1173,8 @@ export function generateBalancedScenario(
     relaxedRules: bestRelaxed,
     metTargetGraduation:
       bestRun.unscheduledCodes.length === 0 &&
-      bestRun.scenario.semesters.length <= targetSemesters,
+      bestLen <= effectiveMaxSemesters,
+    exceedsJubilamento: bestLen > jubInfo.remainingSemesters,
   };
 }
 

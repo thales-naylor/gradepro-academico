@@ -772,6 +772,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const result = generateBalancedScenario(state.courses, nextSettings, {
         ...(options ?? {}),
         baseScenario: base,
+        catalogTotalPeriods: options?.catalogTotalPeriods ?? activeCatalog.totalPeriods,
         classOffers: state.classOffers,
         blockedSlots: nextSettings.blockedSlots ?? [],
         scenarioName:
@@ -859,7 +860,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         8000
       );
     },
-    [state.courses, state.classOffers, state.settings, activeScenario, pushToast, dismissToast]
+    [state.courses, state.classOffers, state.settings, activeCatalog.totalPeriods, activeScenario, pushToast, dismissToast]
   );
 
   const createAutoBalancedScenario = useCallback(
