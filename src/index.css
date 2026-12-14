@@ -11,6 +11,206 @@
   }
 }
 
+/* ============================================================================
+   MULTI-THEME PALETTES (4 Themes × Light & Dark Modes)
+   Overrides Tailwind v4 color tokens cleanly across the entire application.
+   ============================================================================ */
+
+/* 2. ACADÊMICO — Sóbrio, papel creme/pergaminho (Claro) & biblioteca carvão (Escuro) + Azul Marinho */
+html[data-theme="academico"] {
+  --color-white: #fdfbf6;
+  --color-zinc-50: #f5f0e6;
+  --color-zinc-100: #ece5d8;
+  --color-zinc-200: #ded5c5;
+  --color-zinc-300: #c8bca7;
+  --color-zinc-400: #8c8172;
+  --color-zinc-500: #6b6154;
+  --color-zinc-600: #51493f;
+  --color-zinc-700: #3d362e;
+  --color-zinc-800: #2b2620;
+  --color-zinc-900: #1e1b17;
+  --color-zinc-950: #141210;
+
+  /* Sóbrio Azul Marinho Universitário */
+  --color-indigo-50: #eef3f9;
+  --color-indigo-100: #d9e4f1;
+  --color-indigo-200: #b7cde4;
+  --color-indigo-300: #88aed4;
+  --color-indigo-400: #5a85b8;
+  --color-indigo-500: #355e91;
+  --color-indigo-600: #23426c;
+  --color-indigo-700: #1b3457;
+  --color-indigo-800: #162944;
+  --color-indigo-900: #112036;
+  --color-indigo-950: #0b1524;
+
+  /* Estados levemente dessaturados / clássicos */
+  --color-emerald-500: #2d7a5e;
+  --color-emerald-600: #23624b;
+  --color-emerald-700: #1c4f3c;
+  --color-amber-500: #b87a24;
+  --color-amber-600: #99631a;
+  --color-rose-500: #a83c48;
+  --color-rose-600: #8c2e39;
+}
+
+html.dark[data-theme="academico"] {
+  --color-white: #f7f3ea;
+  --color-zinc-50: #f2ede3;
+  --color-zinc-100: #e8e1d5;
+  --color-zinc-200: #d4cab9;
+  --color-zinc-300: #b8ac98;
+  --color-zinc-400: #998e7c;
+  --color-zinc-500: #7a7061;
+  --color-zinc-600: #5b5347;
+  --color-zinc-700: #3e372f;
+  --color-zinc-800: #2c2722;
+  --color-zinc-900: #1d1a17;
+  --color-zinc-950: #141210;
+
+  --color-indigo-300: #9ec0e6;
+  --color-indigo-400: #7aa3d1;
+  --color-indigo-500: #5a82b5;
+  --color-indigo-600: #3f6699;
+  --color-indigo-700: #2e4f7a;
+
+  --color-emerald-400: #5fa88a;
+  --color-emerald-500: #468f72;
+  --color-amber-400: #d9a452;
+  --color-amber-500: #c28a38;
+  --color-rose-400: #d4727c;
+  --color-rose-500: #ba5560;
+}
+
+/* 3. PASTEL — Suave, névoa lavanda (Claro) & crepúsculo fosco (Escuro) */
+html[data-theme="pastel"] {
+  --color-white: #fdfcff;
+  --color-zinc-50: #f7f4fb;
+  --color-zinc-100: #efeaf6;
+  --color-zinc-200: #e3dbf0;
+  --color-zinc-300: #cfc4e3;
+  --color-zinc-400: #8e83a6;
+  --color-zinc-500: #6f6487;
+  --color-zinc-600: #554b6b;
+  --color-zinc-700: #403854;
+  --color-zinc-800: #2e283d;
+  --color-zinc-900: #211d2c;
+  --color-zinc-950: #171420;
+
+  /* Lavanda / Ameixa Pastel */
+  --color-indigo-50: #f5f2fc;
+  --color-indigo-100: #eae4f8;
+  --color-indigo-200: #d5c9f1;
+  --color-indigo-300: #baa6e6;
+  --color-indigo-400: #9d85d9;
+  --color-indigo-500: #866dc9;
+  --color-indigo-600: #7058b3;
+  --color-indigo-700: #5c4699;
+  --color-indigo-800: #4a387d;
+  --color-indigo-900: #3a2c63;
+
+  /* Estados pastéis suaves */
+  --color-emerald-500: #5eb89a;
+  --color-emerald-600: #489c80;
+  --color-emerald-700: #387d66;
+  --color-sky-500: #6aa9d9;
+  --color-sky-600: #5190c2;
+  --color-amber-500: #dca354;
+  --color-amber-600: #bf8739;
+  --color-orange-500: #de8a68;
+  --color-rose-500: #d9758d;
+  --color-rose-600: #bf5a73;
+}
+
+html.dark[data-theme="pastel"] {
+  --color-white: #f9f6ff;
+  --color-zinc-50: #f3effa;
+  --color-zinc-100: #e8e1f5;
+  --color-zinc-200: #d4c9e8;
+  --color-zinc-300: #b8aad1;
+  --color-zinc-400: #9b8eb5;
+  --color-zinc-500: #7d7196;
+  --color-zinc-600: #5e5475;
+  --color-zinc-700: #433b57;
+  --color-zinc-800: #312c42;
+  --color-zinc-900: #211e2d;
+  --color-zinc-950: #171520;
+
+  --color-indigo-200: #dfd5fa;
+  --color-indigo-300: #c6b6f2;
+  --color-indigo-400: #ae9ae8;
+  --color-indigo-500: #9780db;
+  --color-indigo-600: #7f67c4;
+  --color-indigo-700: #6852a8;
+
+  --color-emerald-300: #a5e0cb;
+  --color-emerald-400: #80ccb2;
+  --color-emerald-500: #62b398;
+  --color-sky-400: #8fc5eb;
+  --color-amber-400: #ebbd78;
+  --color-rose-400: #eb9bb0;
+  --color-rose-500: #d67c94;
+}
+
+/* 4. BOTÂNICO — Verde Sálvia & Floresta calma (Claro & Escuro) */
+html[data-theme="botanico"] {
+  --color-white: #fbfdfb;
+  --color-zinc-50: #f3f7f4;
+  --color-zinc-100: #e8efe9;
+  --color-zinc-200: #dae4dd;
+  --color-zinc-300: #c2d1c7;
+  --color-zinc-400: #7a8f81;
+  --color-zinc-500: #5d7063;
+  --color-zinc-600: #45564b;
+  --color-zinc-700: #324037;
+  --color-zinc-800: #222e27;
+  --color-zinc-900: #16201b;
+  --color-zinc-950: #0f1613;
+
+  /* Verde Floresta / Sálvia */
+  --color-indigo-50: #edf7f2;
+  --color-indigo-100: #d6ebe0;
+  --color-indigo-200: #b0d7c4;
+  --color-indigo-300: #7ebe9f;
+  --color-indigo-400: #52a17c;
+  --color-indigo-500: #398562;
+  --color-indigo-600: #2b6b4e;
+  --color-indigo-700: #22563f;
+  --color-indigo-800: #1b4532;
+  --color-indigo-900: #153627;
+
+  --color-emerald-500: #2d8a60;
+  --color-emerald-600: #23704d;
+  --color-amber-500: #c78b2e;
+  --color-rose-500: #c4545c;
+}
+
+html.dark[data-theme="botanico"] {
+  --color-white: #f4faf6;
+  --color-zinc-50: #ecf5ef;
+  --color-zinc-100: #e1ede5;
+  --color-zinc-200: #c9dbcf;
+  --color-zinc-300: #a8bfb0;
+  --color-zinc-400: #87a190;
+  --color-zinc-500: #688071;
+  --color-zinc-600: #4b6154;
+  --color-zinc-700: #33453b;
+  --color-zinc-800: #24332c;
+  --color-zinc-900: #17211d;
+  --color-zinc-950: #0f1613;
+
+  --color-indigo-200: #bce3cf;
+  --color-indigo-300: #8fd1b0;
+  --color-indigo-400: #6bbd95;
+  --color-indigo-500: #4ea37b;
+  --color-indigo-600: #398562;
+  --color-indigo-700: #2b6b4e;
+
+  --color-emerald-400: #66c293;
+  --color-amber-400: #e0b060;
+  --color-rose-400: #de7e85;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

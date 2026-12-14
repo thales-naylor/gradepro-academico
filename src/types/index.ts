@@ -116,6 +116,8 @@ export interface AutoBalanceConfig {
   targetGraduationTerm: string | null;
 }
 
+export type ThemePalette = 'moderno' | 'academico' | 'pastel' | 'botanico';
+
 export interface AppSettings {
   currentPeriod: number;
   currentSemesterLabel: string;
@@ -124,6 +126,8 @@ export interface AppSettings {
   /** Hard institutional credit ceiling per semester (e.g. UFRJ = 32 cr) */
   maxCreditsLimit?: number;
   theme: 'dark' | 'light';
+  /** Visual color palette (each supports both light and dark modes) */
+  themePalette?: ThemePalette;
   showSaturday: boolean;
   /** Whether the retractable left sidebar starts open by default (default: true) */
   sidebarDefaultOpen?: boolean;

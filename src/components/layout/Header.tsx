@@ -1,17 +1,20 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   CalendarRange,
   GitBranch,
   GraduationCap,
   Moon,
+  Palette,
   PanelLeftClose,
   PanelLeftOpen,
   Sun,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { ActiveTab } from '../../types';
+import { getThemeOption } from '../../utils/themes';
 import { AiHubModal } from './AiHubModal';
 import { CourseCatalogModal } from './CourseCatalogModal';
+import { ThemeSelector } from './ThemeSelector';
 
 const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
@@ -40,8 +43,29 @@ export const Header: React.FC = () => {
     setCatalogModalOpen,
     aiHubTab,
     closeAiHub,
-    updateSettings,
   } = useAppState();
+
+  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenuRef = useRef<HTMLDivElement | null>(null);
+  const activeThemeMeta = getThemeOption(state.settings.themePalette);
+
+  useEffect(() => {
+    if (!themeMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (themeMenuRef.current && !themeMenuRef.current.contains(e.target as Node)) {
+        setThemeMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setThemeMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [themeMenuOpen]);
 
   return (
     <>
@@ -117,7 +141,7 @@ export const Header: React.FC = () => {
               })}
             </nav>
 
-            {/* Right: Minimal Period Badge + Theme Toggle */}
+            {/* Right: Minimal Period Badge + Multi-Theme Popover */}
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
@@ -128,27 +152,39 @@ export const Header: React.FC = () => {
                 {state.settings.currentPeriod}º Per · {state.settings.currentSemesterLabel}
               </button>
 
-              <button
-                type="button"
-                onClick={() =>
-                  updateSettings({
-                    theme: state.settings.theme === 'dark' ? 'light' : 'dark',
-                  })
-                }
-                title={
-                  state.settings.theme === 'dark'
-                    ? 'Alternar para Light Mode'
-                    : 'Alternar para Dark Mode'
-                }
-                aria-label="Alternar tema"
-                className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
-              >
-                {state.settings.theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <Moon className="w-4 h-4 text-indigo-600" />
+              <div ref={themeMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setThemeMenuOpen((o) => !o)}
+                  title="Escolher tema e modo Claro/Escuro"
+                  aria-label="Selecionar tema"
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                    themeMenuOpen
+                      ? 'border-indigo-500 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+                  }`}
+                >
+                  {state.settings.theme === 'dark' ? (
+                    <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                  ) : (
+                    <Sun className="w-3.5 h-3.5 text-amber-500" />
+                  )}
+                  <span className="hidden sm:inline">{activeThemeMeta.name}</span>
+                  <Palette className="w-3.5 h-3.5 opacity-70" />
+                </button>
+
+                {themeMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-72 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl p-3.5 z-50 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        Aparência & Temas
+                      </span>
+                      <span className="text-[10px] text-zinc-400">4 estilos × Claro/Escuro</span>
+                    </div>
+                    <ThemeSelector />
+                  </div>
                 )}
-              </button>
+              </div>
             </div>
           </div>
         </div>

@@ -211,7 +211,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return catalogs.find((c) => c.id === id) ?? getCatalogById(id);
   }, [catalogs, state.catalogId]);
 
-  // Sync theme class on <html>
+  // Sync dark mode class and color theme palette on <html>
   useEffect(() => {
     const root = document.documentElement;
     if (state.settings.theme === 'dark') {
@@ -219,7 +219,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } else {
       root.classList.remove('dark');
     }
-  }, [state.settings.theme]);
+    root.setAttribute('data-theme', state.settings.themePalette ?? 'moderno');
+  }, [state.settings.theme, state.settings.themePalette]);
 
   // Persist to localStorage
   useEffect(() => {

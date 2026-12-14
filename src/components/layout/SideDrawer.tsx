@@ -5,6 +5,7 @@ import {
   Download,
   FileJson,
   FileText,
+  Palette,
   PanelLeftClose,
   RefreshCw,
   RotateCcw,
@@ -14,6 +15,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { ThemeSelector } from './ThemeSelector';
 
 /**
  * Animated retractable left sidebar:
@@ -224,7 +226,16 @@ export const SideDrawer: React.FC = () => {
               </button>
             </section>
 
-            {/* 3. Academic Settings */}
+            {/* 3. Appearance & Themes */}
+            <section className="space-y-2">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
+                <Palette className="w-3 h-3" />
+                Aparência & Temas
+              </div>
+              <ThemeSelector compact />
+            </section>
+
+            {/* 4. Academic Settings */}
             <section className="space-y-2">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
                 <Settings2 className="w-3 h-3" />
