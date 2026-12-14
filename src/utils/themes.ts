@@ -4,7 +4,7 @@ export interface ThemeOptionMeta {
   id: ThemePalette;
   name: string;
   subtitle: string;
-  /** Swatch colors for previewing Light & Dark modes [bg, surface, accent, secondary] */
+  /** Swatch colors for previewing Light & Dark modes [bg, surface, accent, border] */
   swatches: {
     light: [string, string, string, string];
     dark: [string, string, string, string];
@@ -15,7 +15,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: 'moderno',
     name: 'Moderno',
-    subtitle: 'Índigo & grafite limpo',
+    subtitle: 'Vidro, índigo e contornos',
     swatches: {
       light: ['#fafafa', '#ffffff', '#4f46e5', '#e4e4e7'],
       dark: ['#09090b', '#18181b', '#6366f1', '#27272a'],
@@ -24,28 +24,28 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
     id: 'academico',
     name: 'Acadêmico',
-    subtitle: 'Sóbrio · papel & marinho',
+    subtitle: 'Editorial · papel, serif & bordô',
     swatches: {
-      light: ['#f5f0e6', '#fdfbf6', '#23426c', '#ded5c5'],
-      dark: ['#141210', '#1d1a17', '#5a82b5', '#2c2722'],
+      light: ['#f3ede0', '#fdfbf6', '#752733', '#d8ceba'],
+      dark: ['#161310', '#211d19', '#a85461', '#363028'],
     },
   },
   {
     id: 'pastel',
     name: 'Pastel',
-    subtitle: 'Suave · lavanda & névoa',
+    subtitle: 'Opaco suave · sem contorno forte',
     swatches: {
-      light: ['#f7f4fb', '#fdfcff', '#7e6bb8', '#e6dff0'],
-      dark: ['#171520', '#211e2d', '#a794e5', '#312c42'],
+      light: ['#faf6f1', '#e4f3eb', '#7660b0', '#e8dfd6'],
+      dark: ['#1b1926', '#2e2742', '#b5a2e8', '#312d42'],
     },
   },
   {
     id: 'botanico',
     name: 'Botânico',
-    subtitle: 'Calmo · sálvia & floresta',
+    subtitle: 'Fosco calmo · linho & musgo',
     swatches: {
-      light: ['#f3f7f4', '#fbfdfb', '#2e6f54', '#dae4dd'],
-      dark: ['#0f1613', '#17211d', '#58a684', '#24332c'],
+      light: ['#eef2ed', '#f9faf8', '#2f5e41', '#d1dbd0'],
+      dark: ['#121814', '#1a231d', '#558f69', '#2b382f'],
     },
   },
 ];

@@ -12,204 +12,492 @@
 }
 
 /* ============================================================================
-   MULTI-THEME PALETTES (4 Themes × Light & Dark Modes)
-   Overrides Tailwind v4 color tokens cleanly across the entire application.
+   SHARED NON-MODERN (MATTE / SOLID) OVERRIDES
+   Removes translucent glassmorphism and harsh neon glows for Acadêmico, Pastel & Botânico.
    ============================================================================ */
+html[data-theme="academico"] header,
+html[data-theme="pastel"] header,
+html[data-theme="botanico"] header {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: var(--color-white) !important;
+}
 
-/* 2. ACADÊMICO — Sóbrio, papel creme/pergaminho (Claro) & biblioteca carvão (Escuro) + Azul Marinho */
+html.dark[data-theme="academico"] header,
+html.dark[data-theme="pastel"] header,
+html.dark[data-theme="botanico"] header {
+  background-color: var(--color-zinc-900) !important;
+}
+
+/* ============================================================================
+   2. ACADÊMICO — Editorial, Papel & Tinta (Serif + Cantos Retos + Sólido + Bordô)
+   ============================================================================ */
 html[data-theme="academico"] {
+  --radius-2xl: 6px;
+  --radius-xl: 4px;
+  --radius-lg: 3px;
+  --radius-md: 2px;
+
   --color-white: #fdfbf6;
-  --color-zinc-50: #f5f0e6;
-  --color-zinc-100: #ece5d8;
-  --color-zinc-200: #ded5c5;
-  --color-zinc-300: #c8bca7;
-  --color-zinc-400: #8c8172;
-  --color-zinc-500: #6b6154;
-  --color-zinc-600: #51493f;
-  --color-zinc-700: #3d362e;
-  --color-zinc-800: #2b2620;
-  --color-zinc-900: #1e1b17;
-  --color-zinc-950: #141210;
+  --color-zinc-50: #f3ede0;
+  --color-zinc-100: #e9e1d1;
+  --color-zinc-200: #d8ceba;
+  --color-zinc-300: #c2b59c;
+  --color-zinc-400: #877c6a;
+  --color-zinc-500: #665c4d;
+  --color-zinc-600: #4c4438;
+  --color-zinc-700: #383229;
+  --color-zinc-800: #27221c;
+  --color-zinc-900: #1d1915;
+  --color-zinc-950: #14110e;
 
-  /* Sóbrio Azul Marinho Universitário */
-  --color-indigo-50: #eef3f9;
-  --color-indigo-100: #d9e4f1;
-  --color-indigo-200: #b7cde4;
-  --color-indigo-300: #88aed4;
-  --color-indigo-400: #5a85b8;
-  --color-indigo-500: #355e91;
-  --color-indigo-600: #23426c;
-  --color-indigo-700: #1b3457;
-  --color-indigo-800: #162944;
-  --color-indigo-900: #112036;
-  --color-indigo-950: #0b1524;
+  /* Bordô Universitário Clássico */
+  --color-indigo-50: #fbf2f3;
+  --color-indigo-100: #f4dfe2;
+  --color-indigo-200: #e7bfc5;
+  --color-indigo-300: #d1939c;
+  --color-indigo-400: #b2636f;
+  --color-indigo-500: #913d49;
+  --color-indigo-600: #752733;
+  --color-indigo-700: #5d1d27;
+  --color-indigo-800: #4a171f;
+  --color-indigo-900: #3a1218;
 
-  /* Estados levemente dessaturados / clássicos */
-  --color-emerald-500: #2d7a5e;
-  --color-emerald-600: #23624b;
-  --color-emerald-700: #1c4f3c;
-  --color-amber-500: #b87a24;
-  --color-amber-600: #99631a;
-  --color-rose-500: #a83c48;
-  --color-rose-600: #8c2e39;
+  /* Tintas clássicas foscas */
+  --color-emerald-500: #356953;
+  --color-emerald-600: #295442;
+  --color-emerald-700: #214435;
+  --color-sky-500: #2f5a7a;
+  --color-sky-600: #244863;
+  --color-amber-500: #9c6b27;
+  --color-amber-600: #80561d;
+  --color-amber-700: #694516;
+  --color-orange-500: #a65732;
+  --color-rose-500: #9e353f;
+  --color-rose-600: #822831;
 }
 
+html[data-theme="academico"] h1,
+html[data-theme="academico"] h2,
+html[data-theme="academico"] h3,
+html[data-theme="academico"] header .text-sm.font-semibold {
+  font-family: Georgia, 'Times New Roman', Cambria, serif;
+  letter-spacing: -0.01em;
+}
+
+/* Acadêmico Light: Solid paper index cards with crisp 3px left status bar (no neon ring!) */
+html[data-theme="academico"] .gp-course-card {
+  background-color: #fdfbf6 !important;
+  border-color: #d6ccb8 !important;
+  border-left-width: 3px !important;
+  box-shadow: 0 1px 2px rgba(45, 35, 20, 0.05) !important;
+}
+html[data-theme="academico"] .gp-course-card[data-state="concluida"] {
+  background-color: #f3f6f1 !important;
+  border-left-color: #356953 !important;
+}
+html[data-theme="academico"] .gp-course-card[data-state="cursando"] {
+  background-color: #f1f4f8 !important;
+  border-left-color: #2f5a7a !important;
+}
+html[data-theme="academico"] .gp-course-card[data-state="planejada"] {
+  background-color: #faf3f4 !important;
+  border-left-color: #752733 !important;
+}
+html[data-theme="academico"] .gp-course-card[data-state="liberada"] {
+  background-color: #fdfbf6 !important;
+  border-left-color: #877c6a !important;
+}
+html[data-theme="academico"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #efe9dc !important;
+  border-left-color: #c2b59c !important;
+  opacity: 0.78;
+}
+html[data-theme="academico"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: inset 0 2px 0 0 #9c6b27, 0 1px 2px rgba(45, 35, 20, 0.06) !important;
+}
+
+/* Acadêmico Light: Solid matte calendar blocks */
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"] {
+  border-left-width: 3px !important;
+  border-color: #cfc4b0 !important;
+  color: #241f19 !important;
+}
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #efe6e8 !important; border-left-color: #752733 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #e6eee9 !important; border-left-color: #2f614c !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #e5ecf3 !important; border-left-color: #2c5270 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #f3ecd9 !important; border-left-color: #966622 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #ece6f0 !important; border-left-color: #5b4573 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #e4eeed !important; border-left-color: #2c6662 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #f2e7e2 !important; border-left-color: #964e34 !important; }
+html[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #eaece4 !important; border-left-color: #596938 !important; }
+
+/* Acadêmico Dark: Warm charcoal library / matte dark paper + terracotta/burgundy */
 html.dark[data-theme="academico"] {
-  --color-white: #f7f3ea;
-  --color-zinc-50: #f2ede3;
-  --color-zinc-100: #e8e1d5;
-  --color-zinc-200: #d4cab9;
-  --color-zinc-300: #b8ac98;
-  --color-zinc-400: #998e7c;
-  --color-zinc-500: #7a7061;
-  --color-zinc-600: #5b5347;
-  --color-zinc-700: #3e372f;
-  --color-zinc-800: #2c2722;
-  --color-zinc-900: #1d1a17;
-  --color-zinc-950: #141210;
+  --color-white: #f2ece0;
+  --color-zinc-50: #eee8dc;
+  --color-zinc-100: #e3dbcc;
+  --color-zinc-200: #cfc4b2;
+  --color-zinc-300: #b3a691;
+  --color-zinc-400: #948774;
+  --color-zinc-500: #756958;
+  --color-zinc-600: #594f42;
+  --color-zinc-700: #3d362d;
+  --color-zinc-800: #2e2923;
+  --color-zinc-900: #211d19;
+  --color-zinc-950: #161310;
 
-  --color-indigo-300: #9ec0e6;
-  --color-indigo-400: #7aa3d1;
-  --color-indigo-500: #5a82b5;
-  --color-indigo-600: #3f6699;
-  --color-indigo-700: #2e4f7a;
+  --color-indigo-200: #ebccd0;
+  --color-indigo-300: #dba3ab;
+  --color-indigo-400: #c77d88;
+  --color-indigo-500: #a85461;
+  --color-indigo-600: #8c3c48;
+  --color-indigo-700: #702d38;
 
-  --color-emerald-400: #5fa88a;
-  --color-emerald-500: #468f72;
-  --color-amber-400: #d9a452;
-  --color-amber-500: #c28a38;
-  --color-rose-400: #d4727c;
-  --color-rose-500: #ba5560;
+  --color-emerald-400: #6da38a;
+  --color-sky-400: #76a1c2;
+  --color-amber-400: #cfa059;
+  --color-rose-400: #cf767f;
 }
 
-/* 3. PASTEL — Suave, névoa lavanda (Claro) & crepúsculo fosco (Escuro) */
+html.dark[data-theme="academico"] .gp-course-card {
+  background-color: #211d19 !important;
+  border-color: #363028 !important;
+  border-left-width: 3px !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-state="concluida"] {
+  background-color: #1e2621 !important;
+  border-left-color: #5a8f76 !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-state="cursando"] {
+  background-color: #1d232a !important;
+  border-left-color: #5c89ab !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-state="planejada"] {
+  background-color: #291f21 !important;
+  border-left-color: #a85461 !important;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #1b1815 !important;
+  border-left-color: #4a4238 !important;
+  opacity: 0.72;
+}
+html.dark[data-theme="academico"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: inset 0 2px 0 0 #cfa059 !important;
+}
+
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"] {
+  border-left-width: 3px !important;
+  border-color: #3b342c !important;
+  color: #ede6da !important;
+}
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #302124 !important; border-left-color: #b5606d !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #1f2b25 !important; border-left-color: #5d947b !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #1e2730 !important; border-left-color: #5e8aad !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #2e271c !important; border-left-color: #ba8f4a !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #282230 !important; border-left-color: #8c72ad !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #1e2b2b !important; border-left-color: #599490 !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #2f231e !important; border-left-color: #b87354 !important; }
+html.dark[data-theme="academico"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #25291f !important; border-left-color: #859958 !important; }
+
+/* ============================================================================
+   3. PASTEL — Caderno de Estudos (Cores Pastéis Opacas & Suaves, Sem Contorno Forte)
+   ============================================================================ */
 html[data-theme="pastel"] {
-  --color-white: #fdfcff;
-  --color-zinc-50: #f7f4fb;
-  --color-zinc-100: #efeaf6;
-  --color-zinc-200: #e3dbf0;
-  --color-zinc-300: #cfc4e3;
-  --color-zinc-400: #8e83a6;
-  --color-zinc-500: #6f6487;
-  --color-zinc-600: #554b6b;
-  --color-zinc-700: #403854;
-  --color-zinc-800: #2e283d;
-  --color-zinc-900: #211d2c;
-  --color-zinc-950: #171420;
+  --radius-2xl: 18px;
+  --radius-xl: 14px;
+  --radius-lg: 11px;
 
-  /* Lavanda / Ameixa Pastel */
-  --color-indigo-50: #f5f2fc;
-  --color-indigo-100: #eae4f8;
-  --color-indigo-200: #d5c9f1;
-  --color-indigo-300: #baa6e6;
-  --color-indigo-400: #9d85d9;
-  --color-indigo-500: #866dc9;
-  --color-indigo-600: #7058b3;
-  --color-indigo-700: #5c4699;
-  --color-indigo-800: #4a387d;
-  --color-indigo-900: #3a2c63;
+  --color-white: #ffffff;
+  --color-zinc-50: #faf6f1;
+  --color-zinc-100: #f3ece4;
+  --color-zinc-200: #e8dfd6;
+  --color-zinc-300: #d6cabf;
+  --color-zinc-400: #91847b;
+  --color-zinc-500: #70645c;
+  --color-zinc-600: #544a44;
+  --color-zinc-700: #3d3530;
+  --color-zinc-800: #2d2724;
+  --color-zinc-900: #221d1b;
+  --color-zinc-950: #181413;
 
-  /* Estados pastéis suaves */
-  --color-emerald-500: #5eb89a;
-  --color-emerald-600: #489c80;
-  --color-emerald-700: #387d66;
-  --color-sky-500: #6aa9d9;
-  --color-sky-600: #5190c2;
-  --color-amber-500: #dca354;
-  --color-amber-600: #bf8739;
-  --color-orange-500: #de8a68;
-  --color-rose-500: #d9758d;
-  --color-rose-600: #bf5a73;
+  /* Lavanda & Terracota Pastel Suave */
+  --color-indigo-50: #f6f3fc;
+  --color-indigo-100: #ece6f9;
+  --color-indigo-200: #dbd0f2;
+  --color-indigo-300: #c1b1e6;
+  --color-indigo-400: #a490d6;
+  --color-indigo-500: #8c76c4;
+  --color-indigo-600: #7660b0;
+  --color-indigo-700: #624e96;
+
+  --color-emerald-500: #66b396;
+  --color-emerald-600: #4f997d;
+  --color-emerald-700: #3f7d65;
+  --color-sky-500: #72a9d4;
+  --color-sky-600: #598fb8;
+  --color-amber-500: #dba55c;
+  --color-amber-600: #bd8840;
+  --color-orange-500: #de9071;
+  --color-rose-500: #d97e91;
+  --color-rose-600: #bd6477;
 }
 
+/* Pastel Light: Soft opaque milky pastel cards, almost borderless, zero harsh rings */
+html[data-theme="pastel"] .gp-course-card {
+  border-color: transparent !important;
+  box-shadow: 0 2px 6px rgba(90, 72, 60, 0.06) !important;
+}
+html[data-theme="pastel"] .gp-course-card[data-state="concluida"] {
+  background-color: #e4f3eb !important;
+}
+html[data-theme="pastel"] .gp-course-card[data-state="cursando"] {
+  background-color: #e4effa !important;
+}
+html[data-theme="pastel"] .gp-course-card[data-state="planejada"] {
+  background-color: #eee8fa !important;
+}
+html[data-theme="pastel"] .gp-course-card[data-state="liberada"] {
+  background-color: #ffffff !important;
+  border-color: #ebe2d8 !important;
+}
+html[data-theme="pastel"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #f3ede6 !important;
+  opacity: 0.78;
+}
+html[data-theme="pastel"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 0 0 1.5px #e6c28a, 0 2px 6px rgba(90, 72, 60, 0.06) !important;
+}
+
+/* Pastel Light: Opaque pastel calendar blocks */
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"] {
+  border-color: rgba(0, 0, 0, 0.05) !important;
+  color: #362f2c !important;
+}
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #ebe4fa !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #dff2e8 !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #dfeefb !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #fbf0d9 !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #fae4ec !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #def2f0 !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #fce7dc !important; }
+html[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #eaf3dd !important; }
+
+/* Pastel Dark: Catppuccin Mocha / Crepúsculo Fosco (matte soft dusk, no neon!) */
 html.dark[data-theme="pastel"] {
-  --color-white: #f9f6ff;
-  --color-zinc-50: #f3effa;
-  --color-zinc-100: #e8e1f5;
-  --color-zinc-200: #d4c9e8;
-  --color-zinc-300: #b8aad1;
-  --color-zinc-400: #9b8eb5;
-  --color-zinc-500: #7d7196;
-  --color-zinc-600: #5e5475;
-  --color-zinc-700: #433b57;
-  --color-zinc-800: #312c42;
-  --color-zinc-900: #211e2d;
-  --color-zinc-950: #171520;
+  --color-white: #f5f2fc;
+  --color-zinc-50: #eeeaf7;
+  --color-zinc-100: #e2dcf0;
+  --color-zinc-200: #cbc2de;
+  --color-zinc-300: #b0a6c7;
+  --color-zinc-400: #9389ab;
+  --color-zinc-500: #776e8f;
+  --color-zinc-600: #5c5473;
+  --color-zinc-700: #423c57;
+  --color-zinc-800: #312d42;
+  --color-zinc-900: #252233;
+  --color-zinc-950: #1b1926;
 
-  --color-indigo-200: #dfd5fa;
-  --color-indigo-300: #c6b6f2;
-  --color-indigo-400: #ae9ae8;
-  --color-indigo-500: #9780db;
-  --color-indigo-600: #7f67c4;
-  --color-indigo-700: #6852a8;
+  --color-indigo-200: #e2d8fc;
+  --color-indigo-300: #cbbcf2;
+  --color-indigo-400: #b5a2e8;
+  --color-indigo-500: #9e88d9;
+  --color-indigo-600: #846ec2;
+  --color-indigo-700: #6d58a8;
 
-  --color-emerald-300: #a5e0cb;
-  --color-emerald-400: #80ccb2;
-  --color-emerald-500: #62b398;
-  --color-sky-400: #8fc5eb;
-  --color-amber-400: #ebbd78;
-  --color-rose-400: #eb9bb0;
-  --color-rose-500: #d67c94;
+  --color-emerald-300: #b2e6d0;
+  --color-emerald-400: #8fd4b8;
+  --color-sky-400: #96c7e8;
+  --color-amber-400: #edc587;
+  --color-rose-400: #eba0b2;
 }
 
-/* 4. BOTÂNICO — Verde Sálvia & Floresta calma (Claro & Escuro) */
+html.dark[data-theme="pastel"] .gp-course-card {
+  border-color: transparent !important;
+  box-shadow: 0 2px 6px rgba(10, 8, 18, 0.22) !important;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-state="concluida"] {
+  background-color: #243630 !important;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-state="cursando"] {
+  background-color: #233040 !important;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-state="planejada"] {
+  background-color: #2e2742 !important;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-state="liberada"] {
+  background-color: #2a273a !important;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #211f2e !important;
+  opacity: 0.72;
+}
+html.dark[data-theme="pastel"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  box-shadow: 0 0 0 1.5px rgba(237, 197, 135, 0.55) !important;
+}
+
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"] {
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  color: #edeaf7 !important;
+}
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #362e4d !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #263b34 !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #253547 !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #3d3426 !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #402c38 !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #243a3a !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #42302a !important; }
+html.dark[data-theme="pastel"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #2f3b28 !important; }
+
+/* ============================================================================
+   4. BOTÂNICO — Fosco, Calmo & Natural (Linho & Verde Musgo / Pinho Escuro)
+   ============================================================================ */
 html[data-theme="botanico"] {
-  --color-white: #fbfdfb;
-  --color-zinc-50: #f3f7f4;
-  --color-zinc-100: #e8efe9;
-  --color-zinc-200: #dae4dd;
-  --color-zinc-300: #c2d1c7;
-  --color-zinc-400: #7a8f81;
-  --color-zinc-500: #5d7063;
-  --color-zinc-600: #45564b;
-  --color-zinc-700: #324037;
-  --color-zinc-800: #222e27;
-  --color-zinc-900: #16201b;
-  --color-zinc-950: #0f1613;
+  --radius-2xl: 10px;
+  --radius-xl: 8px;
+  --radius-lg: 6px;
 
-  /* Verde Floresta / Sálvia */
-  --color-indigo-50: #edf7f2;
-  --color-indigo-100: #d6ebe0;
-  --color-indigo-200: #b0d7c4;
-  --color-indigo-300: #7ebe9f;
-  --color-indigo-400: #52a17c;
-  --color-indigo-500: #398562;
-  --color-indigo-600: #2b6b4e;
-  --color-indigo-700: #22563f;
-  --color-indigo-800: #1b4532;
-  --color-indigo-900: #153627;
+  --color-white: #f9faf8;
+  --color-zinc-50: #eef2ed;
+  --color-zinc-100: #e3e9e2;
+  --color-zinc-200: #d1dbd0;
+  --color-zinc-300: #b8c6b7;
+  --color-zinc-400: #738275;
+  --color-zinc-500: #566458;
+  --color-zinc-600: #3f4b41;
+  --color-zinc-700: #2e3830;
+  --color-zinc-800: #1f2721;
+  --color-zinc-900: #151b17;
+  --color-zinc-950: #0e1310;
 
-  --color-emerald-500: #2d8a60;
-  --color-emerald-600: #23704d;
-  --color-amber-500: #c78b2e;
-  --color-rose-500: #c4545c;
+  /* Verde Musgo / Floresta Sóbrio */
+  --color-indigo-50: #edf4ef;
+  --color-indigo-100: #d9e7dd;
+  --color-indigo-200: #b7d1bf;
+  --color-indigo-300: #8cb599;
+  --color-indigo-400: #609472;
+  --color-indigo-500: #437856;
+  --color-indigo-600: #2f5e41;
+  --color-indigo-700: #244a33;
+  --color-indigo-800: #1c3a28;
+  --color-indigo-900: #152c1e;
+
+  --color-emerald-500: #3b7a57;
+  --color-emerald-600: #2e6346;
+  --color-sky-500: #447785;
+  --color-amber-500: #a87b32;
+  --color-rose-500: #ad5358;
 }
+
+html[data-theme="botanico"] .gp-course-card {
+  background-color: #f9faf8 !important;
+  border-color: #cfd9ce !important;
+  box-shadow: none !important;
+}
+html[data-theme="botanico"] .gp-course-card[data-state="concluida"] {
+  background-color: #e6efe8 !important;
+  border-color: #b7ccb9 !important;
+}
+html[data-theme="botanico"] .gp-course-card[data-state="cursando"] {
+  background-color: #e6eff0 !important;
+  border-color: #b5cbd0 !important;
+}
+html[data-theme="botanico"] .gp-course-card[data-state="planejada"] {
+  background-color: #edf1eb !important;
+  border-color: #b9c9b8 !important;
+}
+html[data-theme="botanico"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #e9eee8 !important;
+  opacity: 0.72;
+}
+html[data-theme="botanico"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  border-left-width: 3px !important;
+  border-left-color: #a87b32 !important;
+}
+
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"] {
+  border-color: #c7d2c6 !important;
+  color: #1d2620 !important;
+}
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #ddeae0 !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #dce9ec !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #ebe6d8 !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #e5e8db !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #e8e2e6 !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #dce8e5 !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #ede2dc !important; }
+html[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #e2e8df !important; }
 
 html.dark[data-theme="botanico"] {
-  --color-white: #f4faf6;
-  --color-zinc-50: #ecf5ef;
-  --color-zinc-100: #e1ede5;
-  --color-zinc-200: #c9dbcf;
-  --color-zinc-300: #a8bfb0;
-  --color-zinc-400: #87a190;
-  --color-zinc-500: #688071;
-  --color-zinc-600: #4b6154;
-  --color-zinc-700: #33453b;
-  --color-zinc-800: #24332c;
-  --color-zinc-900: #17211d;
-  --color-zinc-950: #0f1613;
+  --color-white: #eef4ef;
+  --color-zinc-50: #e5eee7;
+  --color-zinc-100: #d8e3da;
+  --color-zinc-200: #c0cfc3;
+  --color-zinc-300: #9eb0a2;
+  --color-zinc-400: #7f9484;
+  --color-zinc-500: #637868;
+  --color-zinc-600: #495c4e;
+  --color-zinc-700: #334237;
+  --color-zinc-800: #243028;
+  --color-zinc-900: #1a231d;
+  --color-zinc-950: #121814;
 
-  --color-indigo-200: #bce3cf;
-  --color-indigo-300: #8fd1b0;
-  --color-indigo-400: #6bbd95;
-  --color-indigo-500: #4ea37b;
-  --color-indigo-600: #398562;
-  --color-indigo-700: #2b6b4e;
+  --color-indigo-200: #c0dec9;
+  --color-indigo-300: #95c4a5;
+  --color-indigo-400: #71ab85;
+  --color-indigo-500: #558f69;
+  --color-indigo-600: #3d7350;
+  --color-indigo-700: #2f5c3f;
 
-  --color-emerald-400: #66c293;
-  --color-amber-400: #e0b060;
-  --color-rose-400: #de7e85;
+  --color-emerald-400: #73b38c;
+  --color-sky-400: #78aebc;
+  --color-amber-400: #cfa35d;
+  --color-rose-400: #cf7d82;
 }
+
+html.dark[data-theme="botanico"] .gp-course-card {
+  background-color: #1a231d !important;
+  border-color: #2b382f !important;
+}
+html.dark[data-theme="botanico"] .gp-course-card[data-state="concluida"] {
+  background-color: #1d2d23 !important;
+  border-color: #34523f !important;
+}
+html.dark[data-theme="botanico"] .gp-course-card[data-state="cursando"] {
+  background-color: #1b2a2e !important;
+  border-color: #324f57 !important;
+}
+html.dark[data-theme="botanico"] .gp-course-card[data-state="planejada"] {
+  background-color: #1e2821 !important;
+  border-color: #3a4f40 !important;
+}
+html.dark[data-theme="botanico"] .gp-course-card[data-state="bloqueada"] {
+  background-color: #161d18 !important;
+  opacity: 0.7;
+}
+html.dark[data-theme="botanico"] .gp-course-card[data-critical="true"][data-hover-role="none"] {
+  --tw-ring-shadow: 0 0 #0000 !important;
+  border-left-width: 3px !important;
+  border-left-color: #cfa35d !important;
+}
+
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"] {
+  border-color: #324237 !important;
+  color: #e3ece5 !important;
+}
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="0"] { background-color: #22362a !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="1"] { background-color: #203338 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="2"] { background-color: #332e22 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="3"] { background-color: #2a3322 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="4"] { background-color: #2f2830 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="5"] { background-color: #203330 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="6"] { background-color: #362924 !important; }
+html.dark[data-theme="botanico"] .gp-cal-block[data-conflict="false"][data-color-idx="7"] { background-color: #263327 !important; }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;

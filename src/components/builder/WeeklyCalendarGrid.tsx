@@ -284,6 +284,8 @@ export const WeeklyCalendarGrid: React.FC<WeeklyCalendarGridProps> = ({
                     return (
                       <div
                         key={block.key}
+                        data-color-idx={block.colorIndex % 8}
+                        data-conflict={block.isConflicting ? 'true' : 'false'}
                         title={`${block.courseCode} — ${block.courseName} (${block.offerName}) · ${formatMinutes(
                           block.slot.startMinutes
                         )}–${formatMinutes(block.slot.endMinutes)}`}
@@ -293,7 +295,7 @@ export const WeeklyCalendarGrid: React.FC<WeeklyCalendarGridProps> = ({
                           left: `calc(${leftPct}% + 3px)`,
                           width: `calc(${widthPct}% - 6px)`,
                         }}
-                        className={`absolute rounded-lg border px-2 py-1 overflow-hidden z-20 transition-all ${
+                        className={`gp-cal-block absolute rounded-lg border px-2 py-1 overflow-hidden z-20 transition-all ${
                           block.isConflicting
                             ? 'bg-rose-500/20 border-rose-500 text-rose-950 dark:text-rose-100 ring-1 ring-rose-500/50'
                             : `${theme.bg} ${theme.border} ${theme.text}`

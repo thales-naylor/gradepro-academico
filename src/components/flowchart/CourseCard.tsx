@@ -110,11 +110,14 @@ export const CourseCard: React.FC<CourseCardProps> = ({
 
   return (
     <div
+      data-state={visualState}
+      data-critical={highlightCritical && isCritical ? 'true' : 'false'}
+      data-hover-role={hoverRole}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       onClick={onClickCycleStatus}
       title={tooltipText}
-      className={`group relative rounded-xl border p-2.5 transition-all duration-150 cursor-pointer select-none ${containerStyle} ${ringClass}`}
+      className={`gp-course-card group relative rounded-xl border p-2.5 transition-all duration-150 cursor-pointer select-none ${containerStyle} ${ringClass}`}
     >
       {/* Top row: Code + Status/Planned Badge + Quick Hover Actions */}
       <div className="flex items-center justify-between gap-1">
