@@ -12,6 +12,7 @@ import type {
   ActiveTab,
   AppSettings,
   AppState,
+  AutoBalanceConfig,
   BlockedSlot,
   ClassOffer,
   Course,
@@ -123,7 +124,10 @@ interface AppStateContextValue {
   duplicateScenario: (scenarioId: string) => void;
   renameScenario: (scenarioId: string, newName: string) => void;
   deleteScenario: (scenarioId: string) => void;
-  createAutoBalancedScenario: () => void;
+  createAutoBalancedScenario: (
+    customConfig?: Partial<AutoBalanceConfig>,
+    scenarioName?: string
+  ) => void;
   addSemester: () => void;
   removeSemester: (semesterId: string) => void;
   addCourseToSemester: (semesterId: string, courseCode: string, classOfferId?: string | null) => void;
@@ -659,30 +663,54 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [pushToast]
   );
 
-  const createAutoBalancedScenario = useCallback(() => {
-    const result = generateBalancedScenario(state.courses, state.settings, {
-      classOffers: state.classOffers,
-      respectSchedules: true,
-      scenarioName: `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
-        hour: '2-digit',
-        minute: '2-digit',
-      })})`,
-    });
-    setState((prev) => ({
-      ...prev,
-      scenarios: [...prev.scenarios, result.scenario],
-      activeScenarioId: result.scenario.id,
-    }));
-    setLastPostponeImpact(null);
-    pushToast({
-      title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
-      description:
-        result.unscheduledCodes.length > 0
-          ? `${result.scheduledCount} alocadas (${result.assignedOffersCount} turmas sem choque); ${result.unscheduledCodes.length} com pré-req bloqueado.`
-          : `${result.scheduledCount} matérias distribuídas equilibrando ★ com ${result.assignedOffersCount} turma(s) sem choque.`,
-      tone: result.unscheduledCodes.length > 0 ? 'warning' : 'success',
-    });
-  }, [state.courses, state.classOffers, state.settings, pushToast]);
+  const createAutoBalancedScenario = useCallback(
+    (customConfig?: Partial<AutoBalanceConfig>, scenarioName?: string) => {
+      const nextSettings: AppSettings = customConfig
+        ? {
+            ...state.settings,
+            autoBalanceConfig: {
+              ...(state.settings.autoBalanceConfig ?? {}),
+              ...customConfig,
+            },
+          }
+        : state.settings;
+
+      const result = generateBalancedScenario(state.courses, nextSettings, {
+        ...(customConfig ?? {}),
+        classOffers: state.classOffers,
+        scenarioName:
+          scenarioName?.trim() ||
+          `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit',
+          })})`,
+      });
+      setState((prev) => ({
+        ...prev,
+        settings: customConfig
+          ? {
+              ...prev.settings,
+              autoBalanceConfig: {
+                ...(prev.settings.autoBalanceConfig ?? {}),
+                ...customConfig,
+              },
+            }
+          : prev.settings,
+        scenarios: [...prev.scenarios, result.scenario],
+        activeScenarioId: result.scenario.id,
+      }));
+      setLastPostponeImpact(null);
+      pushToast({
+        title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
+        description:
+          result.unscheduledCodes.length > 0
+            ? `${result.scheduledCount} alocadas (${result.assignedOffersCount} turmas sem choque); ${result.unscheduledCodes.length} com pré-req bloqueado.`
+            : `${result.scheduledCount} matérias distribuídas equilibrando ★ com ${result.assignedOffersCount} turma(s) sem choque.`,
+        tone: result.unscheduledCodes.length > 0 ? 'warning' : 'success',
+      });
+    },
+    [state.courses, state.classOffers, state.settings, pushToast]
+  );
 
   const duplicateScenario = useCallback(
     (scenarioId: string) => {

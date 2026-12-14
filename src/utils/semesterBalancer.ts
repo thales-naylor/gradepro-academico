@@ -1,4 +1,11 @@
-import type { AppSettings, ClassOffer, Course, PlannedSemester, Scenario } from '../types';
+import type {
+  AppSettings,
+  AutoBalanceConfig,
+  ClassOffer,
+  Course,
+  PlannedSemester,
+  Scenario,
+} from '../types';
 import { computeCriticalPath, getUnlockCounts } from './dependencyGraph';
 import {
   computeScheduleMetrics,
@@ -7,17 +14,9 @@ import {
 } from './scheduleSolver';
 import { nextTermCode, uid } from './semesterUtils';
 
-export interface AutoBalanceOptions {
-  maxCreditsPerSemester?: number;
-  maxCoursesPerSemester?: number;
-  targetDifficultyPerSemester?: number;
+export interface AutoBalanceOptions extends Partial<AutoBalanceConfig> {
   scenarioName?: string;
   classOffers?: ClassOffer[];
-  /**
-   * When true (default when classOffers are provided), guarantees zero schedule conflicts
-   * among courses that have active class offers in each semester and auto-assigns valid offers.
-   */
-  respectSchedules?: boolean;
 }
 
 export interface AutoBalanceResult {
@@ -27,6 +26,28 @@ export interface AutoBalanceResult {
   semesterDifficultyTotals: number[];
   assignedOffersCount: number;
   scheduleAware: boolean;
+  effectiveTargetDifficulty: number;
+  resolvedConfig: AutoBalanceConfig;
+}
+
+export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceConfig {
+  const saved = settings.autoBalanceConfig ?? {};
+  return {
+    maxCreditsPerSemester: saved.maxCreditsPerSemester ?? settings.maxCreditsWarning,
+    maxCoursesPerSemester: saved.maxCoursesPerSemester ?? 6,
+    targetDifficultyPerSemester:
+      saved.targetDifficultyPerSemester === undefined
+        ? null
+        : saved.targetDifficultyPerSemester,
+    hardCourseThreshold: saved.hardCourseThreshold ?? 4,
+    maxHardCoursesPerSemester:
+      saved.maxHardCoursesPerSemester === undefined ? 2 : saved.maxHardCoursesPerSemester,
+    avoidPairs: Array.isArray(saved.avoidPairs) ? saved.avoidPairs : [],
+    prioritizeCriticalPath: saved.prioritizeCriticalPath ?? true,
+    lowPriorityNoUnlock: saved.lowPriorityNoUnlock ?? true,
+    respectRecommendedOrder: saved.respectRecommendedOrder ?? 'medium',
+    respectSchedules: saved.respectSchedules ?? true,
+  };
 }
 
 /**
@@ -61,7 +82,6 @@ export function findConflictFreeAssignment(
 
     if (idx === withOffers.length) {
       const metrics = computeScheduleMetrics(current, difficultyByCourse);
-      // Primary: lower total effective difficulty; secondary: fewer days & gaps
       const rank =
         metrics.totalDifficulty * 1000 + metrics.daysCount * 20 + metrics.gapMinutes * 0.1;
       if (rank < bestRank) {
@@ -103,22 +123,45 @@ export function findConflictFreeAssignment(
 }
 
 /**
- * Generates a balanced multi-semester scenario for all pending courses:
- * - Strictly respects prerequisites, corequisites, and minCreditsRequired.
- * - Verifies schedule feasibility (0 conflicts) using active classOffers and assigns valid offers.
- * - Prioritizes critical-path / high-unlock courses so graduation isn't delayed.
- * - Balances total ★ difficulty across semesters (honoring per-class difficultyOverride).
+ * Generates a balanced multi-semester scenario for all pending courses using explicit,
+ * user-configurable criteria:
+ * - Prerequisites, corequisites, and minCreditsRequired
+ * - Max credits, max courses, and target ★ difficulty per semester
+ * - Hard-course cap (courses >= hardCourseThreshold) & explicit "avoid taking together" pairs
+ * - Critical-path priority & low priority for zero-unlock courses ("não prendem nada")
+ * - Schedule feasibility (0 conflicts) using active classOffers
  */
 export function generateBalancedScenario(
   courses: Course[],
   settings: AppSettings,
   options?: AutoBalanceOptions
 ): AutoBalanceResult {
+  const baseConfig = getDefaultAutoBalanceConfig(settings);
+  const config: AutoBalanceConfig = {
+    maxCreditsPerSemester: options?.maxCreditsPerSemester ?? baseConfig.maxCreditsPerSemester,
+    maxCoursesPerSemester: options?.maxCoursesPerSemester ?? baseConfig.maxCoursesPerSemester,
+    targetDifficultyPerSemester:
+      options?.targetDifficultyPerSemester !== undefined
+        ? options.targetDifficultyPerSemester
+        : baseConfig.targetDifficultyPerSemester,
+    hardCourseThreshold: options?.hardCourseThreshold ?? baseConfig.hardCourseThreshold,
+    maxHardCoursesPerSemester:
+      options?.maxHardCoursesPerSemester !== undefined
+        ? options.maxHardCoursesPerSemester
+        : baseConfig.maxHardCoursesPerSemester,
+    avoidPairs: options?.avoidPairs ?? baseConfig.avoidPairs,
+    prioritizeCriticalPath: options?.prioritizeCriticalPath ?? baseConfig.prioritizeCriticalPath,
+    lowPriorityNoUnlock: options?.lowPriorityNoUnlock ?? baseConfig.lowPriorityNoUnlock,
+    respectRecommendedOrder:
+      options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
+    respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
+  };
+
   const pending = courses.filter((c) => c.status === 'pendente');
-  const maxCredits = options?.maxCreditsPerSemester ?? settings.maxCreditsWarning;
-  const maxCourses = options?.maxCoursesPerSemester ?? 6;
+  const maxCredits = Math.max(4, config.maxCreditsPerSemester);
+  const maxCourses = Math.max(1, config.maxCoursesPerSemester);
   const classOffers = options?.classOffers ?? [];
-  const respectSchedules = (options?.respectSchedules ?? true) && classOffers.length > 0;
+  const respectSchedules = config.respectSchedules && classOffers.length > 0;
   const firstTerm = nextTermCode(settings.currentSemesterLabel);
 
   if (pending.length === 0) {
@@ -142,11 +185,25 @@ export function generateBalancedScenario(
       semesterDifficultyTotals: [0],
       assignedOffersCount: 0,
       scheduleAware: respectSchedules,
+      effectiveTargetDifficulty: config.targetDifficultyPerSemester ?? 15,
+      resolvedConfig: config,
     };
   }
 
   const byCode = new Map(courses.map((c) => [c.code, c]));
   const difficultyByCourse = new Map(courses.map((c) => [c.code, c.difficulty]));
+
+  // Build symmetric avoid-pairs map
+  const avoidMap = new Map<string, Set<string>>();
+  for (const [rawA, rawB] of config.avoidPairs) {
+    const a = rawA.trim().toUpperCase();
+    const b = rawB.trim().toUpperCase();
+    if (!a || !b || a === b) continue;
+    if (!avoidMap.has(a)) avoidMap.set(a, new Set());
+    if (!avoidMap.has(b)) avoidMap.set(b, new Set());
+    avoidMap.get(a)!.add(b);
+    avoidMap.get(b)!.add(a);
+  }
 
   const activeOffersByCourse = new Map<string, ClassOffer[]>();
   if (respectSchedules) {
@@ -166,7 +223,6 @@ export function generateBalancedScenario(
     }
   }
 
-  // Estimate min achievable difficulty per course (respecting easier professor offers if present)
   const getMinCourseDiff = (c: Course): number => {
     const offers = activeOffersByCourse.get(c.code);
     if (offers && offers.length > 0) {
@@ -189,8 +245,16 @@ export function generateBalancedScenario(
     1
   );
   const targetDiff =
-    options?.targetDifficultyPerSemester ??
-    Math.max(10, Math.round((totalPendingDiff / estimatedSemesters) * 2) / 2);
+    config.targetDifficultyPerSemester != null
+      ? Math.max(2, config.targetDifficultyPerSemester)
+      : Math.max(10, Math.round((totalPendingDiff / estimatedSemesters) * 2) / 2);
+
+  const periodOrderWeight =
+    config.respectRecommendedOrder === 'high'
+      ? 14
+      : config.respectRecommendedOrder === 'medium'
+        ? 4
+        : 1;
 
   const completed = new Set<string>(
     courses
@@ -230,10 +294,22 @@ export function generateBalancedScenario(
 
     if (eligible.length === 0) break;
 
-    const urgencyScore = (c: Course) =>
-      (crit.depthByCode.get(c.code) ?? 1) * 100 +
-      (unlocks.get(c.code) ?? 0) * 5 -
-      c.recommendedPeriod * 2;
+    const urgencyScore = (c: Course): number => {
+      const depth = crit.depthByCode.get(c.code) ?? 1;
+      const unlockCount = unlocks.get(c.code) ?? 0;
+      let score = -c.recommendedPeriod * periodOrderWeight;
+
+      if (config.prioritizeCriticalPath) {
+        score += depth * 120 + unlockCount * 8;
+      } else {
+        score += unlockCount * 4;
+      }
+
+      if (config.lowPriorityNoUnlock && unlockCount === 0) {
+        score -= 180;
+      }
+      return score;
+    };
 
     const chosen: Course[] = [];
     const chosenCodes = new Set<string>();
@@ -243,20 +319,39 @@ export function generateBalancedScenario(
 
     const pool = [...eligible].sort((a, b) => urgencyScore(b) - urgencyScore(a));
 
+    const getEffectiveDiffForCourse = (
+      c: Course,
+      assignmentMap: Map<string, ClassOffer>
+    ): number => {
+      const off = assignmentMap.get(c.code);
+      return off ? getEffectiveOfferDifficulty(off, difficultyByCourse) : c.difficulty;
+    };
+
     const computeBundleEffectiveDiff = (
       allCourses: Course[],
       assignmentMap: Map<string, ClassOffer>
     ): number => {
-      const raw = allCourses.reduce((sum, c) => {
-        const off = assignmentMap.get(c.code);
-        return sum + (off ? getEffectiveOfferDifficulty(off, difficultyByCourse) : c.difficulty);
-      }, 0);
+      const raw = allCourses.reduce(
+        (sum, c) => sum + getEffectiveDiffForCourse(c, assignmentMap),
+        0
+      );
       return Math.round(raw * 10) / 10;
+    };
+
+    const violatesAvoidPairs = (nextList: Course[]): boolean => {
+      for (let i = 0; i < nextList.length; i++) {
+        const forbidden = avoidMap.get(nextList[i].code);
+        if (!forbidden) continue;
+        for (let j = i + 1; j < nextList.length; j++) {
+          if (forbidden.has(nextList[j].code)) return true;
+        }
+      }
+      return false;
     };
 
     const tryAddWithCoreqs = (
       candidate: Course,
-      strictDiffLimit: boolean,
+      strictSoftRules: boolean,
       enforceScheduleCheck: boolean
     ): boolean => {
       if (chosenCodes.has(candidate.code)) return false;
@@ -274,8 +369,13 @@ export function generateBalancedScenario(
       if (chosen.length > 0 && semCredits + addCredits > maxCredits) return false;
 
       const nextChosen = [...chosen, ...bundle];
-      let nextAssignments = currentAssignments;
 
+      // Explicit "avoid taking together" pairs
+      if (strictSoftRules && chosen.length > 0 && violatesAvoidPairs(nextChosen)) {
+        return false;
+      }
+
+      let nextAssignments = currentAssignments;
       if (respectSchedules && enforceScheduleCheck) {
         const solved = findConflictFreeAssignment(
           nextChosen.map((x) => x.code),
@@ -286,8 +386,24 @@ export function generateBalancedScenario(
         nextAssignments = solved;
       }
 
+      // Max hard courses check (evaluated on actual offer difficulty!)
+      if (
+        strictSoftRules &&
+        chosen.length > 0 &&
+        config.maxHardCoursesPerSemester != null
+      ) {
+        const hardCount = nextChosen.filter(
+          (c) => getEffectiveDiffForCourse(c, nextAssignments) >= config.hardCourseThreshold
+        ).length;
+        if (hardCount > config.maxHardCoursesPerSemester) {
+          return false;
+        }
+      }
+
+      // Target ★ difficulty cap
       const nextDiff = computeBundleEffectiveDiff(nextChosen, nextAssignments);
-      if (strictDiffLimit && chosen.length > 0 && nextDiff > targetDiff + 1.5) {
+      const diffSlack = config.targetDifficultyPerSemester != null ? 0.5 : 1.5;
+      if (strictSoftRules && chosen.length > 0 && nextDiff > targetDiff + diffSlack) {
         return false;
       }
 
@@ -301,15 +417,24 @@ export function generateBalancedScenario(
       return true;
     };
 
-    // Pass 1: schedule urgent/critical courses first (with schedule feasibility check!)
-    const maxDepthNow = Math.max(...pool.map((c) => crit.depthByCode.get(c.code) ?? 1));
-    for (const c of pool) {
-      if ((crit.depthByCode.get(c.code) ?? 1) >= maxDepthNow && maxDepthNow >= 2) {
-        tryAddWithCoreqs(c, true, true);
+    // Pass 1: schedule urgent/critical courses first (if prioritizeCriticalPath is enabled)
+    if (config.prioritizeCriticalPath) {
+      const unlockingPool = config.lowPriorityNoUnlock
+        ? pool.filter((c) => (unlocks.get(c.code) ?? 0) > 0)
+        : pool;
+      if (unlockingPool.length > 0) {
+        const maxDepthNow = Math.max(
+          ...unlockingPool.map((c) => crit.depthByCode.get(c.code) ?? 1)
+        );
+        for (const c of unlockingPool) {
+          if ((crit.depthByCode.get(c.code) ?? 1) >= maxDepthNow && maxDepthNow >= 2) {
+            tryAddWithCoreqs(c, true, true);
+          }
+        }
       }
     }
 
-    // Pass 2: fill remaining capacity balancing difficulty ★ AND avoiding schedule conflicts
+    // Pass 2: fill remaining capacity balancing difficulty ★, hard-course cap, avoidPairs, and priority
     let progress = true;
     while (progress && chosen.length < maxCourses) {
       progress = false;
@@ -317,23 +442,29 @@ export function generateBalancedScenario(
       if (available.length === 0) break;
 
       const remainingDiffBudget = Math.max(0.5, targetDiff - semDiff);
-      const hardAlready = chosen.filter((c) => {
-        const off = currentAssignments.get(c.code);
-        const d = off ? getEffectiveOfferDifficulty(off, difficultyByCourse) : c.difficulty;
-        return d >= 4;
-      }).length;
+      const hardAlready = chosen.filter(
+        (c) => getEffectiveDiffForCourse(c, currentAssignments) >= config.hardCourseThreshold
+      ).length;
 
       available.sort((a, b) => {
         const diffA = getMinCourseDiff(a);
         const diffB = getMinCourseDiff(b);
+        const softHardPenaltyA =
+          hardAlready >= (config.maxHardCoursesPerSemester ?? 2) &&
+          diffA >= config.hardCourseThreshold
+            ? 80
+            : 0;
+        const softHardPenaltyB =
+          hardAlready >= (config.maxHardCoursesPerSemester ?? 2) &&
+          diffB >= config.hardCourseThreshold
+            ? 80
+            : 0;
         const penaltyA =
-          (hardAlready >= 2 && diffA >= 4 ? 50 : 0) +
-          Math.abs(diffA - Math.min(3.5, remainingDiffBudget)) * 12;
+          softHardPenaltyA + Math.abs(diffA - Math.min(3.5, remainingDiffBudget)) * 10;
         const penaltyB =
-          (hardAlready >= 2 && diffB >= 4 ? 50 : 0) +
-          Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 12;
-        const scoreA = urgencyScore(a) * 0.35 - penaltyA;
-        const scoreB = urgencyScore(b) * 0.35 - penaltyB;
+          softHardPenaltyB + Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 10;
+        const scoreA = urgencyScore(a) * 0.45 - penaltyA;
+        const scoreB = urgencyScore(b) * 0.45 - penaltyB;
         return scoreB - scoreA;
       });
 
@@ -345,8 +476,7 @@ export function generateBalancedScenario(
       }
     }
 
-    // Fallback: if semester is still empty (e.g. a course + its own corequisite conflict in offers),
-    // schedule the most urgent bundle without schedule constraint so progress never deadlocks
+    // Fallback: guarantee forward progress if semester is still empty
     if (chosen.length === 0) {
       if (!tryAddWithCoreqs(pool[0], false, true)) {
         tryAddWithCoreqs(pool[0], false, false);
@@ -395,5 +525,7 @@ export function generateBalancedScenario(
     semesterDifficultyTotals,
     assignedOffersCount,
     scheduleAware: respectSchedules,
+    effectiveTargetDifficulty: targetDiff,
+    resolvedConfig: config,
   };
 }

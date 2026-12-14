@@ -294,4 +294,113 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
       expect(imported.offerDifficulties['mural-eel410-el1']).toBe(3.5);
     }
   });
+
+  it('honors custom auto-balance criteria: avoidPairs, maxHardCoursesPerSemester, and lowPriorityNoUnlock', () => {
+    const state = createDefaultState(true);
+    const customCourses = [
+      {
+        id: 'A',
+        code: 'A',
+        name: 'Pesada A (destrava C)',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 5,
+      },
+      {
+        id: 'B',
+        code: 'B',
+        name: 'Pesada B (destrava D)',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 4.5,
+      },
+      {
+        id: 'C',
+        code: 'C',
+        name: 'Dependente de A',
+        recommendedPeriod: 2,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: ['A'],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 2,
+      },
+      {
+        id: 'D',
+        code: 'D',
+        name: 'Dependente de B',
+        recommendedPeriod: 2,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: ['B'],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 2,
+      },
+      {
+        id: 'FREE',
+        code: 'FREE',
+        name: 'Matéria que não prende nada',
+        recommendedPeriod: 1,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'livre' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 2,
+      },
+    ];
+
+    // 1. Avoid pair [A, B] + max 1 hard course >= 4.5★ -> A and B must NEVER be in the same semester
+    const res = generateBalancedScenario(customCourses, state.settings, {
+      maxCoursesPerSemester: 2,
+      hardCourseThreshold: 4.5,
+      maxHardCoursesPerSemester: 1,
+      avoidPairs: [['A', 'B']],
+      prioritizeCriticalPath: true,
+      lowPriorityNoUnlock: true,
+      respectSchedules: false,
+    });
+
+    for (const sem of res.scenario.semesters) {
+      const codes = new Set(sem.selectedCourses.map((s) => s.courseCode));
+      expect(codes.has('A') && codes.has('B')).toBe(false);
+    }
+
+    // 2. With maxCourses=1 and lowPriorityNoUnlock=true, A/B (unlocks > 0) must come before FREE (unlocks === 0)
+    const resLowPrio = generateBalancedScenario(customCourses, state.settings, {
+      maxCoursesPerSemester: 1,
+      prioritizeCriticalPath: true,
+      lowPriorityNoUnlock: true,
+      respectSchedules: false,
+    });
+    expect(resLowPrio.scenario.semesters[0].selectedCourses[0].courseCode).not.toBe('FREE');
+
+    // 3. AI dossier exports saved avoidPairs & hard-course preferences
+    const stateWithPrefs = {
+      ...state,
+      settings: {
+        ...state.settings,
+        autoBalanceConfig: {
+          maxHardCoursesPerSemester: 1,
+          hardCourseThreshold: 4.5,
+          avoidPairs: [['EEL410', 'EEL535']] as [string, string][],
+          lowPriorityNoUnlock: true,
+        },
+      },
+    };
+    const dossier = generateAiDossierMarkdown(stateWithPrefs, stateWithPrefs.scenarios[0]);
+    expect(dossier).toContain('EEL410');
+    expect(dossier).toContain('EEL535');
+    expect(dossier).toContain('Não cursar juntas no mesmo semestre');
+  });
 });

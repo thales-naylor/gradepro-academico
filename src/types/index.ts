@@ -83,12 +83,36 @@ export interface Scenario {
   semesters: PlannedSemester[];
 }
 
+export type RecommendedOrderWeight = 'low' | 'medium' | 'high';
+
+export interface AutoBalanceConfig {
+  maxCreditsPerSemester: number;
+  maxCoursesPerSemester: number;
+  /** null => auto-computed evenly across remaining semesters */
+  targetDifficultyPerSemester: number | null;
+  /** Threshold from which a course counts as "very hard" (e.g. 4.0★) */
+  hardCourseThreshold: number;
+  /** Max number of hard courses (>= hardCourseThreshold) allowed in the same semester; null => unlimited */
+  maxHardCoursesPerSemester: number | null;
+  /** Explicit pairs of course codes that should NOT be taken in the same semester */
+  avoidPairs: [string, string][];
+  /** Prioritize critical path / longest prerequisite chains first */
+  prioritizeCriticalPath: boolean;
+  /** Lower priority for courses that unlock 0 other courses ("não prendem nada") */
+  lowPriorityNoUnlock: boolean;
+  /** How strongly to follow recommended curriculum period order */
+  respectRecommendedOrder: RecommendedOrderWeight;
+  /** Check active classOffers for 0 schedule conflicts and auto-assign valid offers */
+  respectSchedules: boolean;
+}
+
 export interface AppSettings {
   currentPeriod: number;
   currentSemesterLabel: string;
   maxCreditsWarning: number;
   theme: 'dark' | 'light';
   showSaturday: boolean;
+  autoBalanceConfig?: Partial<AutoBalanceConfig>;
 }
 
 export interface CourseCatalog {

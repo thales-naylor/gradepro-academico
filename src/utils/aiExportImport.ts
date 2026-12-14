@@ -9,6 +9,7 @@ import type {
   TimeSlot,
 } from '../types';
 import { computeCreditSummary, computeCriticalPath } from './dependencyGraph';
+import { getDefaultAutoBalanceConfig } from './semesterBalancer';
 import { formatMinutes, nextTermCode, uid } from './semesterUtils';
 import { parseQuickSlots } from './slotParser';
 import { clampDifficulty, clampOptionalDifficulty, formatDifficultyValue } from './storage';
@@ -47,6 +48,7 @@ export function generateAiDossierMarkdown(
 
   const creditSummary = computeCreditSummary(state.courses);
   const criticalPath = computeCriticalPath(state.courses);
+  const balanceCfg = getDefaultAutoBalanceConfig(state.settings);
   const activeOffers = state.classOffers.filter((o) => o.active && o.slots.length > 0);
   const pendingOrCurrentCodes = new Set([
     ...pending.map((c) => c.code),
@@ -70,6 +72,43 @@ export function generateAiDossierMarkdown(
       `- **Caminho crítico restante (${criticalPath.length} semestres mín.):** \`${criticalPath.path.join(' → ')}\``
     );
   }
+  lines.push('');
+
+  // Explicit student balancing preferences
+  lines.push(`## Preferências de Balanceamento do Aluno`);
+  lines.push(
+    `- **Carga por semestre:** até ${balanceCfg.maxCreditsPerSemester} cr e até ${balanceCfg.maxCoursesPerSemester} matérias`
+  );
+  lines.push(
+    `- **Teto de dificuldade (★):** ${
+      balanceCfg.targetDifficultyPerSemester != null
+        ? `máximo ~${formatDifficultyValue(balanceCfg.targetDifficultyPerSemester)}★/semestre`
+        : 'distribuição equilibrada automaticamente entre os semestres'
+    }`
+  );
+  lines.push(
+    `- **Matérias muito difíceis (≥ ${formatDifficultyValue(balanceCfg.hardCourseThreshold)}★):** ${
+      balanceCfg.maxHardCoursesPerSemester != null
+        ? `no máximo ${balanceCfg.maxHardCoursesPerSemester} juntas por semestre`
+        : 'sem limite fixo'
+    }`
+  );
+  if (balanceCfg.avoidPairs.length > 0) {
+    lines.push(
+      `- **Não cursar juntas no mesmo semestre:** ${balanceCfg.avoidPairs
+        .map(([a, b]) => `\`${a}\` + \`${b}\``)
+        .join(', ')}`
+    );
+  }
+  lines.push(
+    `- **Prioridades:** ${
+      balanceCfg.prioritizeCriticalPath ? 'priorizar caminho crítico' : 'sem foco rígido no caminho crítico'
+    }${
+      balanceCfg.lowPriorityNoUnlock
+        ? '; prioridade baixa para matérias que não destravam nenhuma outra'
+        : ''
+    }`
+  );
   lines.push('');
 
   // Completed

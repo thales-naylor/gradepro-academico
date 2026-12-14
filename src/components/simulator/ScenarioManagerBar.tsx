@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { GraduationForecast } from '../../utils/dependencyGraph';
+import { AutoBalanceModal } from '../planner/AutoBalanceModal';
 
 interface ScenarioManagerBarProps {
   forecast: GraduationForecast;
@@ -27,7 +28,6 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
     activeScenario,
     setActiveScenario,
     createScenario,
-    createAutoBalancedScenario,
     duplicateScenario,
     renameScenario,
     deleteScenario,
@@ -39,6 +39,7 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
   const [creating, setCreating] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [nameInput, setNameInput] = useState('');
+  const [autoBalanceOpen, setAutoBalanceOpen] = useState(false);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -115,8 +116,8 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
 
           <button
             type="button"
-            onClick={createAutoBalancedScenario}
-            title="Gerar automaticamente um novo cenário equilibrando dificuldade (★), respeitando pré-requisitos e evitando choques de horário"
+            onClick={() => setAutoBalanceOpen(true)}
+            title="Configurar critérios e gerar automaticamente um cenário equilibrando dificuldade (★), prioridades e horários"
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -256,6 +257,7 @@ export const ScenarioManagerBar: React.FC<ScenarioManagerBarProps> = ({
           </div>
         </div>
       )}
+      {autoBalanceOpen && <AutoBalanceModal onClose={() => setAutoBalanceOpen(false)} />}
     </div>
   );
 };
