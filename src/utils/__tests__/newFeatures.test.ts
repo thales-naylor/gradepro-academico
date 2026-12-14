@@ -489,4 +489,43 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     const firstSemCodes = res.scenario.semesters[0].selectedCourses.map((c) => c.courseCode).sort();
     expect(firstSemCodes).toEqual(['BASE', 'COMPACT']);
   });
+
+  it('front-loads heavier courses early and leaves lighter load in final semesters for internships', () => {
+    const state = createDefaultState(true);
+    const mixedCourses = [
+      { code: 'H1', diff: 5 },
+      { code: 'H2', diff: 4.5 },
+      { code: 'H3', diff: 4 },
+      { code: 'M1', diff: 3 },
+      { code: 'M2', diff: 3 },
+      { code: 'L1', diff: 1.5 },
+      { code: 'L2', diff: 1.5 },
+      { code: 'L3', diff: 1 },
+      { code: 'L4', diff: 1 },
+    ].map((item) => ({
+      id: item.code,
+      code: item.code,
+      name: item.code,
+      recommendedPeriod: 1,
+      credits: { total: 4, theory: 4, practice: 0 },
+      category: 'obrigatoria' as const,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+      difficulty: item.diff,
+    }));
+
+    const res = generateBalancedScenario(mixedCourses, state.settings, {
+      maxCoursesPerSemester: 4,
+      maxHardCoursesPerSemester: 3,
+      workloadCurve: 'strong_front_loaded',
+      respectSchedules: false,
+      prioritizeCriticalPath: false,
+      lowPriorityNoUnlock: false,
+    });
+
+    const totals = res.semesterDifficultyTotals;
+    expect(totals.length).toBeGreaterThanOrEqual(3);
+    expect(totals[0]).toBeGreaterThan(totals[totals.length - 1]);
+  });
 });

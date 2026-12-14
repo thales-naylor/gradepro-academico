@@ -50,6 +50,7 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     respectRecommendedOrder: saved.respectRecommendedOrder ?? 'medium',
     respectSchedules: saved.respectSchedules ?? true,
     dayCondensationBias: saved.dayCondensationBias ?? 'moderate',
+    workloadCurve: saved.workloadCurve ?? 'balanced',
   };
 }
 
@@ -166,6 +167,7 @@ export function generateBalancedScenario(
       options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
     respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
     dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
+    workloadCurve: options?.workloadCurve ?? baseConfig.workloadCurve,
   };
 
   const pending = courses.filter((c) => c.status === 'pendente');
@@ -287,6 +289,36 @@ export function generateBalancedScenario(
   const maxSemestersGuard = 24;
 
   for (let s = 0; s < maxSemestersGuard && remaining.size > 0; s++) {
+    // Progress ratio across remaining timeline: 0 = immediate next semester, 1 = final semesters
+    const progressRatio =
+      estimatedSemesters <= 1 ? 0 : Math.min(1, s / Math.max(1, estimatedSemesters - 1));
+
+    // Dynamic per-semester difficulty target & course cap based on workloadCurve (internship taper)
+    let semTargetDiff = targetDiff;
+    let semMaxCourses = maxCourses;
+    if (config.workloadCurve === 'front_loaded') {
+      const mult = 1.18 - 0.36 * progressRatio; // +18% early -> -18% late
+      semTargetDiff = Math.max(4, Math.round(targetDiff * mult * 2) / 2);
+      if (progressRatio >= 0.65 && maxCourses >= 4) {
+        semMaxCourses = Math.max(2, maxCourses - 1);
+      }
+    } else if (config.workloadCurve === 'strong_front_loaded') {
+      const mult = 1.35 - 0.7 * progressRatio; // +35% early -> -35% late
+      semTargetDiff = Math.max(3, Math.round(targetDiff * mult * 2) / 2);
+      if (progressRatio >= 0.7) {
+        semMaxCourses = Math.max(2, maxCourses - 2);
+      } else if (progressRatio >= 0.45 && maxCourses >= 4) {
+        semMaxCourses = Math.max(2, maxCourses - 1);
+      }
+    }
+
+    const frontLoadDiffBias =
+      config.workloadCurve === 'strong_front_loaded'
+        ? 30
+        : config.workloadCurve === 'front_loaded'
+          ? 14
+          : 0;
+
     const isPrereqMet = (c: Course): boolean => {
       const prereqsOk = c.prerequisites.every((p) => !byCode.has(p) || completed.has(p));
       const creditsOk = !c.minCreditsRequired || creditsAccum >= c.minCreditsRequired;
@@ -377,7 +409,7 @@ export function generateBalancedScenario(
       }
 
       const addCredits = bundle.reduce((sum, x) => sum + x.credits.total, 0);
-      if (chosen.length + bundle.length > maxCourses) return false;
+      if (chosen.length + bundle.length > semMaxCourses) return false;
       if (chosen.length > 0 && semCredits + addCredits > maxCredits) return false;
 
       const nextChosen = [...chosen, ...bundle];
@@ -413,10 +445,10 @@ export function generateBalancedScenario(
         }
       }
 
-      // Target ★ difficulty cap
+      // Target ★ difficulty cap (dynamically tapered by workloadCurve)
       const nextDiff = computeBundleEffectiveDiff(nextChosen, nextAssignments);
       const diffSlack = config.targetDifficultyPerSemester != null ? 0.5 : 1.5;
-      if (strictSoftRules && chosen.length > 0 && nextDiff > targetDiff + diffSlack) {
+      if (strictSoftRules && chosen.length > 0 && nextDiff > semTargetDiff + diffSlack) {
         return false;
       }
 
@@ -449,12 +481,12 @@ export function generateBalancedScenario(
 
     // Pass 2: fill remaining capacity balancing difficulty ★, hard-course cap, avoidPairs, and priority
     let progress = true;
-    while (progress && chosen.length < maxCourses) {
+    while (progress && chosen.length < semMaxCourses) {
       progress = false;
       const available = pool.filter((c) => !chosenCodes.has(c.code));
       if (available.length === 0) break;
 
-      const remainingDiffBudget = Math.max(0.5, targetDiff - semDiff);
+      const remainingDiffBudget = Math.max(0.5, semTargetDiff - semDiff);
       const hardAlready = chosen.filter(
         (c) => getEffectiveDiffForCourse(c, currentAssignments) >= config.hardCourseThreshold
       ).length;
@@ -516,8 +548,12 @@ export function generateBalancedScenario(
           softCreditPenaltyB +
           dayPenaltyB +
           Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 12;
-        const scoreA = urgencyScore(a) * 0.45 - penaltyA;
-        const scoreB = urgencyScore(b) * 0.45 - penaltyB;
+        // Front-load curve: boost harder courses early (progressRatio ~ 0) and lighter courses late (progressRatio ~ 1)
+        const curveBoostA = (1 - 2 * progressRatio) * diffA * frontLoadDiffBias;
+        const curveBoostB = (1 - 2 * progressRatio) * diffB * frontLoadDiffBias;
+
+        const scoreA = urgencyScore(a) * 0.45 + curveBoostA - penaltyA;
+        const scoreB = urgencyScore(b) * 0.45 + curveBoostB - penaltyB;
         return scoreB - scoreA;
       });
 

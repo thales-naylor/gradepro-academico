@@ -28,6 +28,7 @@ import type {
   DayCondensationBias,
   DayOfWeek,
   PlannedSemester,
+  WorkloadCurve,
 } from '../../types';
 import {
   type CourseValidationIssue,
@@ -922,6 +923,36 @@ export const PlannerWorkspaceTab: React.FC = () => {
                     }
                     className={`py-1.5 font-medium cursor-pointer transition-colors ${
                       balanceCfg.dayCondensationBias === opt.id
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Workload Curve over time (heavier early -> lighter late for internship) */}
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                Curva de carga (Estágio no final)
+              </label>
+              <div className="grid grid-cols-3 rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-[11px]">
+                {(
+                  [
+                    { id: 'balanced', label: 'Uniforme', tip: 'Mesma carga média em todos os períodos' },
+                    { id: 'front_loaded', label: 'Leve no fim', tip: 'Mais pesado agora, mais leve nos últimos períodos (estágio)' },
+                    { id: 'strong_front_loaded', label: 'Estágio ++', tip: 'Concentra matérias difíceis agora para deixar o final bem leve' },
+                  ] as { id: WorkloadCurve; label: string; tip: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    title={opt.tip}
+                    onClick={() => setBalanceCfg((p) => ({ ...p, workloadCurve: opt.id }))}
+                    className={`py-1.5 font-medium cursor-pointer transition-colors ${
+                      balanceCfg.workloadCurve === opt.id
                         ? 'bg-indigo-600 text-white'
                         : 'bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
                     }`}

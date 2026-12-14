@@ -87,6 +87,8 @@ export type RecommendedOrderWeight = 'low' | 'medium' | 'high';
 
 export type DayCondensationBias = 'none' | 'moderate' | 'strong';
 
+export type WorkloadCurve = 'balanced' | 'front_loaded' | 'strong_front_loaded';
+
 export interface AutoBalanceConfig {
   maxCreditsPerSemester: number;
   maxCoursesPerSemester: number;
@@ -108,6 +110,8 @@ export interface AutoBalanceConfig {
   respectSchedules: boolean;
   /** Bias toward grouping courses/offers into fewer days of the week */
   dayCondensationBias: DayCondensationBias;
+  /** Distribution shape over time: uniform vs heavier early & lighter later for internships */
+  workloadCurve: WorkloadCurve;
 }
 
 export interface AppSettings {

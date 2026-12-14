@@ -113,6 +113,14 @@ export function generateAiDossierMarkdown(
       balanceCfg.dayCondensationBias !== 'none'
         ? `; viés ${balanceCfg.dayCondensationBias === 'strong' ? 'forte' : 'moderado'} para condensar aulas em menos dias da semana`
         : ''
+    }${
+      balanceCfg.workloadCurve !== 'balanced'
+        ? `; curva de carga para estágio (${
+            balanceCfg.workloadCurve === 'strong_front_loaded'
+              ? 'bem mais pesado nos próximos períodos e bem leve no final'
+              : 'mais pesado nos próximos períodos e mais leve no final'
+          })`
+        : ''
     }`
   );
   lines.push('');

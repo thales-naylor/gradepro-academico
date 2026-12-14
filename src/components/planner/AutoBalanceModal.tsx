@@ -11,7 +11,12 @@ import {
   X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
-import type { AutoBalanceConfig, DayCondensationBias, RecommendedOrderWeight } from '../../types';
+import type {
+  AutoBalanceConfig,
+  DayCondensationBias,
+  RecommendedOrderWeight,
+  WorkloadCurve,
+} from '../../types';
 import {
   generateBalancedScenario,
   getDefaultAutoBalanceConfig,
@@ -99,6 +104,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       respectRecommendedOrder: 'medium',
       respectSchedules: true,
       dayCondensationBias: 'moderate',
+      workloadCurve: 'balanced',
     });
   };
 
@@ -190,6 +196,14 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   ? ' · Matérias que não prendem nada (Destrava 0) vão por último / preenchem folgas'
                   : ''}
                 .
+              </li>
+              <li>
+                <strong>Curva de carga ao longo do curso:</strong>{' '}
+                {config.workloadCurve === 'strong_front_loaded'
+                  ? 'bem mais pesado agora → bem leve no final (prioriza matérias difíceis nos próximos períodos para liberar tempo pro estágio/TCC).'
+                  : config.workloadCurve === 'front_loaded'
+                    ? 'mais pesado nos próximos períodos → mais leve nos períodos finais (ideal para estágio).'
+                    : 'uniforme (mesma média de dificuldade ★ em todos os semestres).'}
               </li>
               <li>
                 <strong>Horários:</strong>{' '}
@@ -487,6 +501,34 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 <strong>Baixa prioridade para matérias que não prendem nada (Destrava 0):</strong> optativas e matérias sem dependentes ficam por último ou servem para completar carga leve sem tomar vaga de matérias-chave.
               </span>
             </label>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                Curva de carga (deixar o final mais leve p/ estágio):
+              </span>
+              <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
+                {(
+                  [
+                    { id: 'balanced', label: 'Uniforme' },
+                    { id: 'front_loaded', label: 'Leve no final' },
+                    { id: 'strong_front_loaded', label: 'Estágio ++' },
+                  ] as { id: WorkloadCurve; label: string }[]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setConfig((p) => ({ ...p, workloadCurve: opt.id }))}
+                    className={`px-3 py-1 font-medium cursor-pointer transition-colors ${
+                      config.workloadCurve === opt.id
+                        ? 'bg-indigo-600 text-white'
+                        : 'bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
               <span className="text-xs text-zinc-700 dark:text-zinc-300">
