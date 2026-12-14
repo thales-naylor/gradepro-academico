@@ -8,6 +8,7 @@
     "start": "node scripts/serve.mjs",
     "build": "tsc -b && vite build",
     "build:portable": "node scripts/build-portable.mjs",
+    "register-course": "node scripts/register-course.mjs",
     "test": "vitest run",
     "preview": "vite preview"
   },

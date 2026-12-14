@@ -1,0 +1,68 @@
+name: Validar Submissão de Curso
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate-course:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'course-submission') ||
+      startsWith(github.event.issue.title, '[Novo Curso]') ||
+      startsWith(github.event.issue.title, '[Atualizar Curso]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Save issue body to file
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          node -e "const fs = require('fs'); fs.writeFileSync('/tmp/issue-body.md', process.env.ISSUE_BODY || '', 'utf8');"
+
+      - name: Validate course JSON
+        id: validate
+        continue-on-error: true
+        run: |
+          node scripts/register-course.mjs \
+            --from-issue-body /tmp/issue-body.md \
+            --allow-attachments \
+            --check-only \
+            --summary-file /tmp/summary.md
+
+      - name: Ensure label and post validation summary
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const summary = fs.existsSync('/tmp/summary.md')
+              ? fs.readFileSync('/tmp/summary.md', 'utf8')
+              : '❌ Não foi possível validar a submissão do curso.';
+
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ['course-submission'],
+              });
+            } catch {
+              // Ignore if label cannot be added
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: summary,
+            });

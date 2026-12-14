@@ -7,7 +7,10 @@ import {
   ChevronDown,
   ChevronUp,
   Copy,
+  Download,
+  ExternalLink,
   FileUp,
+  GitPullRequest,
   GraduationCap,
   Plus,
   Sparkles,
@@ -15,10 +18,12 @@ import {
   X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import type { CourseCatalog } from '../../types';
 import {
   generateNewCourseAiPrompt,
   parseBatchCatalogImport,
 } from '../../utils/aiExportImport';
+import { buildCourseSubmissionPackage } from '../../utils/courseSubmission';
 
 interface CourseCatalogModalProps {
   onClose: () => void;
@@ -30,6 +35,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
   initialCreateMode = false,
 }) => {
   const {
+    state,
     catalogs,
     activeCatalog,
     switchCatalog,
@@ -39,6 +45,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
   } = useAppState();
 
   const [showCreateForm, setShowCreateForm] = useState(initialCreateMode);
+  const [publishCatalogId, setPublishCatalogId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
   const [totalPeriods, setTotalPeriods] = useState(8);
@@ -105,6 +112,79 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
     };
     reader.readAsText(file);
     e.target.value = '';
+  };
+
+  const getSubmissionPackageForCatalog = (cat: CourseCatalog) => {
+    const isActive = cat.id === activeCatalog.id;
+    return buildCourseSubmissionPackage({
+      catalog: cat,
+      courses: isActive ? state.courses : cat.courses,
+      classOffers: isActive ? state.classOffers : cat.classOffers,
+      termLabel: isActive ? state.settings.currentSemesterLabel : cat.defaultSettings?.currentSemesterLabel,
+      maxCreditsLimit: isActive ? state.settings.maxCreditsLimit : cat.defaultSettings?.maxCreditsLimit,
+      isUpdate: Boolean(cat.isBuiltIn),
+    });
+  };
+
+  const handleDownloadCourseJson = (cat: CourseCatalog) => {
+    const pkg = getSubmissionPackageForCatalog(cat);
+    const blob = new Blob([pkg.jsonText], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = pkg.fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+    pushToast({
+      title: 'JSON do curso baixado!',
+      description: `Arquivo ${pkg.fileName} pronto para anexar na issue do GitHub ou rodar npm run register-course.`,
+      tone: 'success',
+    });
+  };
+
+  const handleSubmitCourseToGitHub = async (cat: CourseCatalog) => {
+    const pkg = getSubmissionPackageForCatalog(cat);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(pkg.jsonText);
+      copied = true;
+    } catch {
+      copied = false;
+    }
+
+    window.open(pkg.issueUrl, '_blank', 'noopener,noreferrer');
+
+    pushToast({
+      title: pkg.jsonEmbeddedInUrl
+        ? 'Pedido aberto no GitHub!'
+        : copied
+          ? 'JSON copiado e pedido aberto no GitHub!'
+          : 'Pedido aberto no GitHub!',
+      description: pkg.jsonEmbeddedInUrl
+        ? 'Basta clicar em "Submit new issue". O admin poderá aprovar comentando /approve.'
+        : copied
+          ? 'Como o curso é grande, o JSON foi copiado: cole com Ctrl+V no bloco json da issue (ou arraste o .json baixado).'
+          : 'Clique em "Baixar .json" e arraste o arquivo para a issue aberta no GitHub.',
+      tone: 'info',
+    });
+  };
+
+  const handleCopyCourseJson = async (cat: CourseCatalog) => {
+    const pkg = getSubmissionPackageForCatalog(cat);
+    try {
+      await navigator.clipboard.writeText(pkg.jsonText);
+      pushToast({
+        title: 'JSON do curso copiado!',
+        description: `${pkg.stats.mandatoryCount} obrigatórias, ${pkg.stats.electiveCatalogCount} optativas e ${pkg.stats.offersCount} turmas.`,
+        tone: 'success',
+      });
+    } catch {
+      pushToast({
+        title: 'Não foi possível copiar automaticamente',
+        description: 'Use o botão "Baixar .json" ao lado.',
+        tone: 'warning',
+      });
+    }
   };
 
   const handleCreate = (e: React.FormEvent) => {
@@ -204,64 +284,159 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
           {!showCreateForm ? (
             <>
               {/* Catalog List */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {catalogs.map((cat) => {
                   const isSelected = cat.id === activeCatalog.id;
+                  const isPublishOpen = publishCatalogId === cat.id;
+                  const pkg = isPublishOpen ? getSubmissionPackageForCatalog(cat) : null;
+                  const courseCountDisplay = isSelected ? state.courses.length : cat.courses.length;
+                  const offersCountDisplay = isSelected
+                    ? state.classOffers.filter((o) => o.active !== false).length
+                    : cat.classOffers.length;
+
                   return (
                     <div
                       key={cat.id}
-                      className={`rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-colors ${
+                      className={`rounded-xl border transition-colors overflow-hidden ${
                         isSelected
                           ? 'border-indigo-500 bg-indigo-500/8'
                           : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
                       }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!isSelected) switchCatalog(cat.id);
-                          onClose();
-                        }}
-                        className="flex-1 text-left cursor-pointer min-w-0"
-                      >
-                        <div className="flex items-center gap-2">
-                          <BookOpen className="w-4 h-4 text-indigo-500 shrink-0" />
-                          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                            {cat.name}
-                          </span>
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
-                            {cat.institution}
-                          </span>
-                        </div>
-                        <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                          {cat.totalPeriods} períodos · {cat.courses.length} disciplina(s) ·{' '}
-                          {cat.classOffers.length} turma(s)
-                          {cat.isBuiltIn ? ' · Catálogo padrão' : ' · Personalizado'}
-                        </div>
-                      </button>
+                      <div className="p-3.5 flex items-center justify-between gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!isSelected) switchCatalog(cat.id);
+                            onClose();
+                          }}
+                          className="flex-1 text-left cursor-pointer min-w-0"
+                        >
+                          <div className="flex items-center gap-2">
+                            <BookOpen className="w-4 h-4 text-indigo-500 shrink-0" />
+                            <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                              {cat.name}
+                            </span>
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 shrink-0">
+                              {cat.institution}
+                            </span>
+                          </div>
+                          <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            {cat.totalPeriods} períodos · {courseCountDisplay} disciplina(s) ·{' '}
+                            {offersCountDisplay} turma(s)
+                            {cat.isBuiltIn ? ' · Oficial (no site)' : ' · Salvo só neste navegador'}
+                          </div>
+                        </button>
 
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        {isSelected && (
-                          <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-medium">
-                            <Check className="w-3 h-3" />
-                            Ativo
-                          </span>
-                        )}
-                        {!cat.isBuiltIn && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          {isSelected && (
+                            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-medium">
+                              <Check className="w-3 h-3" />
+                              Ativo
+                            </span>
+                          )}
                           <button
                             type="button"
-                            onClick={() => {
-                              if (window.confirm(`Remover o curso "${cat.name}"?`)) {
-                                removeCustomCatalog(cat.id);
-                              }
-                            }}
-                            title="Remover curso personalizado"
-                            className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                            onClick={() =>
+                              setPublishCatalogId((prev) => (prev === cat.id ? null : cat.id))
+                            }
+                            title={
+                              cat.isBuiltIn
+                                ? 'Sugerir atualização deste curso no GitHub'
+                                : 'Solicitar inclusão deste curso para todos no GitHub'
+                            }
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer ${
+                              isPublishOpen
+                                ? 'bg-emerald-600 border-emerald-600 text-white'
+                                : !cat.isBuiltIn
+                                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                                  : 'border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                            }`}
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <GitPullRequest className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">
+                              {cat.isBuiltIn ? 'Atualizar no GitHub' : 'Publicar no GitHub'}
+                            </span>
                           </button>
-                        )}
+                          {!cat.isBuiltIn && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (window.confirm(`Remover o curso "${cat.name}"?`)) {
+                                  if (publishCatalogId === cat.id) setPublishCatalogId(null);
+                                  removeCustomCatalog(cat.id);
+                                }
+                              }}
+                              title="Remover curso personalizado"
+                              className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                       </div>
+
+                      {isPublishOpen && pkg && (
+                        <div className="px-3.5 pb-3.5 pt-2.5 border-t border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-950/60 space-y-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-600 dark:text-zinc-300">
+                            <span>
+                              Pacote pronto:{' '}
+                              <strong>{pkg.stats.mandatoryCount} obrigatória(s)</strong>
+                              {pkg.stats.electiveCatalogCount > 0 && (
+                                <>
+                                  {' '}
+                                  · <strong>{pkg.stats.electiveCatalogCount} optativa(s)</strong>
+                                </>
+                              )}{' '}
+                              · <strong>{pkg.stats.offersCount} turma(s)</strong>
+                            </span>
+                            {!pkg.jsonEmbeddedInUrl && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-medium">
+                                Curso grande: cole com Ctrl+V ou anexe o .json na issue
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleSubmitCourseToGitHub(cat)}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer transition-colors"
+                            >
+                              <ExternalLink className="w-3.5 h-3.5" />
+                              {pkg.jsonEmbeddedInUrl
+                                ? 'Abrir Pedido no GitHub'
+                                : 'Copiar JSON e Abrir Pedido no GitHub'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadCourseJson(cat)}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            >
+                              <Download className="w-3.5 h-3.5 text-indigo-500" />
+                              Baixar .json
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCourseJson(cat)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 cursor-pointer"
+                            >
+                              <Copy className="w-3.5 h-3.5" />
+                              Copiar JSON
+                            </button>
+                          </div>
+
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                            Qualquer pessoa pode abrir o pedido no GitHub. Um robô valida o JSON
+                            automaticamente e o administrador pode aceitar comentando{' '}
+                            <code className="font-mono px-1 py-0.5 rounded bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
+                              /approve
+                            </code>{' '}
+                            (publica direto no site oficial após testes e build) ou recusar fechando
+                            a issue.
+                          </p>
+                        </div>
+                      )}
                     </div>
                   );
                 })}

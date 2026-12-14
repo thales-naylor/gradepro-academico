@@ -1,0 +1,248 @@
+name: Aprovação de Cursos da Comunidade
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  approve-course:
+    if: >-
+      !github.event.issue.pull_request &&
+      (
+        startsWith(github.event.comment.body, '/approve') ||
+        startsWith(github.event.comment.body, '/aprovar')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify maintainer permission & command mode
+        id: auth
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const commentBody = (context.payload.comment.body || '').trim();
+            const firstToken = commentBody.split(/\s+/)[0].toLowerCase();
+            if (!['/approve', '/approve-pr', '/aprovar', '/aprovar-pr'].includes(firstToken)) {
+              core.setOutput('authorized', 'false');
+              core.setOutput('ignored', 'true');
+              return;
+            }
+
+            const mode = firstToken.endsWith('-pr') ? 'pr' : 'direct';
+            const commenter = context.payload.comment.user.login;
+
+            let permission = 'none';
+            try {
+              const res = await github.rest.repos.getCollaboratorPermissionLevel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                username: commenter,
+              });
+              permission = res.data.permission;
+            } catch {
+              permission = 'none';
+            }
+
+            if (permission !== 'admin' && permission !== 'write') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: `⛔ @${commenter}, apenas administradores/mantenedores do repositório podem aprovar cursos no catálogo oficial.`,
+              });
+              core.setOutput('authorized', 'false');
+              return;
+            }
+
+            core.setOutput('authorized', 'true');
+            core.setOutput('mode', mode);
+            core.setOutput('approver', commenter);
+
+            await github.rest.reactions.createForIssueComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              comment_id: context.payload.comment.id,
+              content: 'eyes',
+            });
+
+      - name: Checkout main branch
+        if: steps.auth.outputs.authorized == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        if: steps.auth.outputs.authorized == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        if: steps.auth.outputs.authorized == 'true'
+        run: npm ci
+
+      - name: Save issue body and register course files
+        if: steps.auth.outputs.authorized == 'true'
+        id: register
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          node -e "const fs = require('fs'); fs.writeFileSync('/tmp/issue-body.md', process.env.ISSUE_BODY || '', 'utf8');"
+          node scripts/register-course.mjs \
+            --from-issue-body /tmp/issue-body.md \
+            --allow-attachments \
+            --metadata-out /tmp/course-meta.json
+
+      - name: Run unit tests
+        if: steps.auth.outputs.authorized == 'true'
+        run: npm test
+
+      - name: Build production bundle
+        if: steps.auth.outputs.authorized == 'true'
+        run: npm run build
+
+      - name: Publish directly to main (/approve)
+        if: steps.auth.outputs.authorized == 'true' && steps.auth.outputs.mode == 'direct'
+        id: publish_direct
+        run: |
+          COURSE_NAME=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).courseName)")
+          UNI_SHORT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).universityShortName)")
+          COURSE_ID=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).courseId)")
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/universities/
+
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "feat(catalog): add ${COURSE_NAME} (${UNI_SHORT}) (closes #${{ github.event.issue.number }})"
+            git push origin HEAD:main
+            COMMIT_SHA=$(git rev-parse --short HEAD)
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "commit_sha=${COMMIT_SHA}" >> "$GITHUB_OUTPUT"
+          fi
+          echo "course_name=${COURSE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "uni_short=${UNI_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "course_id=${COURSE_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Comment and close issue after direct publish
+        if: steps.auth.outputs.authorized == 'true' && steps.auth.outputs.mode == 'direct'
+        uses: actions/github-script@v7
+        env:
+          COURSE_NAME: ${{ steps.publish_direct.outputs.course_name }}
+          UNI_SHORT: ${{ steps.publish_direct.outputs.uni_short }}
+          COURSE_ID: ${{ steps.publish_direct.outputs.course_id }}
+          CHANGED: ${{ steps.publish_direct.outputs.changed }}
+          COMMIT_SHA: ${{ steps.publish_direct.outputs.commit_sha }}
+        with:
+          script: |
+            const courseName = process.env.COURSE_NAME;
+            const uniShort = process.env.UNI_SHORT;
+            const courseId = process.env.COURSE_ID;
+            const changed = process.env.CHANGED === 'true';
+            const sha = process.env.COMMIT_SHA;
+
+            const body = changed
+              ? [
+                  `🚀 **Curso aprovado e publicado oficialmente na \`main\`!**`,
+                  '',
+                  `- **Curso:** ${courseName} (${uniShort})`,
+                  `- **ID:** \`${courseId}\``,
+                  `- **Commit:** \`${sha}\``,
+                  '',
+                  'Todos os testes e o build passaram. O site no GitHub Pages será atualizado automaticamente em instantes.',
+                ].join('\n')
+              : `ℹ️ O curso **${courseName} (${uniShort})** (\`${courseId}\`) já estava idêntico ao que existe na \`main\`. Nenhuma alteração foi necessária.`;
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });
+
+            try {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ['approved'],
+              });
+            } catch {
+              // Ignore label error
+            }
+
+            await github.rest.issues.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              state: 'closed',
+            });
+
+      - name: Open Pull Request (/approve-pr)
+        if: steps.auth.outputs.authorized == 'true' && steps.auth.outputs.mode == 'pr'
+        id: publish_pr
+        run: |
+          COURSE_NAME=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).courseName)")
+          UNI_SHORT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).universityShortName)")
+          COURSE_ID=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/course-meta.json','utf8')).courseId)")
+          BRANCH="catalog/${COURSE_ID}-issue-${{ github.event.issue.number }}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "${BRANCH}"
+          git add src/data/universities/
+          git commit -m "feat(catalog): add ${COURSE_NAME} (${UNI_SHORT})"
+          git push --force origin "${BRANCH}"
+
+          echo "branch=${BRANCH}" >> "$GITHUB_OUTPUT"
+          echo "course_name=${COURSE_NAME}" >> "$GITHUB_OUTPUT"
+          echo "uni_short=${UNI_SHORT}" >> "$GITHUB_OUTPUT"
+          echo "course_id=${COURSE_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Create PR and comment link
+        if: steps.auth.outputs.authorized == 'true' && steps.auth.outputs.mode == 'pr'
+        uses: actions/github-script@v7
+        env:
+          COURSE_NAME: ${{ steps.publish_pr.outputs.course_name }}
+          UNI_SHORT: ${{ steps.publish_pr.outputs.uni_short }}
+          BRANCH_NAME: ${{ steps.publish_pr.outputs.branch }}
+        with:
+          script: |
+            const courseName = process.env.COURSE_NAME;
+            const uniShort = process.env.UNI_SHORT;
+            const branch = process.env.BRANCH_NAME;
+
+            const pr = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `feat(catalog): adicionar ${courseName} (${uniShort})`,
+              head: branch,
+              base: 'main',
+              body: `Curso validado automaticamente com testes e build passando.\n\nCloses #${context.issue.number}`,
+            });
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `🔀 Pull Request criado para revisão: #${pr.data.number} (${pr.data.html_url}). Ao fazer merge na \`main\`, o curso entra automaticamente no site.`,
+            });
+
+      - name: Report failure on issue
+        if: failure() && steps.auth.outputs.authorized == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `❌ A aprovação falhou durante a validação, testes ou build. Nenhuma alteração foi feita na \`main\`. Verifique os logs em: https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
+            });
