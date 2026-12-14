@@ -33,7 +33,7 @@ export interface AutoBalanceResult {
 export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceConfig {
   const saved = settings.autoBalanceConfig ?? {};
   return {
-    maxCreditsPerSemester: saved.maxCreditsPerSemester ?? settings.maxCreditsWarning,
+    maxCreditsPerSemester: saved.maxCreditsPerSemester ?? settings.maxCreditsLimit ?? 32,
     maxCoursesPerSemester: saved.maxCoursesPerSemester ?? 6,
     targetDifficultyPerSemester:
       saved.targetDifficultyPerSemester === undefined
@@ -238,10 +238,11 @@ export function generateBalancedScenario(
 
   const totalPendingDiff = pending.reduce((sum, c) => sum + getMinCourseDiff(c), 0);
   const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
+  const softCreditWarning = settings.maxCreditsWarning ?? 26;
   const estimatedSemesters = Math.max(
     crit.length,
-    Math.ceil(totalPendingCredits / Math.max(12, maxCredits - 2)),
     Math.ceil(pending.length / maxCourses),
+    Math.ceil(totalPendingCredits / Math.max(16, maxCredits)),
     1
   );
   const targetDiff =
@@ -459,10 +460,17 @@ export function generateBalancedScenario(
           diffB >= config.hardCourseThreshold
             ? 80
             : 0;
+        // Credits warning (e.g. > 26 cr) is only a mild tie-breaker; difficulty ★ & course count dominate
+        const softCreditPenaltyA = semCredits + a.credits.total > softCreditWarning ? 6 : 0;
+        const softCreditPenaltyB = semCredits + b.credits.total > softCreditWarning ? 6 : 0;
         const penaltyA =
-          softHardPenaltyA + Math.abs(diffA - Math.min(3.5, remainingDiffBudget)) * 10;
+          softHardPenaltyA +
+          softCreditPenaltyA +
+          Math.abs(diffA - Math.min(3.5, remainingDiffBudget)) * 12;
         const penaltyB =
-          softHardPenaltyB + Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 10;
+          softHardPenaltyB +
+          softCreditPenaltyB +
+          Math.abs(diffB - Math.min(3.5, remainingDiffBudget)) * 12;
         const scoreA = urgencyScore(a) * 0.45 - penaltyA;
         const scoreB = urgencyScore(b) * 0.45 - penaltyB;
         return scoreB - scoreA;

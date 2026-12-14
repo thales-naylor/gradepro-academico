@@ -109,7 +109,10 @@ export interface AutoBalanceConfig {
 export interface AppSettings {
   currentPeriod: number;
   currentSemesterLabel: string;
+  /** Soft visual alert threshold for high credit load (e.g. 26 cr) */
   maxCreditsWarning: number;
+  /** Hard institutional credit ceiling per semester (e.g. UFRJ = 32 cr) */
+  maxCreditsLimit?: number;
   theme: 'dark' | 'light';
   showSaturday: boolean;
   autoBalanceConfig?: Partial<AutoBalanceConfig>;

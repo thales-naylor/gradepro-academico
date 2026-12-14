@@ -197,6 +197,7 @@ export function createDefaultStateForCatalog(
       currentPeriod: startBlank ? 1 : (catalog.defaultSettings?.currentPeriod ?? 1),
       currentSemesterLabel,
       maxCreditsWarning: catalog.defaultSettings?.maxCreditsWarning ?? 26,
+      maxCreditsLimit: catalog.defaultSettings?.maxCreditsLimit ?? 32,
       theme: 'dark',
       showSaturday: false,
     },

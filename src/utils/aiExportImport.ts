@@ -63,7 +63,9 @@ export function generateAiDossierMarkdown(
   lines.push('');
   lines.push(`- **Curso:** ${courseTitle}`);
   lines.push(`- **Situação atual:** ${state.settings.currentPeriod}º Período (${state.settings.currentSemesterLabel})`);
-  lines.push(`- **Limite de créditos/semestre:** ${state.settings.maxCreditsWarning} cr`);
+  lines.push(
+    `- **Teto real de créditos/semestre:** ${state.settings.maxCreditsLimit ?? 32} cr (alerta de carga alta acima de ${state.settings.maxCreditsWarning} cr)`
+  );
   lines.push(
     `- **Progresso:** ${creditSummary.overall.completed}/${creditSummary.overall.total} cr concluídos · ${creditSummary.overall.inProgress} cr cursando`
   );
@@ -77,7 +79,7 @@ export function generateAiDossierMarkdown(
   // Explicit student balancing preferences
   lines.push(`## Preferências de Balanceamento do Aluno`);
   lines.push(
-    `- **Carga por semestre:** até ${balanceCfg.maxCreditsPerSemester} cr e até ${balanceCfg.maxCoursesPerSemester} matérias`
+    `- **Carga por semestre:** priorizar equilíbrio de dificuldade (★) e até ${balanceCfg.maxCoursesPerSemester} matérias simultâneas (teto máximo real: ${balanceCfg.maxCreditsPerSemester} cr; acima de ${state.settings.maxCreditsWarning} cr é apenas alerta de carga alta)`
   );
   lines.push(
     `- **Teto de dificuldade (★):** ${

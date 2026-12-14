@@ -69,7 +69,8 @@ export const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md">
+    <>
+      <header className="sticky top-0 z-30 border-b border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md">
       <div className="max-w-[1680px] mx-auto px-3 sm:px-6">
         <div className="h-14 flex items-center justify-between gap-3">
           {/* Brand & Multi-Course Selector */}
@@ -216,7 +217,25 @@ export const Header: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                      Alerta de sobrecarga (créditos/semestre)
+                      Teto máximo de créditos (UFRJ: 32)
+                    </label>
+                    <input
+                      type="number"
+                      min={12}
+                      max={60}
+                      value={state.settings.maxCreditsLimit ?? 32}
+                      onChange={(e) =>
+                        updateSettings({
+                          maxCreditsLimit: Math.max(12, Number(e.target.value) || 32),
+                        })
+                      }
+                      className="w-full px-2.5 py-1.5 text-sm rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                      Alerta visual de carga alta (créditos)
                     </label>
                     <input
                       type="number"
@@ -360,9 +379,10 @@ export const Header: React.FC = () => {
           </div>
         </div>
       </div>
+      </header>
 
       {catalogModalOpen && <CourseCatalogModal onClose={() => setCatalogModalOpen(false)} />}
       {aiHubTab && <AiHubModal initialTab={aiHubTab} onClose={closeAiHub} />}
-    </header>
+    </>
   );
 };

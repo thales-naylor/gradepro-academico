@@ -99,9 +99,10 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
   const isHeavyDifficulty = avgDifficulty >= 4 || hardCount >= 3;
 
   const maxWarn = state.settings.maxCreditsWarning;
-  const loadRatio = Math.min(100, Math.round((totalCredits / Math.max(1, maxWarn)) * 100));
-  const isOverloaded = totalCredits > maxWarn;
-  const isNearLimit = !isOverloaded && totalCredits >= maxWarn - 2;
+  const maxLimit = state.settings.maxCreditsLimit ?? 32;
+  const loadRatio = Math.min(100, Math.round((totalCredits / Math.max(1, maxLimit)) * 100));
+  const isOverloaded = totalCredits > maxLimit;
+  const isNearLimit = !isOverloaded && totalCredits > maxWarn;
 
   const prevSemester = semesterIndex > 0 ? activeScenario.semesters[semesterIndex - 1] : null;
   const nextSemester =
@@ -177,7 +178,7 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
                     : 'text-zinc-700 dark:text-zinc-200'
               }`}
             >
-              {totalCredits} / {maxWarn} cr
+              {totalCredits} / {maxLimit} cr
             </span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
@@ -195,7 +196,13 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
           {isOverloaded && (
             <div className="mt-1 text-[10px] font-medium text-rose-500 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" />
-              Sobrecarga: acima de {maxWarn} créditos
+              Acima do teto permitido ({maxLimit} créditos)
+            </div>
+          )}
+          {isNearLimit && (
+            <div className="mt-1 text-[10px] font-medium text-amber-500 flex items-center gap-1">
+              <AlertTriangle className="w-3 h-3" />
+              Alerta de carga alta: acima de {maxWarn} créditos (teto: {maxLimit})
             </div>
           )}
 

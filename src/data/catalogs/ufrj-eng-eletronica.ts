@@ -664,6 +664,7 @@ export function createUfrjEngEletronicaState(startBlank = false): AppState {
       currentPeriod: startBlank ? 1 : 4,
       currentSemesterLabel: '2026.2',
       maxCreditsWarning: 26,
+      maxCreditsLimit: 32,
       theme: 'dark',
       showSaturday: false,
     },
@@ -685,6 +686,7 @@ export function getUfrjEngEletronicaCatalog(): CourseCatalog {
       currentPeriod: 4,
       currentSemesterLabel: '2026.2',
       maxCreditsWarning: 26,
+      maxCreditsLimit: 32,
     },
   };
 }

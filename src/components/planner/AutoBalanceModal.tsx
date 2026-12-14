@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Ban,
   CalendarCheck2,
@@ -31,6 +31,14 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
   const [scenarioName, setScenarioName] = useState('Plano Auto-Balanceado');
   const [pairA, setPairA] = useState('');
   const [pairB, setPairB] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const pendingCourses = useMemo(
     () =>
@@ -80,7 +88,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
   const handleResetDefaults = () => {
     setConfig({
-      maxCreditsPerSemester: state.settings.maxCreditsWarning,
+      maxCreditsPerSemester: state.settings.maxCreditsLimit ?? 32,
       maxCoursesPerSemester: 6,
       targetDifficultyPerSemester: null,
       hardCourseThreshold: 4,
@@ -112,8 +120,13 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     livePreview.scenario.semesters[livePreview.scenario.semesters.length - 1]?.termCode ?? '—';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-      <div className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+    >
+      <div className="w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800">
           <div className="flex items-center gap-2">
@@ -149,12 +162,13 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 <strong>Pré-requisitos e Co-requisitos:</strong> sempre respeitados estritamente (co-requisitos entram juntos).
               </li>
               <li>
-                <strong>Limites de carga:</strong> até <strong>{config.maxCreditsPerSemester} cr</strong>, até{' '}
-                <strong>{config.maxCoursesPerSemester} matérias</strong> e meta de{' '}
+                <strong>Equilíbrio principal (Dificuldade ★ + Nº de matérias):</strong> meta de{' '}
                 <strong>
                   ~{formatDifficultyValue(livePreview.effectiveTargetDifficulty)}★/semestre
                 </strong>{' '}
-                ({config.targetDifficultyPerSemester != null ? 'manual' : 'calculada automaticamente'}).
+                ({config.targetDifficultyPerSemester != null ? 'manual' : 'calculada automaticamente'}) e até{' '}
+                <strong>{config.maxCoursesPerSemester} matérias simultâneas</strong>. Teto real de créditos em{' '}
+                <strong>{config.maxCreditsPerSemester} cr</strong> (passar de {state.settings.maxCreditsWarning} cr gera apenas alerta suave, sem travar o balanceamento).
               </li>
               <li>
                 <strong>Proteção contra sobrecarga:</strong>{' '}
@@ -194,45 +208,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                  Máx. créditos / semestre
-                </label>
-                <input
-                  type="number"
-                  min={8}
-                  max={50}
-                  value={config.maxCreditsPerSemester}
-                  onChange={(e) =>
-                    setConfig((p) => ({
-                      ...p,
-                      maxCreditsPerSemester: Math.max(8, Number(e.target.value) || 26),
-                    }))
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                  Máx. matérias / semestre
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={10}
-                  value={config.maxCoursesPerSemester}
-                  onChange={(e) =>
-                    setConfig((p) => ({
-                      ...p,
-                      maxCoursesPerSemester: Math.max(1, Math.min(10, Number(e.target.value) || 6)),
-                    }))
-                  }
-                  className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
-                  Meta de estrelas (★) / semestre
+                  Meta de estrelas (★) — Principal
                 </label>
                 <select
                   value={
@@ -257,6 +233,44 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   <option value="18">Intenso (~18★)</option>
                   <option value="20">Pesado (~20★)</option>
                 </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                  Máx. matérias simultâneas
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={10}
+                  value={config.maxCoursesPerSemester}
+                  onChange={(e) =>
+                    setConfig((p) => ({
+                      ...p,
+                      maxCoursesPerSemester: Math.max(1, Math.min(10, Number(e.target.value) || 6)),
+                    }))
+                  }
+                  className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                  Teto real de créditos (UFRJ: 32)
+                </label>
+                <input
+                  type="number"
+                  min={8}
+                  max={60}
+                  value={config.maxCreditsPerSemester}
+                  onChange={(e) =>
+                    setConfig((p) => ({
+                      ...p,
+                      maxCreditsPerSemester: Math.max(8, Number(e.target.value) || 32),
+                    }))
+                  }
+                  className="w-full px-3 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                />
               </div>
             </div>
 

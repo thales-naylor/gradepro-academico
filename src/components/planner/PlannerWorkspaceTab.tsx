@@ -371,6 +371,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
   };
 
   const maxWarn = state.settings.maxCreditsWarning;
+  const maxLimit = state.settings.maxCreditsLimit ?? 32;
 
   return (
     <div>
@@ -432,9 +433,12 @@ export const PlannerWorkspaceTab: React.FC = () => {
                 ? Math.round((totalDifficulty / semester.selectedCourses.length) * 10) / 10
                 : 0;
 
-            const isOverloaded = totalCredits > maxWarn;
-            const isNearLimit = !isOverloaded && totalCredits >= maxWarn - 2;
-            const loadRatio = Math.min(100, Math.round((totalCredits / Math.max(1, maxWarn)) * 100));
+            const isOverLimit = totalCredits > maxLimit;
+            const isHighLoad = !isOverLimit && totalCredits > maxWarn;
+            const loadRatio = Math.min(
+              100,
+              Math.round((totalCredits / Math.max(1, maxLimit)) * 100)
+            );
 
             const prevSem = semIdx > 0 ? activeScenario.semesters[semIdx - 1] : null;
             const nextSem =
@@ -525,15 +529,22 @@ export const PlannerWorkspaceTab: React.FC = () => {
                     <span className="text-zinc-500 dark:text-zinc-400">
                       {semester.selectedCourses.length} mat ·{' '}
                       <span
+                        title={
+                          isOverLimit
+                            ? `Acima do teto máximo permitido (${maxLimit} cr)`
+                            : isHighLoad
+                              ? `Alerta de carga alta: acima de ${maxWarn} cr (teto real: ${maxLimit} cr)`
+                              : `Dentro da carga recomendada (alerta > ${maxWarn} cr · teto ${maxLimit} cr)`
+                        }
                         className={
-                          isOverloaded
+                          isOverLimit
                             ? 'text-rose-500 font-semibold'
-                            : isNearLimit
+                            : isHighLoad
                               ? 'text-amber-500 font-semibold'
                               : ''
                         }
                       >
-                        {totalCredits}/{maxWarn} cr
+                        {totalCredits}/{maxLimit} cr{isHighLoad ? ' ⚠' : ''}
                       </span>
                     </span>
                     {semester.selectedCourses.length > 0 && (
@@ -553,9 +564,9 @@ export const PlannerWorkspaceTab: React.FC = () => {
                     <div className="h-1 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
                       <div
                         className={`h-full transition-all ${
-                          isOverloaded
+                          isOverLimit
                             ? 'bg-rose-500'
-                            : isNearLimit
+                            : isHighLoad
                               ? 'bg-amber-500'
                               : isSelected
                                 ? 'bg-indigo-500'

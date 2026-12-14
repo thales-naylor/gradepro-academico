@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BookOpen, Check, GraduationCap, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { parseBatchCatalogImport } from '../../utils/aiExportImport';
@@ -22,6 +22,14 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({ onClose 
   const [totalPeriods, setTotalPeriods] = useState(10);
   const [optionalJson, setOptionalJson] = useState('');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,7 +66,12 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({ onClose 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+    >
       <div className="w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl">
         <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
           <div className="flex items-center gap-2">
