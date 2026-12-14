@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Clock,
+  Copy,
   Pencil,
   Plus,
   Search,
@@ -12,11 +13,12 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { ClassOffer } from '../../types';
-import { formatMinutes } from '../../utils/semesterUtils';
+import { formatMinutes, uid } from '../../utils/semesterUtils';
 import { findInternalOverlaps } from '../../utils/slotParser';
 import { formatDifficultyValue } from '../../utils/storage';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 import { ClassOfferFormModal } from './ClassOfferFormModal';
+import { CourseOffersGrid } from './CourseOffersGrid';
 
 export const ClassOffersTab: React.FC = () => {
   const {
@@ -26,6 +28,7 @@ export const ClassOffersTab: React.FC = () => {
     focusedCourseForClasses,
     setFocusedCourseForClasses,
     setCourseDifficulty,
+    addClassOffer,
     deleteClassOffer,
     toggleClassOfferActive,
   } = useAppState();
@@ -36,6 +39,7 @@ export const ClassOffersTab: React.FC = () => {
     focusedCourseForClasses ?? state.courses[0]?.code ?? ''
   );
   const [editingOffer, setEditingOffer] = useState<ClassOffer | null | undefined>(undefined);
+  const [hoveredOfferId, setHoveredOfferId] = useState<string | null>(null);
 
   useEffect(() => {
     if (focusedCourseForClasses) {
@@ -94,11 +98,11 @@ export const ClassOffersTab: React.FC = () => {
         </div>
         <button
           type="button"
-          onClick={() => setActiveTab('planner')}
+          onClick={() => setActiveTab('plan')}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Voltar ao Planejador
+          Voltar ao Plano
         </button>
       </div>
 
@@ -237,18 +241,32 @@ export const ClassOffersTab: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {courseOffers.map((offer) => {
-                  const overlaps = findInternalOverlaps(offer.slots);
-                  return (
-                    <div
-                      key={offer.id}
-                      className={`rounded-xl border p-4 transition-all ${
-                        offer.active
-                          ? 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80'
-                          : 'border-zinc-200/70 dark:border-zinc-800/50 bg-zinc-50 dark:bg-zinc-900/30 opacity-65'
-                      }`}
-                    >
+              <div className="space-y-4">
+                <CourseOffersGrid
+                  offers={courseOffers}
+                  showSaturday={state.settings.showSaturday}
+                  hoveredOfferId={hoveredOfferId}
+                  onHoverOffer={setHoveredOfferId}
+                  onSelectOffer={(off) => setEditingOffer(off)}
+                />
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {courseOffers.map((offer) => {
+                    const overlaps = findInternalOverlaps(offer.slots);
+                    const isHighlighted = hoveredOfferId === offer.id;
+                    return (
+                      <div
+                        key={offer.id}
+                        onMouseEnter={() => setHoveredOfferId(offer.id)}
+                        onMouseLeave={() => setHoveredOfferId(null)}
+                        className={`rounded-xl border p-4 transition-all ${
+                          isHighlighted
+                            ? 'border-indigo-500 ring-1 ring-indigo-500/35 bg-white dark:bg-zinc-900'
+                            : offer.active
+                              ? 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80'
+                              : 'border-zinc-200/70 dark:border-zinc-800/50 bg-zinc-50 dark:bg-zinc-900/30 opacity-65'
+                        }`}
+                      >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-2">
@@ -293,6 +311,25 @@ export const ClassOffersTab: React.FC = () => {
                             className="px-2 py-1 rounded-md text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 cursor-pointer"
                           >
                             {offer.active ? 'Desativar' : 'Ativar'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const duplicated = addClassOffer({
+                                courseCode: offer.courseCode,
+                                name: `${offer.name} (2)`,
+                                professor: offer.professor,
+                                notes: offer.notes,
+                                difficultyOverride: offer.difficultyOverride,
+                                slots: offer.slots.map((s) => ({ ...s, id: uid('slot') })),
+                                active: offer.active,
+                              });
+                              setEditingOffer(duplicated);
+                            }}
+                            title="Duplicar turma (ideal para criar outra turma com a mesma teórica)"
+                            className="p-1.5 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 cursor-pointer"
+                          >
+                            <Copy className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"
@@ -349,6 +386,7 @@ export const ClassOffersTab: React.FC = () => {
                     </div>
                   );
                 })}
+                </div>
               </div>
             )}
           </>

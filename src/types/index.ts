@@ -72,6 +72,8 @@ export interface BlockedSlot {
 export interface SelectedSemesterCourse {
   courseCode: string;
   classOfferId?: string | null;
+  /** When true, the partial auto-balancer keeps this course anchored in this semester */
+  pinned?: boolean;
 }
 
 export interface PlannedSemester {
@@ -81,6 +83,8 @@ export interface PlannedSemester {
   periodNumber: number;
   selectedCourses: SelectedSemesterCourse[];
   blockedSlots: BlockedSlot[];
+  /** When true, the partial auto-balancer keeps this entire semester untouched */
+  locked?: boolean;
 }
 
 export interface Scenario {
@@ -192,4 +196,4 @@ export interface UserProfileBackupFile {
   profile: UserProfileData;
 }
 
-export type ActiveTab = 'flowchart' | 'planner' | 'classes';
+export type ActiveTab = 'flowchart' | 'plan' | 'schedule' | 'classes';

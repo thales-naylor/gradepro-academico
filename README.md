@@ -9,29 +9,27 @@ Aplicação web 100% frontend para planejamento curricular, controle de pré-req
 ## Funcionalidades Principais
 
 ### 1. Fluxograma & Progresso
-- **Visão macro do curso:** períodos dinâmicos, destaque de **Caminho Crítico**, índice *Destrava X* e destaque de pré/co-requisitos ao passar o mouse.
-- **Calibração rápida de dificuldades (`0.5` a `5.0 ★`):** seletor de meia-estrela (clique na metade esquerda/direita da estrela) com tabela rápida **Calibrar ★** e suporte a **dificuldade específica por turma/professor** (com herança automática da dificuldade geral da disciplina).
-- **Configurador manual de pré-requisitos:** editor dedicado em 2 colunas (**Pré-requisitos**) para corrigir requisitos desatualizados em 1 clique, com aviso de ciclos.
+- **Visão macro do curso:** períodos dinâmicos, destaque de **Caminho Crítico**, índice *Destrava X* e foco calmo de pré/co-requisitos (pausa de 0,5s no mouse ou **botão direito / alfinete** para travar o foco sem pulo vertical).
+- **Calibração rápida de dificuldades (`0.5` a `5.0 ★`):** seletor de meia-estrela com tabela rápida **Calibrar ★** e suporte a **dificuldade específica por turma/professor**.
+- **Configurador manual de pré-requisitos:** editor dedicado em 2 colunas (**Pré-requisitos**) para corrigir requisitos desatualizados em 1 clique.
 
-### 2. Planejador & Grade Unificados
-Tela única integrada em 3 colunas + barra superior retrátil:
-- **Barra Horizontal de Semestres (expansível/recolhível):** compacta por padrão para priorizar a grade; quando expandida, permite arrastar matérias entre semestres, simular *Trancar/Reprovar* em cascata e conferir alertas de pré-requisito/carga.
-- **Auto-Balanceador Transparente e Editável (coluna esquerda + modal Avançado):**
-  - Prioriza **equilíbrio de dificuldade (`★`)** e **máximo de matérias simultâneas**, respeitando o **teto institucional de 32 créditos (UFRJ)** com alerta suave configurável (padrão `26 cr`).
-  - **Viabilidade de horários:** evita choques entre turmas ativas e atribui automaticamente a melhor turma em cada semestre.
-  - **Proteção contra semestre pesado:** limiar e teto de matérias difíceis juntas + **pares explícitos "Não cursar juntas"**.
-  - **Priorização inteligente:** Caminho Crítico primeiro + **baixa prioridade para matérias que não prendem nada (`Destrava 0`)**.
-  - **Condensação de dias (viés):** `Off` / `Moderado` / `Forte` para concentrar aulas em menos dias da semana.
-  - **Curva de carga (Estágio):** `Uniforme`, `Leve no fim` ou `Estágio ++` (concentra matérias pesadas nos próximos períodos para aliviar a reta final).
-  - **Meta de data de formatura:** calcula o mínimo possível e flexibiliza regras suaves progressivamente (sem quebrar pré-requisitos nem o teto de 32 cr) para cumprir a data escolhida, informando exatamente o que foi flexibilizado.
-- **Grade Semanal + Manipulação (centro e direita):** grade visual com detecção de choques, bloqueios pessoais, exportação `.ics` (Google Calendar/Outlook), troca rápida de turmas e otimizador local Branch-and-Bound.
+### 2. Plano de Semestres (Fluxograma Interativo & Auto-Balanceador Parcial)
+- **Visual familiar de Fluxograma (ou Grid):** colunas lado a lado com cards grandes das matérias, fáceis de **arrastar entre períodos**, **fixar matéria (`📌`)** ou **travar período inteiro (`🔒`)**.
+- **Detector de impacto na formatura em tempo real:** mesmo planejando só 1 ou 2 períodos à frente, o app informa se suas escolhas atrasam a formatura em `+1` ou mais semestres e aponta qual matéria crítica ficou de fora.
+- **Auto-Balanceador Parcial (Modo Rápido + Ajustes Avançados):**
+  - Escopos: **Respeitar fixos**, **Só daqui pra frente**, **Só períodos selecionados** ou **Recomeçar do zero** — atualizando o cenário atual com **Desfazer** imediato (ou salvando como novo cenário).
+  - Equilíbrio por dificuldade (`★`) + máx. matérias + teto real de **32 créditos (UFRJ)**, viabilidade de horários e respeito a bloqueios, curva de carga para estágio, pares proibidos, condensação de dias e meta de formatura.
 
-### 3. Central de IA & Importação em Lote (AGY / Gemini / SIGA)
-Acessível pela **barra lateral retrátil** (aberta por padrão no desktop, recolhível com animação suave):
-- **Exportar Dossiê p/ IA (`.md`):** gera um resumo completo (concluídas, cursando, pendentes com `★` e pré-requisitos, turmas ativas, bloqueios e todos os critérios de balanceamento) pronto para colar no AGY/Gemini.
-- **Importar Plano da IA (`gradepro-ai-plan`):** importa o JSON devolvido pela IA como um **novo cenário** sem sobrescrever seus planos atuais.
-- **Estimar / Importar Dificuldades (`gradepro-difficulties`):** gera prompt para a IA estimar notas `0.5–5.0 ★` (inclusive a partir de avaliações de veteranos/professores) e aplica tudo em 1 clique.
-- **Importação em Lote (SIGA):** aceita tanto `{ courses, classOffers }` quanto o formato normalizado `{ subjects, curriculum, offers }`, com parser automático de horários em texto (`"schedule": "TER 10-12, QUI 10-12, QUI 13-15 (Prática)"`).
+### 3. Grade Horária & Bloqueios Visuais
+- **Foco em 1 período por vez:** calendário semanal amplo + seleção limpa de turmas, com otimizador local sob demanda (`Otimizar horários`) e exportação `.ics`.
+- **Horários Proibidos (Global & Multi-período):** seção dedicada abaixo da grade com seleção visual **arrastando o mouse direto na grade** (`1h` / `30m`), motivo opcional e aplicação em todos os períodos ou períodos selecionados (integrado ao Auto-Balanceador, Otimizador e Dossiê p/ IA).
+
+### 4. Catálogo Visual de Turmas, Temas & Central de IA
+Acessíveis pelo **menu lateral retrátil** (recolhido por padrão para deixar as telas principais limpas):
+- **Mapa Semanal de Todas as Turmas:** na página da disciplina, exibe todas as turmas juntas dividindo a célula lado a lado em horários compartilhados (ex.: teórica comum + labs distintos).
+- **Cadastro de Turma por Arraste na Grade:** pincel por tipo de aula (`Teórica`, `Prática`, `Lab`), atalho **"Copiar teórica de..."** e colagem rápida de texto do SIGA.
+- **4 Temas Visuais × Claro/Escuro:** *Moderno*, *Acadêmico* (editorial/papel & bordô com serifa), *Pastel* (cores leitosas opacas) e *Botânico* (natural fosco).
+- **Central de IA (AGY / Gemini / SIGA):** Dossiê `.md`, importação de `gradepro-ai-plan`, calibração de dificuldades (`gradepro-difficulties`) e importação em lote de matérias/ofertas.
 
 ---
 

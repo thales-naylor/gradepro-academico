@@ -19,10 +19,36 @@ import {
 } from './scheduleSolver';
 import { nextTermCode, uid } from './semesterUtils';
 
+export type AutoBalanceScopeMode =
+  | 'respect_pinned'
+  | 'from_semester'
+  | 'selected_semesters'
+  | 'scratch';
+
 export interface AutoBalanceOptions extends Partial<AutoBalanceConfig> {
   scenarioName?: string;
   classOffers?: ClassOffer[];
   blockedSlots?: BlockedSlot[];
+  /** Existing scenario to preserve locked semesters & pinned courses from */
+  baseScenario?: Scenario;
+  /** How to scope the auto-balance against baseScenario (default: 'respect_pinned' when baseScenario is given, else 'scratch') */
+  scopeMode?: AutoBalanceScopeMode;
+  /** Used with scopeMode === 'from_semester': semesters before this index stay untouched */
+  startFromSemesterIndex?: number;
+  /** Used with scopeMode === 'selected_semesters': only these semester IDs are rebalanced */
+  selectedSemesterIds?: string[];
+}
+
+export interface PlanGraduationImpact {
+  minimumSemesters: number;
+  minimumTermCode: string | null;
+  projectedSemesters: number;
+  projectedTermCode: string | null;
+  delaySemesters: number;
+  /** Pending courses currently unscheduled in the scenario (not yet placed in any semester) */
+  unscheduledPendingCount: number;
+  /** Critical-path courses eligible in the first planned semester that were skipped */
+  skippedCriticalCodes: string[];
 }
 
 export interface AutoBalanceResult {
@@ -145,15 +171,18 @@ export function findConflictFreeAssignment(
   activeOffersByCourse: Map<string, ClassOffer[]>,
   difficultyByCourse: Map<string, number>,
   dayCondensationBias: DayCondensationBias = 'moderate',
-  blockedSlots: BlockedSlot[] = []
+  blockedSlots: BlockedSlot[] = [],
+  fixedOffersByCourse?: Map<string, ClassOffer>
 ): Map<string, ClassOffer> | null {
+  const getCandidatesFor = (code: string): ClassOffer[] => {
+    const fixed = fixedOffersByCourse?.get(code);
+    if (fixed) return [fixed];
+    return activeOffersByCourse.get(code) ?? [];
+  };
+
   const withOffers = courseCodes
-    .filter((code) => (activeOffersByCourse.get(code)?.length ?? 0) > 0)
-    .sort(
-      (a, b) =>
-        (activeOffersByCourse.get(a)?.length ?? 0) -
-        (activeOffersByCourse.get(b)?.length ?? 0)
-    );
+    .filter((code) => getCandidatesFor(code).length > 0)
+    .sort((a, b) => getCandidatesFor(a).length - getCandidatesFor(b).length);
 
   if (withOffers.length === 0) return new Map();
 
@@ -185,10 +214,11 @@ export function findConflictFreeAssignment(
     }
 
     const code = withOffers[idx];
-    const offers = activeOffersByCourse.get(code) ?? [];
+    const isFixed = Boolean(fixedOffersByCourse?.has(code));
+    const offers = getCandidatesFor(code);
 
     for (const offer of offers) {
-      if (blockedSlots.length > 0 && offerConflictsWithBlocked(offer, blockedSlots)) {
+      if (!isFixed && blockedSlots.length > 0 && offerConflictsWithBlocked(offer, blockedSlots)) {
         continue;
       }
       let clashes = false;
@@ -225,6 +255,10 @@ interface SingleRunOptions {
   classOffers: ClassOffer[];
   blockedSlots: BlockedSlot[];
   scenarioName: string;
+  baseScenario?: Scenario;
+  scopeMode: AutoBalanceScopeMode;
+  startFromSemesterIndex?: number;
+  selectedSemesterIds?: string[];
   forcedTargetSemesters?: number | null;
   ignoreDifficultyCap?: boolean;
 }
@@ -240,6 +274,10 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     classOffers,
     blockedSlots,
     scenarioName,
+    baseScenario,
+    scopeMode,
+    startFromSemesterIndex = 0,
+    selectedSemesterIds = [],
     forcedTargetSemesters,
     ignoreDifficultyCap = false,
   } = params;
@@ -277,7 +315,39 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
   }
 
   const byCode = new Map(courses.map((c) => [c.code, c]));
+  const offersById = new Map(classOffers.map((o) => [o.id, o]));
   const difficultyByCourse = new Map(courses.map((c) => [c.code, c.difficulty]));
+
+  const useBase = Boolean(baseScenario) && scopeMode !== 'scratch';
+  const baseSemesters = useBase && baseScenario ? baseScenario.semesters : [];
+  const selectedSemIdSet = new Set(selectedSemesterIds);
+
+  const isSemesterFullyLocked = (idx: number): boolean => {
+    const baseSem = baseSemesters[idx];
+    if (!baseSem) return false;
+    if (scopeMode === 'from_semester') {
+      return idx < startFromSemesterIndex || Boolean(baseSem.locked);
+    }
+    if (scopeMode === 'selected_semesters') {
+      return !selectedSemIdSet.has(baseSem.id) || Boolean(baseSem.locked);
+    }
+    return Boolean(baseSem.locked);
+  };
+
+  // Reserve courses that are explicitly locked or pinned in a specific semester index
+  // so earlier semesters never steal/duplicate them.
+  const reservedSemesterByCourse = new Map<string, number>();
+  for (let i = 0; i < baseSemesters.length; i++) {
+    const sem = baseSemesters[i];
+    const locked = isSemesterFullyLocked(i);
+    for (const sel of sem.selectedCourses) {
+      if (locked || sel.pinned) {
+        if (!reservedSemesterByCourse.has(sel.courseCode)) {
+          reservedSemesterByCourse.set(sel.courseCode, i);
+        }
+      }
+    }
+  }
 
   const avoidMap = new Map<string, Set<string>>();
   for (const [rawA, rawB] of config.avoidPairs) {
@@ -365,9 +435,53 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
 
   let term = firstTerm;
   let periodNum = settings.currentPeriod + 1;
-  const maxSemestersGuard = 24;
+  const maxSemestersGuard =
+    scopeMode === 'selected_semesters' && baseSemesters.length > 0
+      ? baseSemesters.length
+      : 24;
 
-  for (let s = 0; s < maxSemestersGuard && remaining.size > 0; s++) {
+  for (
+    let s = 0;
+    s < maxSemestersGuard &&
+    (remaining.size > 0 || s < baseSemesters.length);
+    s++
+  ) {
+    const baseSem = baseSemesters[s];
+    if (baseSem) {
+      term = baseSem.termCode;
+      periodNum = baseSem.periodNumber;
+    }
+
+    // Fully locked or out-of-scope semester: preserve untouched!
+    if (baseSem && isSemesterFullyLocked(s)) {
+      const preservedCourses = baseSem.selectedCourses.map((sel) => ({ ...sel }));
+      let lockedDiff = 0;
+      for (const sel of preservedCourses) {
+        const c = byCode.get(sel.courseCode);
+        const off = sel.classOfferId ? offersById.get(sel.classOfferId) : undefined;
+        if (off) assignedOffersCount++;
+        lockedDiff += off
+          ? getEffectiveOfferDifficulty(off, difficultyByCourse)
+          : c?.difficulty ?? 3;
+        if (remaining.has(sel.courseCode)) {
+          remaining.delete(sel.courseCode);
+          completed.add(sel.courseCode);
+          if (c) creditsAccum += c.credits.total;
+        }
+      }
+      semesters.push({
+        ...baseSem,
+        selectedCourses: preservedCourses,
+        blockedSlots: baseSem.blockedSlots.map((b) => ({ ...b })),
+      });
+      semesterDifficultyTotals.push(Math.round(lockedDiff * 10) / 10);
+      term = nextTermCode(term);
+      periodNum++;
+      continue;
+    }
+
+    if (remaining.size === 0 && !baseSem) break;
+
     const progressRatio =
       estimatedSemesters <= 1 ? 0 : Math.min(1, s / Math.max(1, estimatedSemesters - 1));
 
@@ -424,15 +538,66 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     const eligible = Array.from(remaining)
       .map((code) => byCode.get(code)!)
       .filter((c) => {
+        const reservedIdx = reservedSemesterByCourse.get(c.code);
+        if (reservedIdx !== undefined && reservedIdx > s) return false;
         if (!isPrereqMet(c)) return false;
         return c.corequisites.every((co) => {
           const coCourse = byCode.get(co);
           if (!coCourse || completed.has(co)) return true;
+          const coReservedIdx = reservedSemesterByCourse.get(co);
+          if (coReservedIdx !== undefined && coReservedIdx > s) return false;
           return isPrereqMet(coCourse);
         });
       });
 
-    if (eligible.length === 0) break;
+    const chosen: Course[] = [];
+    const chosenCodes = new Set<string>();
+    const pinnedCodesInSem = new Set<string>();
+    const fixedOffersByCourse = new Map<string, ClassOffer>();
+    let currentAssignments = new Map<string, ClassOffer>();
+    let semCredits = 0;
+    let semDiff = 0;
+
+    // Pre-seed courses pinned by the user into this semester
+    if (baseSem) {
+      for (const sel of baseSem.selectedCourses) {
+        if (!sel.pinned) continue;
+        const c = byCode.get(sel.courseCode);
+        if (!c || chosenCodes.has(c.code)) continue;
+        if (!remaining.has(c.code) && c.status !== 'pendente') continue;
+        chosen.push(c);
+        chosenCodes.add(c.code);
+        pinnedCodesInSem.add(c.code);
+        semCredits += c.credits.total;
+        const fixedOff = sel.classOfferId ? offersById.get(sel.classOfferId) : undefined;
+        if (fixedOff) {
+          fixedOffersByCourse.set(c.code, fixedOff);
+          currentAssignments.set(c.code, fixedOff);
+        }
+      }
+      if (chosen.length > 0) {
+        const rawPinnedDiff = chosen.reduce((sum, c) => {
+          const off = currentAssignments.get(c.code);
+          return sum + (off ? getEffectiveOfferDifficulty(off, difficultyByCourse) : c.difficulty);
+        }, 0);
+        semDiff = Math.round(rawPinnedDiff * 10) / 10;
+      }
+    }
+
+    if (eligible.length === 0 && chosen.length === 0) {
+      if (baseSem) {
+        semesters.push({
+          ...baseSem,
+          selectedCourses: [],
+          blockedSlots: baseSem.blockedSlots.map((b) => ({ ...b })),
+        });
+        semesterDifficultyTotals.push(0);
+        term = nextTermCode(term);
+        periodNum++;
+        continue;
+      }
+      break;
+    }
 
     const urgencyScore = (c: Course): number => {
       const depth = crit.depthByCode.get(c.code) ?? 1;
@@ -450,12 +615,6 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
       }
       return score;
     };
-
-    const chosen: Course[] = [];
-    const chosenCodes = new Set<string>();
-    let currentAssignments = new Map<string, ClassOffer>();
-    let semCredits = 0;
-    let semDiff = 0;
 
     const pool = [...eligible].sort((a, b) => urgencyScore(b) - urgencyScore(a));
 
@@ -490,9 +649,25 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     };
 
     const termBlocked =
-      respectSchedules && config.respectBlockedSlots && blockedSlots.length > 0
-        ? getEffectiveBlockedSlotsForTerm(term, blockedSlots)
+      respectSchedules && config.respectBlockedSlots && (blockedSlots.length > 0 || (baseSem?.blockedSlots.length ?? 0) > 0)
+        ? getEffectiveBlockedSlotsForTerm(term, blockedSlots, baseSem?.blockedSlots ?? [])
         : [];
+
+    // Ensure pinned courses without a fixed offer also get assigned conflict-free offers when possible
+    if (respectSchedules && chosen.length > 0) {
+      const solvedPinned = findConflictFreeAssignment(
+        chosen.map((x) => x.code),
+        activeOffersByCourse,
+        difficultyByCourse,
+        config.dayCondensationBias,
+        termBlocked,
+        fixedOffersByCourse
+      );
+      if (solvedPinned) {
+        currentAssignments = solvedPinned;
+        semDiff = computeBundleEffectiveDiff(chosen, currentAssignments);
+      }
+    }
 
     const tryAddWithCoreqs = (
       candidate: Course,
@@ -526,7 +701,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
           activeOffersByCourse,
           difficultyByCourse,
           config.dayCondensationBias,
-          termBlocked
+          termBlocked,
+          fixedOffersByCourse
         );
         if (!solved) return false;
         nextAssignments = solved;
@@ -671,30 +847,33 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
       }
     }
 
-    if (chosen.length === 0) {
+    if (chosen.length === 0 && pool.length > 0) {
       if (!tryAddWithCoreqs(pool[0], false, true)) {
         tryAddWithCoreqs(pool[0], false, false);
       }
     }
 
-    if (chosen.length === 0) break;
+    if (chosen.length === 0 && !baseSem) break;
 
     const selectedCourses = chosen.map((c) => {
-      const assigned = currentAssignments.get(c.code);
+      const assigned = currentAssignments.get(c.code) ?? fixedOffersByCourse.get(c.code);
       if (assigned) assignedOffersCount++;
+      const isPinned = pinnedCodesInSem.has(c.code);
       return {
         courseCode: c.code,
         classOfferId: assigned?.id ?? null,
+        ...(isPinned ? { pinned: true } : {}),
       };
     });
 
     semesters.push({
-      id: uid('sem-bal'),
+      id: baseSem?.id ?? uid('sem-bal'),
       termCode: term,
       periodNumber: periodNum,
-      label: `${term} (${periodNum}º Período)`,
+      label: baseSem?.label ?? `${term} (${periodNum}º Período)`,
       selectedCourses,
-      blockedSlots: [],
+      blockedSlots: baseSem ? baseSem.blockedSlots.map((b) => ({ ...b })) : [],
+      ...(baseSem?.locked ? { locked: true } : {}),
     });
     semesterDifficultyTotals.push(semDiff);
 
@@ -766,6 +945,11 @@ export function generateBalancedScenario(
   const classOffers = options?.classOffers ?? [];
   const blockedSlots = options?.blockedSlots ?? settings.blockedSlots ?? [];
   const scenarioName = options?.scenarioName ?? 'Plano Auto-Balanceado';
+  const baseScenario = options?.baseScenario;
+  const scopeMode: AutoBalanceScopeMode =
+    options?.scopeMode ?? (baseScenario ? 'respect_pinned' : 'scratch');
+  const startFromSemesterIndex = options?.startFromSemesterIndex ?? 0;
+  const selectedSemesterIds = options?.selectedSemesterIds ?? [];
 
   const targetSemesters = config.targetGraduationTerm
     ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
@@ -779,10 +963,15 @@ export function generateBalancedScenario(
     classOffers,
     blockedSlots,
     scenarioName,
+    baseScenario,
+    scopeMode,
+    startFromSemesterIndex,
+    selectedSemesterIds,
     forcedTargetSemesters: targetSemesters,
   });
 
   if (
+    scopeMode === 'selected_semesters' ||
     targetSemesters == null ||
     (firstRun.unscheduledCodes.length === 0 &&
       firstRun.scenario.semesters.length <= targetSemesters)
@@ -882,6 +1071,10 @@ export function generateBalancedScenario(
       classOffers,
       blockedSlots,
       scenarioName,
+      baseScenario,
+      scopeMode,
+      startFromSemesterIndex,
+      selectedSemesterIds,
       forcedTargetSemesters: targetSemesters,
       ignoreDifficultyCap: stage.ignoreDifficultyCap,
     });
@@ -912,5 +1105,139 @@ export function generateBalancedScenario(
     metTargetGraduation:
       bestRun.unscheduledCodes.length === 0 &&
       bestRun.scenario.semesters.length <= targetSemesters,
+  };
+}
+
+/**
+ * Evaluates whether the user's current planned/locked semesters delay graduation
+ * compared to the theoretical minimum (based on prerequisites + institutional credit cap).
+ * Even if the user has only filled 1–2 upcoming semesters, this simulates finishing the rest
+ * as fast as possible to immediately warn if their near-term plan adds +1 or more semesters.
+ */
+export function evaluatePlanGraduationImpact(
+  courses: Course[],
+  scenario: Scenario,
+  settings: AppSettings
+): PlanGraduationImpact {
+  const pending = courses.filter((c) => c.status === 'pendente');
+  const maxCap = settings.maxCreditsLimit ?? 32;
+
+  if (pending.length === 0) {
+    return {
+      minimumSemesters: 0,
+      minimumTermCode: settings.currentSemesterLabel,
+      projectedSemesters: 0,
+      projectedTermCode: settings.currentSemesterLabel,
+      delaySemesters: 0,
+      unscheduledPendingCount: 0,
+      skippedCriticalCodes: [],
+    };
+  }
+
+  const minimumSemesters = computeMinFutureSemesters(courses, maxCap);
+  let minTerm = nextTermCode(settings.currentSemesterLabel);
+  for (let i = 1; i < minimumSemesters; i++) {
+    minTerm = nextTermCode(minTerm);
+  }
+
+  // Count how many pending courses are already placed in scenario
+  const scheduledSet = new Set<string>();
+  let lastNonEmptyIdx = -1;
+  scenario.semesters.forEach((sem, idx) => {
+    if (sem.selectedCourses.length > 0 || sem.locked) {
+      lastNonEmptyIdx = idx;
+    }
+    for (const sel of sem.selectedCourses) {
+      scheduledSet.add(sel.courseCode);
+    }
+  });
+  const unscheduledPendingCount = pending.filter((c) => !scheduledSet.has(c.code)).length;
+
+  // If the user hasn't placed any courses yet, projected === minimum
+  if (lastNonEmptyIdx === -1) {
+    return {
+      minimumSemesters,
+      minimumTermCode: minTerm,
+      projectedSemesters: minimumSemesters,
+      projectedTermCode: minTerm,
+      delaySemesters: 0,
+      unscheduledPendingCount,
+      skippedCriticalCodes: [],
+    };
+  }
+
+  // Freeze all semesters up through lastNonEmptyIdx (reflecting the user's actual choices so far)
+  // and simulate finishing all remaining pending courses as fast as legally possible (prereqs + credit cap).
+  const trimmedBase: Scenario = {
+    ...scenario,
+    semesters: scenario.semesters.slice(0, lastNonEmptyIdx + 1).map((s) => ({
+      ...s,
+      locked: true,
+    })),
+  };
+
+  const fastCompletion = generateBalancedScenario(courses, settings, {
+    baseScenario: trimmedBase,
+    scopeMode: 'from_semester',
+    startFromSemesterIndex: lastNonEmptyIdx + 1,
+    maxCreditsPerSemester: maxCap,
+    maxCoursesPerSemester: 12,
+    targetDifficultyPerSemester: 999,
+    maxHardCoursesPerSemester: null,
+    avoidPairs: [],
+    prioritizeCriticalPath: true,
+    lowPriorityNoUnlock: false,
+    respectSchedules: false,
+    respectBlockedSlots: false,
+    dayCondensationBias: 'none',
+    workloadCurve: 'balanced',
+    targetGraduationTerm: null,
+  });
+
+  // Find last non-empty semester in fastCompletion
+  let projectedSemesters = 0;
+  let projectedTermCode: string | null = minTerm;
+  for (let i = 0; i < fastCompletion.scenario.semesters.length; i++) {
+    if (fastCompletion.scenario.semesters[i].selectedCourses.length > 0) {
+      projectedSemesters = i + 1;
+      projectedTermCode = fastCompletion.scenario.semesters[i].termCode;
+    }
+  }
+  projectedSemesters = Math.max(projectedSemesters, minimumSemesters);
+
+  const delaySemesters = Math.max(0, projectedSemesters - minimumSemesters);
+
+  // Identify critical-path courses eligible right now that were NOT included in the first semester
+  const skippedCriticalCodes: string[] = [];
+  if (delaySemesters > 0 && scenario.semesters[0]) {
+    const completedNow = new Set(
+      courses
+        .filter((c) => c.status === 'concluida' || c.status === 'cursando')
+        .map((c) => c.code)
+    );
+    const byCode = new Map(courses.map((c) => [c.code, c]));
+    const firstSemCodes = new Set(
+      scenario.semesters[0].selectedCourses.map((s) => s.courseCode)
+    );
+    const pendingCrit = computeCriticalPath(pending);
+    for (const code of pendingCrit.criticalSet) {
+      if (firstSemCodes.has(code)) continue;
+      const c = byCode.get(code);
+      if (!c) continue;
+      const eligibleNow = c.prerequisites.every(
+        (p) => !byCode.has(p) || completedNow.has(p)
+      );
+      if (eligibleNow) skippedCriticalCodes.push(code);
+    }
+  }
+
+  return {
+    minimumSemesters,
+    minimumTermCode: minTerm,
+    projectedSemesters,
+    projectedTermCode,
+    delaySemesters,
+    unscheduledPendingCount,
+    skippedCriticalCodes,
   };
 }

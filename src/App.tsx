@@ -4,7 +4,8 @@ import { FlowchartTab } from './components/flowchart/FlowchartTab';
 import { Header } from './components/layout/Header';
 import { SideDrawer } from './components/layout/SideDrawer';
 import { ToastContainer } from './components/layout/ToastContainer';
-import { PlannerWorkspaceTab } from './components/planner/PlannerWorkspaceTab';
+import { ScheduleGridTab } from './components/planner/ScheduleGridTab';
+import { SemesterPlanTab } from './components/planner/SemesterPlanTab';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 
 const MainShell: React.FC = () => {
@@ -20,7 +21,8 @@ const MainShell: React.FC = () => {
         <main className="flex-1 min-w-0 px-3 sm:px-6 py-4">
           <div className="max-w-[1680px] mx-auto">
             {activeTab === 'flowchart' && <FlowchartTab />}
-            {activeTab === 'planner' && <PlannerWorkspaceTab />}
+            {activeTab === 'plan' && <SemesterPlanTab />}
+            {activeTab === 'schedule' && <ScheduleGridTab />}
             {activeTab === 'classes' && <ClassOffersTab />}
           </div>
         </main>

@@ -33,7 +33,10 @@ import {
   simulatePostponeCourse,
 } from '../utils/dependencyGraph';
 import { downloadFile } from '../utils/icsExport';
-import { generateBalancedScenario } from '../utils/semesterBalancer';
+import {
+  type AutoBalanceOptions,
+  generateBalancedScenario,
+} from '../utils/semesterBalancer';
 import { nextTermCode, uid } from '../utils/semesterUtils';
 import {
   clampDifficulty,
@@ -133,8 +136,17 @@ interface AppStateContextValue {
     customConfig?: Partial<AutoBalanceConfig>,
     scenarioName?: string
   ) => void;
+  applyAutoBalance: (
+    options?: Partial<AutoBalanceOptions>,
+    mode?: 'update_current' | 'new_scenario',
+    scenarioName?: string
+  ) => void;
+  canUndoAutoBalance: boolean;
+  undoLastAutoBalance: () => void;
   addSemester: () => void;
   removeSemester: (semesterId: string) => void;
+  toggleSemesterLocked: (semesterId: string) => void;
+  toggleCoursePinnedInSemester: (semesterId: string, courseCode: string) => void;
   addCourseToSemester: (semesterId: string, courseCode: string, classOfferId?: string | null) => void;
   removeCourseFromSemester: (semesterId: string, courseCode: string) => void;
   moveCourseBetweenSemesters: (
@@ -197,7 +209,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     const initial = loadAppState().settings.sidebarDefaultOpen;
     if (typeof initial === 'boolean') return initial;
-    return typeof window !== 'undefined' ? window.innerWidth >= 1024 : true;
+    return false;
   });
   const [catalogModalOpen, setCatalogModalOpen] = useState<boolean>(false);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
@@ -205,6 +217,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [lastPostponeImpact, setLastPostponeImpact] = useState<LastPostponeImpact | null>(null);
+  const [lastBalanceUndoSnapshot, setLastBalanceUndoSnapshot] = useState<Scenario | null>(null);
 
   const activeCatalog = useMemo(() => {
     const id = state.catalogId ?? DEFAULT_CATALOG_ID;
@@ -361,7 +374,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const jumpToSemesterBuilder = useCallback((semesterId: string) => {
     setFocusedSemesterForBuilder(semesterId);
-    setActiveTab('planner');
+    setActiveTab('schedule');
   }, []);
 
   const setCourseStatus = useCallback(
@@ -679,61 +692,181 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [pushToast]
   );
 
-  const createAutoBalancedScenario = useCallback(
-    (customConfig?: Partial<AutoBalanceConfig>, scenarioName?: string) => {
-      const nextSettings: AppSettings = customConfig
+  const undoLastAutoBalance = useCallback(() => {
+    if (!lastBalanceUndoSnapshot) return;
+    const snap = lastBalanceUndoSnapshot;
+    setState((prev) => ({
+      ...prev,
+      scenarios: prev.scenarios.map((sc) => (sc.id === snap.id ? snap : sc)),
+      activeScenarioId: snap.id,
+    }));
+    setLastBalanceUndoSnapshot(null);
+    pushToast({ title: 'Balanceamento desfeito', tone: 'info' });
+  }, [lastBalanceUndoSnapshot, pushToast]);
+
+  const applyAutoBalance = useCallback(
+    (
+      options?: Partial<AutoBalanceOptions>,
+      mode: 'update_current' | 'new_scenario' = 'update_current',
+      scenarioName?: string
+    ) => {
+      const configPatch: Partial<AutoBalanceConfig> | undefined = options
         ? {
-            ...state.settings,
-            autoBalanceConfig: {
-              ...(state.settings.autoBalanceConfig ?? {}),
-              ...customConfig,
-            },
+            ...(options.maxCreditsPerSemester !== undefined
+              ? { maxCreditsPerSemester: options.maxCreditsPerSemester }
+              : {}),
+            ...(options.maxCoursesPerSemester !== undefined
+              ? { maxCoursesPerSemester: options.maxCoursesPerSemester }
+              : {}),
+            ...(options.targetDifficultyPerSemester !== undefined
+              ? { targetDifficultyPerSemester: options.targetDifficultyPerSemester }
+              : {}),
+            ...(options.hardCourseThreshold !== undefined
+              ? { hardCourseThreshold: options.hardCourseThreshold }
+              : {}),
+            ...(options.maxHardCoursesPerSemester !== undefined
+              ? { maxHardCoursesPerSemester: options.maxHardCoursesPerSemester }
+              : {}),
+            ...(options.avoidPairs !== undefined ? { avoidPairs: options.avoidPairs } : {}),
+            ...(options.prioritizeCriticalPath !== undefined
+              ? { prioritizeCriticalPath: options.prioritizeCriticalPath }
+              : {}),
+            ...(options.lowPriorityNoUnlock !== undefined
+              ? { lowPriorityNoUnlock: options.lowPriorityNoUnlock }
+              : {}),
+            ...(options.respectRecommendedOrder !== undefined
+              ? { respectRecommendedOrder: options.respectRecommendedOrder }
+              : {}),
+            ...(options.respectSchedules !== undefined
+              ? { respectSchedules: options.respectSchedules }
+              : {}),
+            ...(options.respectBlockedSlots !== undefined
+              ? { respectBlockedSlots: options.respectBlockedSlots }
+              : {}),
+            ...(options.dayCondensationBias !== undefined
+              ? { dayCondensationBias: options.dayCondensationBias }
+              : {}),
+            ...(options.workloadCurve !== undefined
+              ? { workloadCurve: options.workloadCurve }
+              : {}),
+            ...(options.targetGraduationTerm !== undefined
+              ? { targetGraduationTerm: options.targetGraduationTerm }
+              : {}),
           }
-        : state.settings;
+        : undefined;
+
+      const nextSettings: AppSettings =
+        configPatch && Object.keys(configPatch).length > 0
+          ? {
+              ...state.settings,
+              autoBalanceConfig: {
+                ...(state.settings.autoBalanceConfig ?? {}),
+                ...configPatch,
+              },
+            }
+          : state.settings;
+
+      const base =
+        options?.baseScenario ?? (options?.scopeMode === 'scratch' ? undefined : activeScenario);
 
       const result = generateBalancedScenario(state.courses, nextSettings, {
-        ...(customConfig ?? {}),
+        ...(options ?? {}),
+        baseScenario: base,
         classOffers: state.classOffers,
         blockedSlots: nextSettings.blockedSlots ?? [],
         scenarioName:
           scenarioName?.trim() ||
-          `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
-            hour: '2-digit',
-            minute: '2-digit',
-          })})`,
+          (mode === 'update_current'
+            ? activeScenario.name
+            : `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit',
+              })})`),
       });
-      setState((prev) => ({
-        ...prev,
-        settings: customConfig
-          ? {
-              ...prev.settings,
-              autoBalanceConfig: {
-                ...(prev.settings.autoBalanceConfig ?? {}),
-                ...customConfig,
-              },
-            }
-          : prev.settings,
-        scenarios: [...prev.scenarios, result.scenario],
-        activeScenarioId: result.scenario.id,
-      }));
+
+      const snapshotBefore: Scenario = {
+        ...activeScenario,
+        semesters: activeScenario.semesters.map((s) => ({
+          ...s,
+          selectedCourses: s.selectedCourses.map((c) => ({ ...c })),
+          blockedSlots: s.blockedSlots.map((b) => ({ ...b })),
+        })),
+      };
+
+      if (mode === 'update_current') {
+        const updatedScenario: Scenario = {
+          ...result.scenario,
+          id: activeScenario.id,
+          name: activeScenario.name,
+        };
+        setLastBalanceUndoSnapshot(snapshotBefore);
+        setState((prev) => ({
+          ...prev,
+          settings: nextSettings,
+          scenarios: prev.scenarios.map((sc) =>
+            sc.id === activeScenario.id ? updatedScenario : sc
+          ),
+        }));
+      } else {
+        setLastBalanceUndoSnapshot(null);
+        setState((prev) => ({
+          ...prev,
+          settings: nextSettings,
+          scenarios: [...prev.scenarios, result.scenario],
+          activeScenarioId: result.scenario.id,
+        }));
+      }
+
       setLastPostponeImpact(null);
       const relaxedNote =
         result.relaxedRules.length > 0
-          ? ` (para formar até ${customConfig?.targetGraduationTerm ?? state.settings.autoBalanceConfig?.targetGraduationTerm}, flexibilizou: ${result.relaxedRules.join('; ')})`
+          ? ` (flexibilizou: ${result.relaxedRules[result.relaxedRules.length - 1]})`
           : '';
-      pushToast({
-        title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
-        description:
-          result.unscheduledCodes.length > 0
-            ? `${result.scheduledCount} alocadas (${result.assignedOffersCount} turmas sem choque); ${result.unscheduledCodes.length} com pré-req bloqueado.`
-            : `${result.scheduledCount} matérias distribuídas com ${result.assignedOffersCount} turma(s) sem choque${relaxedNote}.`,
-        tone:
-          result.unscheduledCodes.length > 0 || result.relaxedRules.length > 0
-            ? 'warning'
-            : 'success',
-      });
+      const toastId = pushToast(
+        {
+          title:
+            mode === 'update_current'
+              ? `Plano atualizado (${result.scenario.semesters.length} semestres)`
+              : `Novo cenário gerado (${result.scenario.semesters.length} semestres)`,
+          description: `${result.scheduledCount} matérias alocadas com ${result.assignedOffersCount} turma(s) sem choque${relaxedNote}.`,
+          tone:
+            result.unscheduledCodes.length > 0 && options?.scopeMode !== 'selected_semesters'
+              ? 'warning'
+              : result.relaxedRules.length > 0
+                ? 'warning'
+                : 'success',
+          actions:
+            mode === 'update_current'
+              ? [
+                  {
+                    label: 'Desfazer',
+                    variant: 'secondary',
+                    onClick: () => {
+                      setState((prev) => ({
+                        ...prev,
+                        scenarios: prev.scenarios.map((sc) =>
+                          sc.id === snapshotBefore.id ? snapshotBefore : sc
+                        ),
+                        activeScenarioId: snapshotBefore.id,
+                      }));
+                      setLastBalanceUndoSnapshot(null);
+                      dismissToast(toastId);
+                    },
+                  },
+                ]
+              : undefined,
+        },
+        8000
+      );
     },
-    [state.courses, state.classOffers, state.settings, pushToast]
+    [state.courses, state.classOffers, state.settings, activeScenario, pushToast, dismissToast]
+  );
+
+  const createAutoBalancedScenario = useCallback(
+    (customConfig?: Partial<AutoBalanceConfig>, scenarioName?: string) => {
+      applyAutoBalance({ ...(customConfig ?? {}), scopeMode: 'scratch' }, 'new_scenario', scenarioName);
+    },
+    [applyAutoBalance]
   );
 
   const duplicateScenario = useCallback(
@@ -838,6 +971,37 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           semesters: sc.semesters.filter((s) => s.id !== semesterId),
         };
       });
+    },
+    [updateActiveScenario]
+  );
+
+  const toggleSemesterLocked = useCallback(
+    (semesterId: string) => {
+      updateActiveScenario((sc) => ({
+        ...sc,
+        semesters: sc.semesters.map((sem) =>
+          sem.id === semesterId ? { ...sem, locked: !sem.locked } : sem
+        ),
+      }));
+    },
+    [updateActiveScenario]
+  );
+
+  const toggleCoursePinnedInSemester = useCallback(
+    (semesterId: string, courseCode: string) => {
+      updateActiveScenario((sc) => ({
+        ...sc,
+        semesters: sc.semesters.map((sem) =>
+          sem.id === semesterId
+            ? {
+                ...sem,
+                selectedCourses: sem.selectedCourses.map((sel) =>
+                  sel.courseCode === courseCode ? { ...sel, pinned: !sel.pinned } : sel
+                ),
+              }
+            : sem
+        ),
+      }));
     },
     [updateActiveScenario]
   );
@@ -1141,11 +1305,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         scenarios: [...prev.scenarios, parsed.scenario],
         activeScenarioId: parsed.scenario.id,
       }));
-      setActiveTab('planner');
+      setActiveTab('plan');
       setLastPostponeImpact(null);
       pushToast({
         title: `Cenário "${parsed.scenario.name}" importado`,
-        description: `${parsed.scenario.semesters.length} semestre(s) prontos no Planejador.`,
+        description: `${parsed.scenario.semesters.length} semestre(s) prontos no Plano de Semestres.`,
         tone: 'success',
       });
       return { ok: true, warnings: parsed.warnings };
@@ -1346,8 +1510,13 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     renameScenario,
     deleteScenario,
     createAutoBalancedScenario,
+    applyAutoBalance,
+    canUndoAutoBalance: lastBalanceUndoSnapshot !== null,
+    undoLastAutoBalance,
     addSemester,
     removeSemester,
+    toggleSemesterLocked,
+    toggleCoursePinnedInSemester,
     addCourseToSemester,
     removeCourseFromSemester,
     moveCourseBetweenSemesters,

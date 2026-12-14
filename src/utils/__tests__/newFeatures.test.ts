@@ -22,6 +22,7 @@ import {
   solveSchedules,
 } from '../scheduleSolver';
 import {
+  evaluatePlanGraduationImpact,
   generateBalancedScenario,
   getAvailableGraduationTargets,
 } from '../semesterBalancer';
@@ -670,5 +671,123 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     });
     expect(ignored.scenario.semesters).toHaveLength(1);
     expect(ignored.scenario.semesters[0].selectedCourses).toHaveLength(2);
+  });
+
+  it('supports locked semesters, pinned courses (with fixed offer), partial scopes, and graduation delay detection', () => {
+    const state = createDefaultState(true);
+    const settings = { ...state.settings, currentSemesterLabel: '2026.1' };
+
+    // Chain: A -> B -> C (min 3 semesters), plus independent D and E
+    const fiveCourses = [
+      { id: 'A', code: 'A', name: 'Critica 1', recommendedPeriod: 1, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 3 },
+      { id: 'B', code: 'B', name: 'Critica 2', recommendedPeriod: 2, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: ['A'], corequisites: [], status: 'pendente' as const, difficulty: 3 },
+      { id: 'C', code: 'C', name: 'Critica 3', recommendedPeriod: 3, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: ['B'], corequisites: [], status: 'pendente' as const, difficulty: 3 },
+      { id: 'D', code: 'D', name: 'Eletiva D', recommendedPeriod: 1, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 2 },
+      { id: 'E', code: 'E', name: 'Eletiva E', recommendedPeriod: 1, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 2 },
+    ];
+
+    const offers: ClassOffer[] = [
+      { id: 'off-d-mon', courseCode: 'D', name: 'T1', active: true, slots: [{ id: 's1', day: 'SEG', startMinutes: 480, endMinutes: 600 }] },
+      { id: 'off-e-mon', courseCode: 'E', name: 'T1', active: true, slots: [{ id: 's2', day: 'SEG', startMinutes: 480, endMinutes: 600 }] },
+      { id: 'off-e-tue', courseCode: 'E', name: 'T2', active: true, slots: [{ id: 's3', day: 'TER', startMinutes: 480, endMinutes: 600 }] },
+    ];
+
+    // 1. User pins D (with off-d-mon) in 2026.2; balancer must keep D+off-d-mon and pick off-e-tue for E (no clash!)
+    const baseWithPin = {
+      id: 'sc-1',
+      name: 'Atual',
+      semesters: [
+        {
+          id: 'sem-1',
+          termCode: '2026.2',
+          periodNumber: 2,
+          label: '2026.2 (2º Período)',
+          selectedCourses: [{ courseCode: 'D', classOfferId: 'off-d-mon', pinned: true }],
+          blockedSlots: [],
+        },
+      ],
+    };
+
+    const balancedPin = generateBalancedScenario(fiveCourses, settings, {
+      baseScenario: baseWithPin,
+      scopeMode: 'respect_pinned',
+      classOffers: offers,
+      respectSchedules: true,
+      maxCoursesPerSemester: 4,
+    });
+
+    const sem1Courses = balancedPin.scenario.semesters[0].selectedCourses;
+    expect(sem1Courses.find((c) => c.courseCode === 'D')).toEqual({
+      courseCode: 'D',
+      classOfferId: 'off-d-mon',
+      pinned: true,
+    });
+    const eInSem1 = sem1Courses.find((c) => c.courseCode === 'E');
+    if (eInSem1) {
+      expect(eInSem1.classOfferId).toBe('off-e-tue');
+    }
+
+    // 2. Graduation impact detector: user locks 2026.2 with ONLY D and E (skipping critical A!)
+    const delayedScenario = {
+      id: 'sc-delay',
+      name: 'Sem Critica',
+      semesters: [
+        {
+          id: 'sem-1',
+          termCode: '2026.2',
+          periodNumber: 2,
+          label: '2026.2 (2º Período)',
+          locked: true,
+          selectedCourses: [
+            { courseCode: 'D', classOfferId: null },
+            { courseCode: 'E', classOfferId: null },
+          ],
+          blockedSlots: [],
+        },
+      ],
+    };
+
+    const impact = evaluatePlanGraduationImpact(fiveCourses, delayedScenario, settings);
+    expect(impact.minimumSemesters).toBe(3);
+    expect(impact.projectedSemesters).toBe(4);
+    expect(impact.delaySemesters).toBe(1);
+    expect(impact.skippedCriticalCodes).toContain('A');
+
+    // 3. Partial scope 'selected_semesters': only fills sem-1, leaves sem-2 untouched
+    const partialBase = {
+      id: 'sc-part',
+      name: 'Parcial',
+      semesters: [
+        {
+          id: 'sem-1',
+          termCode: '2026.2',
+          periodNumber: 2,
+          label: '2026.2 (2º Período)',
+          selectedCourses: [],
+          blockedSlots: [],
+        },
+        {
+          id: 'sem-2',
+          termCode: '2027.1',
+          periodNumber: 3,
+          label: '2027.1 (3º Período)',
+          selectedCourses: [{ courseCode: 'E', classOfferId: null }],
+          blockedSlots: [],
+        },
+      ],
+    };
+
+    const selectedOnly = generateBalancedScenario(fiveCourses, settings, {
+      baseScenario: partialBase,
+      scopeMode: 'selected_semesters',
+      selectedSemesterIds: ['sem-1'],
+      respectSchedules: false,
+      maxCoursesPerSemester: 2,
+    });
+    expect(selectedOnly.scenario.semesters).toHaveLength(2);
+    expect(selectedOnly.scenario.semesters[0].selectedCourses.length).toBeGreaterThan(0);
+    expect(selectedOnly.scenario.semesters[1].selectedCourses).toEqual([
+      { courseCode: 'E', classOfferId: null },
+    ]);
   });
 });

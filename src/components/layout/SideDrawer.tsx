@@ -73,7 +73,7 @@ export const SideDrawer: React.FC = () => {
     e.target.value = '';
   };
 
-  const sidebarDefaultOpen = state.settings.sidebarDefaultOpen ?? true;
+  const sidebarDefaultOpen = state.settings.sidebarDefaultOpen ?? false;
 
   return (
     <>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  CalendarRange,
+  CalendarDays,
+  Columns3,
   GitBranch,
   GraduationCap,
   Moon,
@@ -19,15 +20,21 @@ import { ThemeSelector } from './ThemeSelector';
 const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
     id: 'flowchart',
-    label: 'Fluxograma',
+    label: '1. Fluxograma',
     shortLabel: 'Fluxograma',
-    icon: <GitBranch className="w-4 h-4" />,
+    icon: <GitBranch className="w-3.5 h-3.5" />,
   },
   {
-    id: 'planner',
-    label: 'Planejador & Grade',
-    shortLabel: 'Planejador',
-    icon: <CalendarRange className="w-4 h-4" />,
+    id: 'plan',
+    label: '2. Plano de Semestres',
+    shortLabel: 'Semestres',
+    icon: <Columns3 className="w-3.5 h-3.5" />,
+  },
+  {
+    id: 'schedule',
+    label: '3. Grade Horária',
+    shortLabel: 'Grade',
+    icon: <CalendarDays className="w-3.5 h-3.5" />,
   },
 ];
 
