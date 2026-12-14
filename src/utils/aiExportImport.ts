@@ -560,6 +560,7 @@ export function parseBatchCatalogImport(rawInput: string): BatchCatalogImportRes
       status,
       difficulty: clampDifficulty(c.difficulty),
       isElectiveSlot: Boolean(c.isElectiveSlot) || code.startsWith('OPT-'),
+      ...(c.inStudentPlan === true ? { inStudentPlan: true } : {}),
     });
   }
 
@@ -898,7 +899,8 @@ export function generateNewCourseAiPrompt(params?: {
     `   - \`name\`: nome completo da disciplina.`,
     `   - \`recommendedPeriod\`: número inteiro do período recomendado (1 a ${periods}).`,
     `   - \`credits\`: objeto \`{ "total": N, "theory": T, "practice": P }\` (se só houver carga horária em horas, use horas/15 como créditos aproximados).`,
-    `   - \`category\`: um de \`"obrigatoria"\`, \`"restrita"\`, \`"condicionada"\` ou \`"livre"\`.`,
+    `   - \`category\`: \`"obrigatoria"\` para disciplinas obrigatórias; \`"restrita"\`, \`"condicionada"\` ou \`"livre"\` para optativas/eletivas.`,
+    `   - \`isElectiveSlot\`: use \`true\` APENAS para vagas genéricas previstas na grade (ex.: \`"code": "OPT-1"\`, \`"name": "Eletiva I"\`). Para disciplinas optativas reais listadas no catálogo do curso, omita ou use \`false\` (o GradePro guarda elas automaticamente na gaveta de Eletivas sem poluir o Fluxograma!).`,
     `   - \`prerequisites\` e \`corequisites\`: listas de códigos \`code\` exatamente iguais aos de \`courses\`.`,
     `   - \`difficulty\`: estimativa inicial de \`0.5\` a \`5.0\` em passos de \`0.5\` (padrão \`3.0\`).`,
     `3. Para turmas/horários em \`classOffers\` (se eu enviar quadro de horários; se eu NÃO enviar horários, devolva \`"classOffers": []\`):`,

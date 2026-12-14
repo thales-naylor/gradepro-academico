@@ -106,6 +106,7 @@ function hasCourseStructureChanged(cur: Course, base: Course): boolean {
     cur.category !== base.category ||
     (cur.minCreditsRequired ?? undefined) !== (base.minCreditsRequired ?? undefined) ||
     Boolean(cur.isElectiveSlot) !== Boolean(base.isElectiveSlot) ||
+    Boolean(cur.inStudentPlan) !== Boolean(base.inStudentPlan) ||
     !areArraysEqual(cur.prerequisites, base.prerequisites) ||
     !areArraysEqual(cur.corequisites, base.corequisites)
   );

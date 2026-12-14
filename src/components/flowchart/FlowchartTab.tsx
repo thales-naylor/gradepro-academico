@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
+  BookMarked,
   Flame,
   GitBranch,
   HelpCircle,
@@ -22,9 +23,14 @@ import {
   getDescendants,
   getUnlockCounts,
 } from '../../utils/dependencyGraph';
+import {
+  getCatalogElectives,
+  getFlowchartActiveCourses,
+} from '../../utils/electives';
 import { CourseCard, type HoverHighlightRole } from './CourseCard';
 import { CourseEditorModal } from './CourseEditorModal';
 import { DifficultyCalibrationModal } from './DifficultyCalibrationModal';
+import { ElectivesCatalogDrawer } from './ElectivesCatalogDrawer';
 import { PrerequisitesManagerModal } from './PrerequisitesManagerModal';
 import { ProgressDashboard } from './ProgressDashboard';
 
@@ -62,6 +68,7 @@ export const FlowchartTab: React.FC = () => {
   const [editingCourse, setEditingCourse] = useState<Course | null | undefined>(undefined);
   const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
   const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
+  const [electivesDrawerOpen, setElectivesDrawerOpen] = useState(false);
 
   const hoverEnterTimerRef = useRef<number | null>(null);
   const hoverLeaveTimerRef = useRef<number | null>(null);
@@ -151,26 +158,43 @@ export const FlowchartTab: React.FC = () => {
 
   const plannedCodes = useMemo(() => new Set(plannedTermByCode.keys()), [plannedTermByCode]);
 
-  const unlockCounts = useMemo(() => getUnlockCounts(state.courses), [state.courses]);
-  const criticalPath = useMemo(() => computeCriticalPath(state.courses), [state.courses]);
+  // Only mandatory + generic elective slots + student-chosen/completed electives appear on Flowchart!
+  const flowchartCourses = useMemo(
+    () => getFlowchartActiveCourses(state.courses),
+    [state.courses]
+  );
+
+  const catalogElectives = useMemo(
+    () => getCatalogElectives(state.courses),
+    [state.courses]
+  );
+
+  const chosenElectivesCount = useMemo(
+    () =>
+      catalogElectives.filter((c) => c.inStudentPlan || c.status !== 'pendente').length,
+    [catalogElectives]
+  );
+
+  const unlockCounts = useMemo(() => getUnlockCounts(flowchartCourses), [flowchartCourses]);
+  const criticalPath = useMemo(() => computeCriticalPath(flowchartCourses), [flowchartCourses]);
   const creditSummary = useMemo(
-    () => computeCreditSummary(state.courses, plannedCodes),
-    [state.courses, plannedCodes]
+    () => computeCreditSummary(flowchartCourses, plannedCodes),
+    [flowchartCourses, plannedCodes]
   );
   const forecast = useMemo(
-    () => computeGraduationForecast(state.courses, activeScenario, state.settings),
-    [state.courses, activeScenario, state.settings]
+    () => computeGraduationForecast(flowchartCourses, activeScenario, state.settings),
+    [flowchartCourses, activeScenario, state.settings]
   );
 
   const hoverRelations = useMemo(() => {
     if (!activeFocusCode) return null;
-    const anc = getAncestors(activeFocusCode, state.courses);
-    const desc = getDescendants(activeFocusCode, state.courses);
+    const anc = getAncestors(activeFocusCode, flowchartCourses);
+    const desc = getDescendants(activeFocusCode, flowchartCourses);
     return {
       ancestors: anc.allAncestors,
       dependents: desc.allDependents,
     };
-  }, [activeFocusCode, state.courses]);
+  }, [activeFocusCode, flowchartCourses]);
 
   const offerCountByCourse = useMemo(() => {
     const map = new Map<string, number>();
@@ -183,23 +207,23 @@ export const FlowchartTab: React.FC = () => {
   const filteredCourseSet = useMemo(() => {
     const q = search.trim().toLowerCase();
     const set = new Set<string>();
-    for (const c of state.courses) {
+    for (const c of flowchartCourses) {
       if (categoryFilter !== 'all' && c.category !== categoryFilter) continue;
       if (statusFilter !== 'all' && c.status !== statusFilter) continue;
       if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) continue;
       set.add(c.code);
     }
     return set;
-  }, [state.courses, search, categoryFilter, statusFilter]);
+  }, [flowchartCourses, search, categoryFilter, statusFilter]);
 
   const periods = useMemo(() => {
     const maxPeriod = Math.max(
       activeCatalog.totalPeriods || 8,
-      ...state.courses.map((c) => c.recommendedPeriod || 1),
+      ...flowchartCourses.map((c) => c.recommendedPeriod || 1),
       1
     );
     return Array.from({ length: maxPeriod }, (_, i) => i + 1);
-  }, [activeCatalog.totalPeriods, state.courses]);
+  }, [activeCatalog.totalPeriods, flowchartCourses]);
 
   return (
     <div className="space-y-4">
@@ -235,7 +259,7 @@ export const FlowchartTab: React.FC = () => {
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => openTutorial(0)}
+              onClick={() => openTutorial('flowchart')}
               className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium border border-indigo-500/35 bg-white/80 dark:bg-zinc-900 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer transition-colors"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -267,7 +291,7 @@ export const FlowchartTab: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => openTutorial(0)}
+              onClick={() => openTutorial('flowchart')}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/10 cursor-pointer"
             >
               <HelpCircle className="w-3.5 h-3.5" />
@@ -386,6 +410,18 @@ export const FlowchartTab: React.FC = () => {
             </span>
           </div>
 
+          {catalogElectives.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setElectivesDrawerOpen(true)}
+              title="Escolher matérias eletivas/optativas do catálogo para incluir no Fluxograma ou configurar meta automática"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-sky-500/45 bg-sky-500/12 hover:bg-sky-500/20 text-sky-700 dark:text-sky-300 transition-colors cursor-pointer"
+            >
+              <BookMarked className="w-3.5 h-3.5" />
+              Eletivas ({chosenElectivesCount}/{catalogElectives.length})
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setDifficultyModalOpen(true)}
@@ -461,10 +497,10 @@ export const FlowchartTab: React.FC = () => {
       >
         <div className="inline-flex gap-3 min-w-full">
           {periods.map((period) => {
-            const periodCourses = state.courses.filter(
+            const periodCourses = flowchartCourses.filter(
               (c) => c.recommendedPeriod === period && filteredCourseSet.has(c.code)
             );
-            const allInPeriod = state.courses.filter((c) => c.recommendedPeriod === period);
+            const allInPeriod = flowchartCourses.filter((c) => c.recommendedPeriod === period);
             const totalCredits = allInPeriod.reduce((s, c) => s + c.credits.total, 0);
             const doneCount = allInPeriod.filter((c) => c.status === 'concluida').length;
 
@@ -567,6 +603,10 @@ export const FlowchartTab: React.FC = () => {
           onClose={() => setDifficultyModalOpen(false)}
           onOpenAiDifficulties={() => openAiHub('difficulties')}
         />
+      )}
+
+      {electivesDrawerOpen && (
+        <ElectivesCatalogDrawer onClose={() => setElectivesDrawerOpen(false)} />
       )}
     </div>
   );

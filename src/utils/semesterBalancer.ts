@@ -10,6 +10,7 @@ import type {
   Scenario,
 } from '../types';
 import { computeCriticalPath, getUnlockCounts } from './dependencyGraph';
+import { resolveCoursesForBalancing } from './electives';
 import {
   computeScheduleMetrics,
   getEffectiveBlockedSlotsForTerm,
@@ -140,9 +141,11 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
  */
 export function computeMinFutureSemesters(
   courses: Course[],
-  maxCreditsPerSemester = 32
+  maxCreditsPerSemester = 32,
+  requiredElectivesCount?: number
 ): number {
-  const pending = courses.filter((c) => c.status === 'pendente');
+  const activeCourses = resolveCoursesForBalancing(courses, requiredElectivesCount);
+  const pending = activeCourses.filter((c) => c.status === 'pendente');
   if (pending.length === 0) return 0;
 
   const pendingOnlyCrit = computeCriticalPath(pending);
@@ -164,7 +167,11 @@ export function getAvailableGraduationTargets(
   catalogTotalPeriods = 10
 ): GraduationOption[] {
   const cap = maxCreditsPerSemester ?? settings.maxCreditsLimit ?? 32;
-  const minSems = computeMinFutureSemesters(courses, cap);
+  const minSems = computeMinFutureSemesters(
+    courses,
+    cap,
+    settings.requiredElectivesCount
+  );
   if (minSems <= 0) return [];
 
   const jub = getJubilamentoInfo(settings, catalogTotalPeriods);
@@ -1010,6 +1017,17 @@ export function generateBalancedScenario(
   const startFromSemesterIndex = options?.startFromSemesterIndex ?? 0;
   const selectedSemesterIds = options?.selectedSemesterIds ?? [];
 
+  // Exclude unselected catalog electives (except auto-picking up to requiredElectivesCount)
+  // and deduplicate generic elective slots when real electives were already chosen.
+  const activeOfferCourseSet = new Set(
+    classOffers.filter((o) => o.active && o.slots.length > 0).map((o) => o.courseCode)
+  );
+  const effectiveCourses = resolveCoursesForBalancing(
+    courses,
+    settings.requiredElectivesCount,
+    activeOfferCourseSet
+  );
+
   const jubInfo = getJubilamentoInfo(settings, options?.catalogTotalPeriods ?? 10);
   const requestedMaxSemesters = config.targetGraduationTerm
     ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
@@ -1033,7 +1051,7 @@ export function generateBalancedScenario(
 
   // Attempt 0: Strict user preferences, NEVER artificially stretched to a later deadline!
   const firstRun = runSingleBalancePass({
-    courses,
+    courses: effectiveCourses,
     settings,
     config,
     classOffers,
@@ -1144,7 +1162,7 @@ export function generateBalancedScenario(
       ...stage.patch,
     };
     const attempt = runSingleBalancePass({
-      courses,
+      courses: effectiveCourses,
       settings,
       config: relaxedConfig,
       classOffers,
@@ -1202,7 +1220,11 @@ export function evaluatePlanGraduationImpact(
   scenario: Scenario,
   settings: AppSettings
 ): PlanGraduationImpact {
-  const pending = courses.filter((c) => c.status === 'pendente');
+  const effectiveCourses = resolveCoursesForBalancing(
+    courses,
+    settings.requiredElectivesCount
+  );
+  const pending = effectiveCourses.filter((c) => c.status === 'pendente');
   const maxCap = settings.maxCreditsLimit ?? 32;
 
   if (pending.length === 0) {
@@ -1217,7 +1239,11 @@ export function evaluatePlanGraduationImpact(
     };
   }
 
-  const minimumSemesters = computeMinFutureSemesters(courses, maxCap);
+  const minimumSemesters = computeMinFutureSemesters(
+    effectiveCourses,
+    maxCap,
+    settings.requiredElectivesCount
+  );
   let minTerm = nextTermCode(settings.currentSemesterLabel);
   for (let i = 1; i < minimumSemesters; i++) {
     minTerm = nextTermCode(minTerm);

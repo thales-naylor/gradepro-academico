@@ -148,8 +148,8 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => openTutorial(activeTab === 'plan' ? 1 : 0)}
-                title="Abrir tutorial animado com todas as funções do GradePro"
+                onClick={() => openTutorial()}
+                title="Abrir tutorial animado desta tela"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />

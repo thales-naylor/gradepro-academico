@@ -15,7 +15,8 @@ import {
   parseBatchCatalogImport,
   parseDifficultiesImport,
 } from '../aiExportImport';
-import { validateScenarioTimeline } from '../dependencyGraph';
+import { computeCreditSummary, validateScenarioTimeline } from '../dependencyGraph';
+import { getFlowchartActiveCourses, resolveCoursesForBalancing } from '../electives';
 import {
   computeScheduleMetrics,
   detectScheduleConflicts,
@@ -871,5 +872,50 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(tightened.scenario.semesters).toHaveLength(1);
     expect(tightened.scenario.semesters[0].termCode).toBe('2026.2');
     expect(tightened.scenario.semesters[0].selectedCourses).toHaveLength(4);
+  });
+
+  it('keeps unselected catalog electives out of Flowchart & credits, skips (Desativada), and auto-picks up to requiredElectivesCount', () => {
+    const state = createDefaultState(true);
+    const settings = { ...state.settings, currentSemesterLabel: '2026.1' };
+
+    const mockNutricao = [
+      { id: 'OBR1', code: 'OBR1', name: 'Anatomia', recommendedPeriod: 1, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 3 },
+      { id: 'OBR2', code: 'OBR2', name: 'Fisiologia', recommendedPeriod: 2, credits: { total: 4, theory: 4, practice: 0 }, category: 'obrigatoria' as const, prerequisites: ['OBR1'], corequisites: [], status: 'pendente' as const, difficulty: 3 },
+      // Unselected catalog electives (including deactivated and one with offer)
+      { id: 'EL1', code: 'EL1', name: 'Fitoterapia', recommendedPeriod: 6, credits: { total: 4, theory: 4, practice: 0 }, category: 'restrita' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 2.5 },
+      { id: 'EL2', code: 'EL2', name: 'Agroecologia (Desativada)', recommendedPeriod: 6, credits: { total: 4, theory: 4, practice: 0 }, category: 'restrita' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 2 },
+      { id: 'EL3', code: 'EL3', name: 'Libras em Saúde', recommendedPeriod: 6, credits: { total: 2, theory: 2, practice: 0 }, category: 'restrita' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 2, inStudentPlan: true },
+      { id: 'EL4', code: 'EL4', name: 'Gastronomia', recommendedPeriod: 6, credits: { total: 4, theory: 4, practice: 0 }, category: 'restrita' as const, prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 3.5 },
+    ];
+
+    // Flowchart active courses must ONLY include OBR1, OBR2, and student-chosen EL3 (NOT EL1, EL2, EL4!)
+    const active = getFlowchartActiveCourses(mockNutricao);
+    expect(active.map((c) => c.code)).toEqual(['OBR1', 'OBR2', 'EL3']);
+
+    // Credit summary must ignore unselected catalog optatives (4 + 4 + 2 = 10 cr)
+    const credits = computeCreditSummary(mockNutricao);
+    expect(credits.overall.total).toBe(10);
+
+    // When requiredElectivesCount = 2, balancer keeps EL3 + auto-picks EL1 (has active offer, skips Desativada EL2!)
+    const offers: ClassOffer[] = [
+      { id: 'off-el1', courseCode: 'EL1', name: 'T1', active: true, slots: [{ id: 's1', day: 'SEG', startMinutes: 540, endMinutes: 660 }] },
+    ];
+    const resolved = resolveCoursesForBalancing(mockNutricao, 2, new Set(['EL1']));
+    expect(resolved.map((c) => c.code)).toEqual(['OBR1', 'OBR2', 'EL3', 'EL1']);
+
+    const balanced = generateBalancedScenario(
+      mockNutricao,
+      { ...settings, requiredElectivesCount: 2 },
+      { classOffers: offers, respectSchedules: true }
+    );
+    const allScheduled = balanced.scenario.semesters.flatMap((s) =>
+      s.selectedCourses.map((c) => c.courseCode)
+    );
+    expect(allScheduled).toContain('OBR1');
+    expect(allScheduled).toContain('OBR2');
+    expect(allScheduled).toContain('EL3');
+    expect(allScheduled).toContain('EL1');
+    expect(allScheduled).not.toContain('EL2');
+    expect(allScheduled).not.toContain('EL4');
   });
 });

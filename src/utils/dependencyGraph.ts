@@ -5,6 +5,7 @@ import type {
   PlannedSemester,
   Scenario,
 } from '../types';
+import { getFlowchartActiveCourses } from './electives';
 import { nextTermCode } from './semesterUtils';
 
 export interface AncestorResult {
@@ -628,9 +629,10 @@ export function computeGraduationForecast(
   scenario: Scenario,
   settings: AppSettings
 ): GraduationForecast {
-  const crit = computeCriticalPath(courses);
+  const activeCourses = getFlowchartActiveCourses(courses);
+  const crit = computeCriticalPath(activeCourses);
   const pendingCodes = new Set(
-    courses.filter((c) => c.status === 'pendente').map((c) => c.code)
+    activeCourses.filter((c) => c.status === 'pendente').map((c) => c.code)
   );
   const plannedCodes = new Set<string>();
 
@@ -685,6 +687,7 @@ export function computeCreditSummary(
   courses: Course[],
   plannedCodes: Set<string> = new Set()
 ): CreditSummary {
+  const activeCourses = getFlowchartActiveCourses(courses);
   const empty = (): CategoryCreditSummary => ({
     total: 0,
     completed: 0,
@@ -700,7 +703,7 @@ export function computeCreditSummary(
     livre: empty(),
   };
 
-  for (const c of courses) {
+  for (const c of activeCourses) {
     const cr = c.credits.total;
     overall.total += cr;
     byCategory[c.category].total += cr;

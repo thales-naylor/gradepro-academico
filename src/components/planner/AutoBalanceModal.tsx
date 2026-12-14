@@ -24,6 +24,10 @@ import type {
   WorkloadCurve,
 } from '../../types';
 import {
+  getCatalogElectives,
+  getGenericElectiveSlots,
+} from '../../utils/electives';
+import {
   type AutoBalanceScopeMode,
   generateBalancedScenario,
   getAvailableGraduationTargets,
@@ -54,6 +58,9 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
   const [maxCoursePeriods, setMaxCoursePeriods] = useState<number>(
     () => state.settings.maxCoursePeriods ?? defaultJubilamento
   );
+  const [requiredElectivesCount, setRequiredElectivesCount] = useState<number>(
+    () => state.settings.requiredElectivesCount ?? 0
+  );
   const [scopeMode, setScopeMode] = useState<AutoBalanceScopeMode>('respect_pinned');
   const [startFromIdx, setStartFromIdx] = useState<number>(() =>
     activeScenario.semesters.length > 1 ? 1 : 0
@@ -73,12 +80,26 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
+  const catalogElectives = useMemo(
+    () => getCatalogElectives(state.courses),
+    [state.courses]
+  );
+  const genericElectiveSlots = useMemo(
+    () => getGenericElectiveSlots(state.courses),
+    [state.courses]
+  );
+  const chosenElectivesCount = useMemo(
+    () => catalogElectives.filter((c) => c.inStudentPlan || c.status !== 'pendente').length,
+    [catalogElectives]
+  );
+
   const effectiveSettings = useMemo(
     () => ({
       ...state.settings,
       maxCoursePeriods,
+      requiredElectivesCount,
     }),
-    [state.settings, maxCoursePeriods]
+    [state.settings, maxCoursePeriods, requiredElectivesCount]
   );
 
   const jubInfo = useMemo(
@@ -199,8 +220,11 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
   const handleRun = (mode: 'update_current' | 'new_scenario') => {
     if (!canApply) return;
-    if (maxCoursePeriods !== state.settings.maxCoursePeriods) {
-      updateSettings({ maxCoursePeriods });
+    if (
+      maxCoursePeriods !== state.settings.maxCoursePeriods ||
+      requiredElectivesCount !== (state.settings.requiredElectivesCount ?? 0)
+    ) {
+      updateSettings({ maxCoursePeriods, requiredElectivesCount });
     }
     applyAutoBalance(
       {
@@ -535,6 +559,30 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 </label>
               )}
             </div>
+
+            {catalogElectives.length > 0 && genericElectiveSlots.length === 0 && (
+              <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="min-w-0">
+                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                    Total de eletivas no plano
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {chosenElectivesCount} escolhida(s) por você · se faltar, o algoritmo escolhe
+                    entre as {catalogElectives.length} optativas do catálogo.
+                  </span>
+                </div>
+                <input
+                  type="number"
+                  min={0}
+                  max={30}
+                  value={requiredElectivesCount}
+                  onChange={(e) =>
+                    setRequiredElectivesCount(Math.max(0, Math.min(30, Number(e.target.value) || 0)))
+                  }
+                  className="w-16 px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono font-bold text-center"
+                />
+              </div>
+            )}
           </div>
 
           {/* 4. ADVANCED ACCORDION (CLOSED BY DEFAULT) */}

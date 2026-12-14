@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Ban,
+  BookMarked,
   CalendarDays,
   Check,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   MousePointer2,
   Palette,
   Pin,
+  Plus,
   ShieldAlert,
   Sparkles,
   Star,
@@ -21,14 +23,13 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
-import { useAppState } from '../../context/AppStateContext';
+import { type TutorialContext, useAppState } from '../../context/AppStateContext';
 
 /* ============================================================================
-   6 MINI ANIMATED INTERACTIVE DEMOS (theme-aware, 60fps, zero video weight)
+   CONTEXTUAL MINI ANIMATED DEMOS (theme-aware, 60fps, zero video weight)
    ============================================================================ */
 
 const AnimFlowchartDemo: React.FC = () => {
-  // Cycles through 0: Pendente -> 1: Cursando -> 2: Concluída -> 3: Dependency X-Ray!
   const [phase, setPhase] = useState(0);
 
   useEffect(() => {
@@ -48,7 +49,6 @@ const AnimFlowchartDemo: React.FC = () => {
 
   return (
     <div className="w-full max-w-lg mx-auto flex items-center justify-center gap-3 sm:gap-4 px-2">
-      {/* Ancestor Card */}
       <div
         className={`relative w-36 rounded-xl border p-2.5 transition-all duration-300 ${
           isXray
@@ -68,7 +68,6 @@ const AnimFlowchartDemo: React.FC = () => {
         </div>
       </div>
 
-      {/* Center Target Card */}
       <div className="relative">
         <div
           className={`relative w-40 rounded-xl border-2 p-3 transition-all duration-300 shadow-md ${
@@ -90,7 +89,6 @@ const AnimFlowchartDemo: React.FC = () => {
           <div className="mt-2 text-[10px] font-semibold">{centerState.label}</div>
         </div>
 
-        {/* Simulated Mouse Pointer */}
         <div
           className={`absolute -bottom-3 -right-2 flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold shadow-md transition-all duration-300 ${
             isXray
@@ -103,7 +101,6 @@ const AnimFlowchartDemo: React.FC = () => {
         </div>
       </div>
 
-      {/* Dependent Card */}
       <div
         className={`relative w-36 rounded-xl border p-2.5 transition-all duration-300 ${
           isXray
@@ -119,6 +116,57 @@ const AnimFlowchartDemo: React.FC = () => {
         <div className="font-mono text-[10px] font-bold">EEL410</div>
         <div className="text-[11px] font-medium truncate">Eletrônica I</div>
         <div className="mt-1.5 text-[10px] text-zinc-500">○ Próximo per.</div>
+      </div>
+    </div>
+  );
+};
+
+const AnimElectivesDemo: React.FC = () => {
+  const [picked, setPicked] = useState(false);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setPicked((p) => !p), 1900);
+    return () => window.clearInterval(id);
+  }, []);
+
+  return (
+    <div className="w-full max-w-md mx-auto flex items-center justify-center gap-3 px-2">
+      {/* Clean Flowchart side */}
+      <div className="w-44 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-2.5 space-y-1.5">
+        <div className="text-[10px] font-bold text-zinc-500 uppercase">Fluxograma limpo</div>
+        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 px-2 py-1.5 text-[10px]">
+          <span className="font-mono font-bold">OBR</span> · Matéria Obrigatória
+        </div>
+        <div
+          className={`rounded-lg border px-2 py-1.5 text-[10px] transition-all duration-300 ${
+            picked
+              ? 'border-sky-500 bg-sky-500/12 text-sky-800 dark:text-sky-200 scale-[1.02]'
+              : 'border-dashed border-zinc-300 dark:border-zinc-700 text-zinc-400'
+          }`}
+        >
+          {picked ? '✓ Fitoterapia (Restrita)' : '○ Vaga de Eletiva'}
+        </div>
+      </div>
+
+      {/* Electives Catalog Drawer side */}
+      <div className="w-48 rounded-xl border border-sky-500/45 bg-sky-500/6 p-2.5 space-y-1.5 shadow-sm">
+        <div className="flex items-center gap-1 text-[10px] font-bold text-sky-700 dark:text-sky-300">
+          <BookMarked className="w-3.5 h-3.5" /> Catálogo de Eletivas
+        </div>
+        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-2 py-1.5 flex items-center justify-between gap-1 text-[10px]">
+          <span className="truncate font-medium">Fitoterapia</span>
+          <span
+            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded font-semibold transition-colors ${
+              picked ? 'bg-indigo-600 text-white' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300'
+            }`}
+          >
+            {picked ? <Check className="w-2.5 h-2.5" /> : <Plus className="w-2.5 h-2.5" />}
+            {picked ? 'No plano' : 'Incluir'}
+          </span>
+        </div>
+        <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 px-2 py-1 text-[10px] text-zinc-400 truncate">
+          + 50 optativas guardadas...
+        </div>
       </div>
     </div>
   );
@@ -193,7 +241,6 @@ const AnimBlockedDemo: React.FC = () => {
 
 const AnimDragPinDemo: React.FC = () => (
   <div className="w-full max-w-md mx-auto flex items-start justify-center gap-4 px-2">
-    {/* Sem 1 */}
     <div className="w-44 rounded-xl border border-indigo-500/45 bg-indigo-500/5 p-2.5 space-y-2">
       <div className="flex items-center justify-between text-[11px] font-bold">
         <span>2026.2 · 5º</span>
@@ -202,7 +249,6 @@ const AnimDragPinDemo: React.FC = () => (
         </span>
       </div>
 
-      {/* Pinned card */}
       <div className="rounded-lg border border-indigo-500/60 bg-white dark:bg-zinc-900 p-2 text-[10px]">
         <div className="flex items-center justify-between">
           <span className="font-mono font-bold">EEL410</span>
@@ -213,7 +259,6 @@ const AnimDragPinDemo: React.FC = () => (
         <div className="text-zinc-500 truncate">Eletrônica I · Prof. X</div>
       </div>
 
-      {/* Animated draggable card flying to Sem 2 */}
       <div className="gp-anim-drag relative z-20 rounded-lg border border-indigo-400 bg-white dark:bg-zinc-900 p-2 text-[10px]">
         <div className="flex items-center gap-1">
           <GripVertical className="w-3 h-3 text-indigo-500" />
@@ -223,7 +268,6 @@ const AnimDragPinDemo: React.FC = () => (
       </div>
     </div>
 
-    {/* Sem 2 */}
     <div className="w-44 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/60 p-2.5 space-y-2">
       <div className="flex items-center justify-between text-[11px] font-bold">
         <span>2027.1 · 6º</span>
@@ -253,7 +297,6 @@ const AnimBalanceDemo: React.FC = () => (
       </span>
     </div>
 
-    {/* Animated Workload Bars */}
     <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3.5">
       <div className="flex items-end justify-around h-28 gap-4 px-2">
         {[
@@ -395,102 +438,133 @@ interface SlideDef {
   demo: React.ReactNode;
 }
 
-const SLIDES: SlideDef[] = [
-  {
-    badge: 'Passo 1 · Fluxograma',
-    title: 'Marque suas matérias feitas e inspecione pré-requisitos',
-    description:
-      'No Fluxograma você ajusta sua situação real em segundos. Tudo que você concluir destrava automaticamente as matérias seguintes.',
-    tips: [
-      'Clique em qualquer card para alternar: Pendente → Cursando → Concluída.',
-      'Botão direito (ou alfinete 📌) no card trava os pré-requisitos e dependentes na tela.',
-      'Use "Calibrar ★" para dar notas de 0.5 a 5 estrelas (o balanceador usa isso!).',
+const SLIDES_BY_CONTEXT: Record<TutorialContext, { label: string; slides: SlideDef[] }> = {
+  flowchart: {
+    label: 'Guia · 1. Meu Progresso (Fluxograma)',
+    slides: [
+      {
+        badge: 'Fluxograma · Status & Pré-requisitos',
+        title: 'Marque o que você já fez e veja o que destrava',
+        description:
+          'Configure sua situação atual em segundos. Cada matéria concluída libera automaticamente as seguintes no Fluxograma.',
+        tips: [
+          'Clique em qualquer card para alternar: Pendente → Cursando → Concluída.',
+          'Botão direito (ou ícone 📌) no card trava os pré-requisitos e dependentes na tela.',
+          'Precisa corrigir algum pré-requisito desatualizado? Use o botão "Pré-requisitos".',
+        ],
+        icon: <GitBranch className="w-4 h-4" />,
+        demo: <AnimFlowchartDemo />,
+      },
+      {
+        badge: 'Fluxograma · Eletivas & Dificuldade ★',
+        title: 'Escolha só as Eletivas que quiser e calibre as estrelas ★',
+        description:
+          'Seu Fluxograma fica limpo só com as obrigatórias e vagas de eletiva — todas as optativas do catálogo ficam organizadas no botão "Eletivas".',
+        tips: [
+          'Abra "Eletivas" para escolher as optativas que quer cursar (ou informe quantas precisa fazer para o balanceador escolher por você!).',
+          'Use "Calibrar ★" para dar notas de 0.5 a 5 estrelas — o balanceador equilibra os semestres por dificuldade.',
+          'Terminou? Clique em "Próximo passo: Planejar Semestres →"!',
+        ],
+        icon: <BookMarked className="w-4 h-4" />,
+        demo: <AnimElectivesDemo />,
+      },
     ],
-    icon: <GitBranch className="w-4 h-4" />,
-    demo: <AnimFlowchartDemo />,
   },
-  {
-    badge: 'Passo 2 · Horários Proibidos',
-    title: 'Pinte seus horários indisponíveis direto na grade',
-    description:
-      'Antes de balancear, marque os turnos em que você faz estágio, trabalha ou quer folga — sem precisar digitar nada.',
-    tips: [
-      'Arraste o mouse em retângulo por vários horários e vários dias de uma vez.',
-      'Escolha se vale para "Todos os períodos" ou apenas períodos específicos.',
-      'Motivo é totalmente opcional: pode deixar em branco se for só horário livre.',
+  plan: {
+    label: 'Guia · 2. Planejar Semestres & Auto-Balancear',
+    slides: [
+      {
+        badge: 'Planejamento · Horários Proibidos',
+        title: 'Pinte primeiro seus horários indisponíveis na grade',
+        description:
+          'Antes de balancear, marque na faixa superior os turnos em que você faz estágio, trabalha ou quer folga — sem precisar digitar nada.',
+        tips: [
+          'Clique em "Pintar horários proibidos" e arraste o mouse em retângulo por dias e horários.',
+          'Escolha se vale para "Todos os períodos" ou só períodos específicos.',
+          'Motivo é opcional: pode deixar vazio se for apenas horário livre.',
+        ],
+        icon: <Ban className="w-4 h-4" />,
+        demo: <AnimBlockedDemo />,
+      },
+      {
+        badge: 'Planejamento · Arrastar & Fixar',
+        title: 'Arraste matérias e fixe (📌 / 🔒) suas escolhas pessoais',
+        description:
+          'Quer fazer uma matéria específica no próximo período (ou deixar um semestre pronto)? Trave o que quiser antes de rodar o balanceador.',
+        tips: [
+          'Arraste cards entre períodos para reorganizar como num fluxograma.',
+          '📌 Fixa uma matéria (e a turma dela) naquele período; 🔒 trava o período inteiro.',
+          'O aviso no topo calcula na hora se suas escolhas atrasam a formatura em +1 semestre.',
+        ],
+        icon: <Pin className="w-4 h-4" />,
+        demo: <AnimDragPinDemo />,
+      },
+      {
+        badge: 'Planejamento · Auto-Balanceador',
+        title: 'Balanceie o resto com prazo máximo, Estágio e Desfazer',
+        description:
+          'Clique em "Auto-Balancear" para distribuir automaticamente as matérias pendentes respeitando suas fixações, horários e teto de jubilamento.',
+        tips: [
+          'O prazo máximo nunca estica o plano: se der para formar antes respeitando as regras, forma antes!',
+          'Use "Leve fim / Estágio ++" para aliviar os últimos períodos.',
+          'Para ver os horários na semana, clique em "Ver Grade Horária →" em qualquer período!',
+        ],
+        icon: <Sparkles className="w-4 h-4" />,
+        demo: <AnimBalanceDemo />,
+      },
     ],
-    icon: <Ban className="w-4 h-4" />,
-    demo: <AnimBlockedDemo />,
   },
-  {
-    badge: 'Passo 2 · Controle Total',
-    title: 'Arraste matérias e fixe (📌 / 🔒) o que não quer mexer',
-    description:
-      'O Plano de Semestres tem a mesma cara do Fluxograma, mas aqui você move as matérias futuras livremente e trava suas escolhas pessoais.',
-    tips: [
-      'Arraste qualquer card de um período para outro para testar mudanças.',
-      '📌 Fixa uma matéria (e a turma dela) naquele período; 🔒 trava o período inteiro.',
-      'O alerta no topo avisa na hora se suas escolhas atrasam a formatura em +1 semestre.',
+  schedule: {
+    label: 'Guia · Grade Horária & Recursos Extras',
+    slides: [
+      {
+        badge: 'Grade Horária · Semana & Otimizador',
+        title: 'Troque turmas sem choques e exporte para sua agenda',
+        description:
+          'Aqui você enxerga a semana inteira de cada período, testa professores e encontra a combinação com menos dias ou janelas.',
+        tips: [
+          'Alterne entre períodos em 1 clique pelas abas no topo da Grade Horária.',
+          'Clique em "Otimizar horários" na direita para gerar combinações automáticas sem conflitos.',
+          'Use "Exportar .ics" para importar suas aulas no Google Calendar, Outlook ou Apple Calendar.',
+        ],
+        icon: <CalendarDays className="w-4 h-4" />,
+        demo: <AnimScheduleDemo />,
+      },
+      {
+        badge: 'Extras · Menu Lateral',
+        title: 'Novo curso com IA, Mapa de Turmas e 4 Temas no Menu',
+        description:
+          'Abra "Menu · IA & Opções" no canto superior esquerdo sempre que quiser usar os recursos avançados do GradePro.',
+        tips: [
+          'Cadastrar qualquer curso: copie o Prompt Padrão p/ IA e cole o PDF/print de qualquer faculdade.',
+          'Catálogo de Turmas: veja todas as turmas juntas (célula dividida) e cadastre novas arrastando na grade.',
+          'Exporte o Dossiê p/ IA (.md) ou troque entre os temas Moderno, Acadêmico, Pastel e Botânico.',
+        ],
+        icon: <Wand2 className="w-4 h-4" />,
+        demo: <AnimMenuPowerDemo />,
+      },
     ],
-    icon: <Pin className="w-4 h-4" />,
-    demo: <AnimDragPinDemo />,
   },
-  {
-    badge: 'Passo 2 · Auto-Balanceador',
-    title: 'Balanceie o resto com prazo máximo e curva para Estágio',
-    description:
-      'Clique em "Auto-Balancear" para distribuir todas as matérias restantes respeitando o que você fixou, seus bloqueios e o teto de jubilamento.',
-    tips: [
-      'Prazo máximo desejado nunca estica o plano: se der pra formar antes, forma antes!',
-      'Ative "Leve fim / Estágio ++" para concentrar matérias pesadas agora e aliviar o final.',
-      'Atualiza seu cenário na hora com botão "Desfazer" em 1 clique.',
-    ],
-    icon: <Sparkles className="w-4 h-4" />,
-    demo: <AnimBalanceDemo />,
-  },
-  {
-    badge: 'Passo 2 · Grade Horária',
-    title: 'Veja a semana de cada período e otimize turmas sem choques',
-    description:
-      'Clique em "Ver Grade Horária →" em qualquer semestre para enxergar sua semana inteira, trocar professores e evitar conflitos.',
-    tips: [
-      'Troque entre períodos em 1 clique pelas abas no topo da Grade Horária.',
-      'Use "Otimizar horários" para testar combinações automáticas com menos dias ou janelas.',
-      'Exporte sua grade pronta em .ics para o Google Calendar, Outlook ou Apple Calendar.',
-    ],
-    icon: <CalendarDays className="w-4 h-4" />,
-    demo: <AnimScheduleDemo />,
-  },
-  {
-    badge: 'Recursos Extras · Menu Lateral',
-    title: 'Cadastre qualquer faculdade com IA, veja turmas e mude o tema',
-    description:
-      'Abra o botão "Menu · IA & Opções" no canto superior esquerdo sempre que quiser personalizar ainda mais o GradePro.',
-    tips: [
-      'Prompt Padrão p/ IA: cole o PDF/print da grade de qualquer curso e gere o JSON pronto.',
-      'Catálogo de Turmas: veja todas as turmas juntas (célula dividida) e crie novas arrastando.',
-      'Dossiê p/ IA (.md) + 4 temas visuais (Moderno, Acadêmico, Pastel e Botânico).',
-    ],
-    icon: <Wand2 className="w-4 h-4" />,
-    demo: <AnimMenuPowerDemo />,
-  },
-];
+};
 
 export const TutorialOverlayModal: React.FC = () => {
-  const { tutorialOpen, tutorialStartSlide, closeTutorial } = useAppState();
-  const [slideIdx, setSlideIdx] = useState(tutorialStartSlide);
+  const { activeTutorialContext, openTutorial, closeTutorial } = useAppState();
+  const [slideIdx, setSlideIdx] = useState(0);
 
   useEffect(() => {
-    if (tutorialOpen) {
-      setSlideIdx(Math.max(0, Math.min(SLIDES.length - 1, tutorialStartSlide)));
-    }
-  }, [tutorialOpen, tutorialStartSlide]);
+    setSlideIdx(0);
+  }, [activeTutorialContext]);
+
+  const contextData = activeTutorialContext
+    ? SLIDES_BY_CONTEXT[activeTutorialContext]
+    : null;
+  const slides = contextData?.slides ?? [];
 
   useEffect(() => {
-    if (!tutorialOpen) return;
+    if (!activeTutorialContext || slides.length === 0) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') {
-        setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1));
+        setSlideIdx((i) => Math.min(slides.length - 1, i + 1));
       } else if (e.key === 'ArrowLeft') {
         setSlideIdx((i) => Math.max(0, i - 1));
       } else if (e.key === 'Escape') {
@@ -499,54 +573,78 @@ export const TutorialOverlayModal: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [tutorialOpen, closeTutorial]);
+  }, [activeTutorialContext, slides.length, closeTutorial]);
 
-  if (!tutorialOpen) return null;
+  if (!activeTutorialContext || !contextData) return null;
 
-  const slide = SLIDES[slideIdx] ?? SLIDES[0];
+  const slide = slides[slideIdx] ?? slides[0];
   const isFirst = slideIdx === 0;
-  const isLast = slideIdx === SLIDES.length - 1;
+  const isLast = slideIdx === slides.length - 1;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Tutorial interativo do GradePro"
+      aria-label={contextData.label}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-xs p-3 sm:p-5"
     >
       <div className="w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl overflow-hidden">
-        {/* Top Bar with Explicit Close X */}
-        <div className="px-5 py-3.5 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        {/* Top Bar: Current Page Context + Explicit Close X */}
+        <div className="px-5 py-3 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
               {slide.icon}
               {slide.badge}
             </span>
             <span className="text-xs font-mono text-zinc-400 tabular-nums">
-              Dica {slideIdx + 1} de {SLIDES.length}
+              {slideIdx + 1} de {slides.length}
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={closeTutorial}
-            title="Fechar tutorial"
-            aria-label="Fechar tutorial"
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer transition-colors"
-          >
-            <X className="w-4 h-4" />
-            <span className="hidden sm:inline">Fechar</span>
-          </button>
+          <div className="flex items-center gap-2">
+            {/* Discreet switcher to browse other screen guides if desired */}
+            <div className="hidden sm:inline-flex rounded-lg border border-zinc-200 dark:border-zinc-700 p-0.5 text-[10px]">
+              {(
+                [
+                  { id: 'flowchart', label: 'Fluxograma' },
+                  { id: 'plan', label: 'Semestres' },
+                  { id: 'schedule', label: 'Grade' },
+                ] as { id: TutorialContext; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => openTutorial(tab.id)}
+                  className={`px-2 py-0.5 rounded font-medium cursor-pointer transition-colors ${
+                    activeTutorialContext === tab.id
+                      ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900'
+                      : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={closeTutorial}
+              title="Fechar tutorial"
+              aria-label="Fechar tutorial"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 hover:bg-zinc-200/80 dark:hover:bg-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-200 cursor-pointer transition-colors"
+            >
+              <X className="w-4 h-4" />
+              <span className="hidden sm:inline">Fechar</span>
+            </button>
+          </div>
         </div>
 
         {/* Animated Stage + Text Content */}
         <div className="overflow-y-auto flex-1">
-          {/* Big Visual Animated Stage */}
-          <div className="px-5 py-6 sm:py-7 bg-zinc-50 dark:bg-zinc-950/70 border-b border-zinc-200 dark:border-zinc-800 min-h-[215px] flex items-center justify-center">
+          <div className="px-5 py-6 sm:py-7 bg-zinc-50 dark:bg-zinc-950/70 border-b border-zinc-200 dark:border-zinc-800 min-h-[210px] flex items-center justify-center">
             {slide.demo}
           </div>
 
-          {/* Explanation & Practical Bullets */}
           <div className="p-5 sm:p-6 space-y-4">
             <div className="space-y-1.5">
               <h2 className="text-lg sm:text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50">
@@ -573,11 +671,10 @@ export const TutorialOverlayModal: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer: Progress Dots + Prev / Next / Finish */}
+        {/* Footer */}
         <div className="px-5 py-3.5 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/50 flex flex-wrap items-center justify-between gap-3">
-          {/* Clickable Dots */}
           <div className="flex items-center gap-1.5">
-            {SLIDES.map((s, i) => (
+            {slides.map((s, i) => (
               <button
                 key={s.title}
                 type="button"
@@ -607,7 +704,7 @@ export const TutorialOverlayModal: React.FC = () => {
             {!isLast ? (
               <button
                 type="button"
-                onClick={() => setSlideIdx((i) => Math.min(SLIDES.length - 1, i + 1))}
+                onClick={() => setSlideIdx((i) => Math.min(slides.length - 1, i + 1))}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer"
               >
                 Próxima dica
@@ -620,7 +717,7 @@ export const TutorialOverlayModal: React.FC = () => {
                 className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
-                Entendi, começar a usar!
+                Entendi!
               </button>
             )}
           </div>

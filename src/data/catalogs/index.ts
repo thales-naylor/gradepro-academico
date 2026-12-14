@@ -146,7 +146,12 @@ function createGenericScenariosForCatalog(
   let term = firstTerm;
   for (let p = 1; p <= maxPeriod; p++) {
     const periodCourses = courses
-      .filter((c) => c.recommendedPeriod === p && c.status === 'pendente')
+      .filter(
+        (c) =>
+          c.recommendedPeriod === p &&
+          c.status === 'pendente' &&
+          (c.category === 'obrigatoria' || c.isElectiveSlot || c.inStudentPlan)
+      )
       .map((c) => ({ courseCode: c.code, classOfferId: null }));
     if (periodCourses.length === 0 && semesters.length > 0) continue;
     semesters.push({

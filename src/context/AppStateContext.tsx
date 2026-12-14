@@ -70,6 +70,8 @@ export interface LastPostponeImpact {
 
 export type AiHubInitialTab = 'dossier' | 'import_plan' | 'difficulties' | 'batch_import';
 
+export type TutorialContext = 'flowchart' | 'plan' | 'schedule';
+
 interface AppStateContextValue {
   state: AppState;
   catalogs: CourseCatalog[];
@@ -88,9 +90,8 @@ interface AppStateContextValue {
     currentSemesterLabel: string;
     autoFillIdealProgress: boolean;
   }) => void;
-  tutorialOpen: boolean;
-  tutorialStartSlide: number;
-  openTutorial: (startSlide?: number) => void;
+  activeTutorialContext: TutorialContext | null;
+  openTutorial: (context?: TutorialContext) => void;
   closeTutorial: () => void;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
@@ -129,6 +130,7 @@ interface AppStateContextValue {
   cycleCourseStatus: (courseCode: string) => void;
   setCourseStatus: (courseCode: string, status: CourseStatus, includePrereqs?: boolean) => void;
   setCourseDifficulty: (courseCode: string, difficulty: DifficultyLevel) => void;
+  toggleElectiveInStudentPlan: (courseCode: string) => void;
   updateCourseDependencies: (
     courseCode: string,
     prerequisites: string[],
@@ -248,13 +250,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   });
   const [catalogModalOpen, setCatalogModalOpen] = useState<boolean>(false);
   const [catalogModalInitialCreate, setCatalogModalInitialCreate] = useState<boolean>(false);
-  const [tutorialOpen, setTutorialOpen] = useState<boolean>(() => {
-    const hasSaved = hasSavedUserProfile();
-    if (!hasSaved) return false; // Will auto-open right after OnboardingScreen finishes
-    const loaded = loadAppState();
-    return loaded.settings.onboardingCompleted !== false && loaded.settings.tutorialSeen !== true;
-  });
-  const [tutorialStartSlide, setTutorialStartSlide] = useState<number>(0);
+  const [activeTutorialContext, setActiveTutorialContext] = useState<TutorialContext | null>(null);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
@@ -277,6 +273,20 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
     root.setAttribute('data-theme', state.settings.themePalette ?? 'moderno');
   }, [state.settings.theme, state.settings.themePalette]);
+
+  // Automatically show the contextual mini-tutorial the first time the user visits each screen
+  useEffect(() => {
+    if (showOnboarding) return;
+    let ctx: TutorialContext | null = null;
+    if (activeTab === 'flowchart') ctx = 'flowchart';
+    else if (activeTab === 'plan') ctx = planSubView === 'schedule' ? 'schedule' : 'plan';
+    if (!ctx) return;
+
+    const alreadySeen = Boolean(state.settings.seenTutorials?.[ctx]);
+    if (!alreadySeen) {
+      setActiveTutorialContext(ctx);
+    }
+  }, [showOnboarding, activeTab, planSubView, state.settings.seenTutorials]);
 
   // Persist to localStorage
   useEffect(() => {
@@ -420,18 +430,37 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCatalogModalOpen(true);
   }, []);
 
-  const openTutorial = useCallback((startSlide = 0) => {
-    setTutorialStartSlide(startSlide);
-    setTutorialOpen(true);
-  }, []);
+  const openTutorial = useCallback(
+    (context?: TutorialContext) => {
+      const resolved: TutorialContext =
+        context ??
+        (activeTab === 'plan'
+          ? planSubView === 'schedule'
+            ? 'schedule'
+            : 'plan'
+          : 'flowchart');
+      setActiveTutorialContext(resolved);
+    },
+    [activeTab, planSubView]
+  );
 
   const closeTutorial = useCallback(() => {
-    setTutorialOpen(false);
-    setState((prev) =>
-      prev.settings.tutorialSeen
-        ? prev
-        : { ...prev, settings: { ...prev.settings, tutorialSeen: true } }
-    );
+    setActiveTutorialContext((currentCtx) => {
+      if (currentCtx) {
+        setState((prev) => ({
+          ...prev,
+          settings: {
+            ...prev.settings,
+            tutorialSeen: true,
+            seenTutorials: {
+              ...(prev.settings.seenTutorials ?? {}),
+              [currentCtx]: true,
+            },
+          },
+        }));
+      }
+      return null;
+    });
   }, []);
 
   const openOnboarding = useCallback(() => {
@@ -470,6 +499,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       const nextCourses: Course[] = input.autoFillIdealProgress
         ? baseState.courses.map((c) => {
+            // Never auto-mark unselected catalog electives (e.g. 60 optional courses) as completed!
+            if (c.category !== 'obrigatoria' && !c.isElectiveSlot && !c.inStudentPlan) {
+              return { ...c, status: 'pendente' as CourseStatus };
+            }
             const status: CourseStatus =
               c.recommendedPeriod < period
                 ? 'concluida'
@@ -484,7 +517,12 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const nextTerm = nextTermCode(semLabel);
       const nextPeriodNum = period + 1;
       const recommendedNextCourses = nextCourses
-        .filter((c) => c.status === 'pendente' && c.recommendedPeriod === nextPeriodNum)
+        .filter(
+          (c) =>
+            c.status === 'pendente' &&
+            c.recommendedPeriod === nextPeriodNum &&
+            (c.category === 'obrigatoria' || c.isElectiveSlot || c.inStudentPlan)
+        )
         .map((c) => ({ courseCode: c.code, classOfferId: null }));
 
       const freshScenario: Scenario = {
@@ -516,6 +554,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             baseState.settings.maxCoursePeriods ?? targetCatalog.totalPeriods * 2,
           onboardingCompleted: true,
           dismissedGuides: {},
+          seenTutorials: {},
         },
       };
 
@@ -525,8 +564,6 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setPlanSubView('semesters');
       setLastPostponeImpact(null);
       setLastBalanceUndoSnapshot(null);
-      setTutorialStartSlide(0);
-      setTutorialOpen(true);
 
       pushToast({
         title: `Tudo pronto para o ${period}º período!`,
@@ -644,6 +681,31 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     },
     []
   );
+
+  const toggleElectiveInStudentPlan = useCallback((courseCode: string) => {
+    setState((prev) => {
+      const target = prev.courses.find((c) => c.code === courseCode);
+      if (!target) return prev;
+      const nextInPlan = !target.inStudentPlan;
+      return {
+        ...prev,
+        courses: prev.courses.map((c) =>
+          c.code === courseCode ? { ...c, inStudentPlan: nextInPlan } : c
+        ),
+        scenarios: nextInPlan
+          ? prev.scenarios
+          : prev.scenarios.map((sc) => ({
+              ...sc,
+              semesters: sc.semesters.map((sem) => ({
+                ...sem,
+                selectedCourses: sem.selectedCourses.filter(
+                  (sel) => sel.courseCode !== courseCode
+                ),
+              })),
+            })),
+      };
+    });
+  }, []);
 
   const updateCourseDependencies = useCallback(
     (courseCode: string, prerequisites: string[], corequisites: string[]) => {
@@ -1648,8 +1710,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     openOnboarding,
     skipOnboarding,
     applyOnboardingSetup,
-    tutorialOpen,
-    tutorialStartSlide,
+    activeTutorialContext,
     openTutorial,
     closeTutorial,
     sidebarOpen,
@@ -1677,6 +1738,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     cycleCourseStatus,
     setCourseStatus,
     setCourseDifficulty,
+    toggleElectiveInStudentPlan,
     updateCourseDependencies,
     addCourse,
     updateCourse,

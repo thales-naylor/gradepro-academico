@@ -25,7 +25,10 @@ export interface Course {
   minCreditsRequired?: number;
   status: CourseStatus;
   difficulty: DifficultyLevel;
+  /** True for generic placeholder slots in the flowchart (e.g. "Escolha Restrita I") */
   isElectiveSlot?: boolean;
+  /** True when the student explicitly picked this optional/elective course for their plan */
+  inStudentPlan?: boolean;
 }
 
 export type DayOfWeek = 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB';
@@ -147,8 +150,16 @@ export interface AppSettings {
   sidebarDefaultOpen?: boolean;
   /** Whether the first-time onboarding wizard has been completed or skipped */
   onboardingCompleted?: boolean;
-  /** Whether the big animated tutorial overlay has been viewed/dismissed */
+  /** Which contextual page tutorials the user has already viewed/dismissed */
+  seenTutorials?: {
+    flowchart?: boolean;
+    plan?: boolean;
+    schedule?: boolean;
+  };
+  /** Legacy flag kept for backwards compatibility */
   tutorialSeen?: boolean;
+  /** Optional target number of elective courses required when a curriculum has no generic elective slots */
+  requiredElectivesCount?: number;
   /** Which inline tutorial guides the user has dismissed */
   dismissedGuides?: {
     flowchart?: boolean;
