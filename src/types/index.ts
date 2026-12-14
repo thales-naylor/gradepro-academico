@@ -60,7 +60,13 @@ export interface BlockedSlot {
   day: DayOfWeek;
   startMinutes: number;
   endMinutes: number;
+  /** Optional description; empty string means prohibited time without a specific reason */
   label: string;
+  /**
+   * Optional list of term codes (e.g. ["2026.2", "2027.1"]) where this block applies.
+   * When omitted or empty, applies to ALL semesters.
+   */
+  termCodes?: string[];
 }
 
 export interface SelectedSemesterCourse {
@@ -108,6 +114,8 @@ export interface AutoBalanceConfig {
   respectRecommendedOrder: RecommendedOrderWeight;
   /** Check active classOffers for 0 schedule conflicts and auto-assign valid offers */
   respectSchedules: boolean;
+  /** Exclude classOffers that collide with global/per-term blocked slots */
+  respectBlockedSlots: boolean;
   /** Bias toward grouping courses/offers into fewer days of the week */
   dayCondensationBias: DayCondensationBias;
   /** Distribution shape over time: uniform vs heavier early & lighter later for internships */
@@ -131,6 +139,8 @@ export interface AppSettings {
   showSaturday: boolean;
   /** Whether the retractable left sidebar starts open by default (default: true) */
   sidebarDefaultOpen?: boolean;
+  /** Global & multi-period prohibited time blocks (independent of individual scenarios) */
+  blockedSlots?: BlockedSlot[];
   autoBalanceConfig?: Partial<AutoBalanceConfig>;
 }
 

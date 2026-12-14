@@ -694,6 +694,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const result = generateBalancedScenario(state.courses, nextSettings, {
         ...(customConfig ?? {}),
         classOffers: state.classOffers,
+        blockedSlots: nextSettings.blockedSlots ?? [],
         scenarioName:
           scenarioName?.trim() ||
           `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {

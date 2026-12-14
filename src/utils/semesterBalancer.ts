@@ -1,6 +1,7 @@
 import type {
   AppSettings,
   AutoBalanceConfig,
+  BlockedSlot,
   ClassOffer,
   Course,
   DayCondensationBias,
@@ -11,7 +12,9 @@ import type {
 import { computeCriticalPath, getUnlockCounts } from './dependencyGraph';
 import {
   computeScheduleMetrics,
+  getEffectiveBlockedSlotsForTerm,
   getEffectiveOfferDifficulty,
+  offerConflictsWithBlocked,
   offersConflict,
 } from './scheduleSolver';
 import { nextTermCode, uid } from './semesterUtils';
@@ -19,6 +22,7 @@ import { nextTermCode, uid } from './semesterUtils';
 export interface AutoBalanceOptions extends Partial<AutoBalanceConfig> {
   scenarioName?: string;
   classOffers?: ClassOffer[];
+  blockedSlots?: BlockedSlot[];
 }
 
 export interface AutoBalanceResult {
@@ -59,6 +63,7 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     lowPriorityNoUnlock: saved.lowPriorityNoUnlock ?? true,
     respectRecommendedOrder: saved.respectRecommendedOrder ?? 'medium',
     respectSchedules: saved.respectSchedules ?? true,
+    respectBlockedSlots: saved.respectBlockedSlots ?? true,
     dayCondensationBias: saved.dayCondensationBias ?? 'moderate',
     workloadCurve: saved.workloadCurve ?? 'balanced',
     targetGraduationTerm:
@@ -139,7 +144,8 @@ export function findConflictFreeAssignment(
   courseCodes: string[],
   activeOffersByCourse: Map<string, ClassOffer[]>,
   difficultyByCourse: Map<string, number>,
-  dayCondensationBias: DayCondensationBias = 'moderate'
+  dayCondensationBias: DayCondensationBias = 'moderate',
+  blockedSlots: BlockedSlot[] = []
 ): Map<string, ClassOffer> | null {
   const withOffers = courseCodes
     .filter((code) => (activeOffersByCourse.get(code)?.length ?? 0) > 0)
@@ -182,6 +188,9 @@ export function findConflictFreeAssignment(
     const offers = activeOffersByCourse.get(code) ?? [];
 
     for (const offer of offers) {
+      if (blockedSlots.length > 0 && offerConflictsWithBlocked(offer, blockedSlots)) {
+        continue;
+      }
       let clashes = false;
       for (const picked of current) {
         if (offersConflict(offer, picked)) {
@@ -214,6 +223,7 @@ interface SingleRunOptions {
   settings: AppSettings;
   config: AutoBalanceConfig;
   classOffers: ClassOffer[];
+  blockedSlots: BlockedSlot[];
   scenarioName: string;
   forcedTargetSemesters?: number | null;
   ignoreDifficultyCap?: boolean;
@@ -228,6 +238,7 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
     settings,
     config,
     classOffers,
+    blockedSlots,
     scenarioName,
     forcedTargetSemesters,
     ignoreDifficultyCap = false,
@@ -478,6 +489,11 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
       return false;
     };
 
+    const termBlocked =
+      respectSchedules && config.respectBlockedSlots && blockedSlots.length > 0
+        ? getEffectiveBlockedSlotsForTerm(term, blockedSlots)
+        : [];
+
     const tryAddWithCoreqs = (
       candidate: Course,
       strictSoftRules: boolean,
@@ -509,7 +525,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
           nextChosen.map((x) => x.code),
           activeOffersByCourse,
           difficultyByCourse,
-          config.dayCondensationBias
+          config.dayCondensationBias,
+          termBlocked
         );
         if (!solved) return false;
         nextAssignments = solved;
@@ -597,6 +614,9 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
         if (!offers || offers.length === 0) return 0;
         let bestAdded = Number.POSITIVE_INFINITY;
         for (const off of offers) {
+          if (termBlocked.length > 0 && offerConflictsWithBlocked(off, termBlocked)) {
+            continue;
+          }
           const newDays = new Set<DayOfWeek>();
           for (const sl of off.slots) {
             if (!occupiedDays.has(sl.day)) newDays.add(sl.day);
@@ -734,6 +754,7 @@ export function generateBalancedScenario(
     respectRecommendedOrder:
       options?.respectRecommendedOrder ?? baseConfig.respectRecommendedOrder,
     respectSchedules: options?.respectSchedules ?? baseConfig.respectSchedules,
+    respectBlockedSlots: options?.respectBlockedSlots ?? baseConfig.respectBlockedSlots,
     dayCondensationBias: options?.dayCondensationBias ?? baseConfig.dayCondensationBias,
     workloadCurve: options?.workloadCurve ?? baseConfig.workloadCurve,
     targetGraduationTerm:
@@ -743,6 +764,7 @@ export function generateBalancedScenario(
   };
 
   const classOffers = options?.classOffers ?? [];
+  const blockedSlots = options?.blockedSlots ?? settings.blockedSlots ?? [];
   const scenarioName = options?.scenarioName ?? 'Plano Auto-Balanceado';
 
   const targetSemesters = config.targetGraduationTerm
@@ -755,6 +777,7 @@ export function generateBalancedScenario(
     settings,
     config,
     classOffers,
+    blockedSlots,
     scenarioName,
     forcedTargetSemesters: targetSemesters,
   });
@@ -809,6 +832,23 @@ export function generateBalancedScenario(
       },
       ignoreDifficultyCap: true,
     },
+    ...(config.respectBlockedSlots && blockedSlots.length > 0
+      ? [
+          {
+            label: 'bloqueios pessoais de horário',
+            patch: {
+              targetDifficultyPerSemester: null,
+              dayCondensationBias: 'none' as DayCondensationBias,
+              prioritizeCriticalPath: true,
+              maxHardCoursesPerSemester: null,
+              maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+              avoidPairs: [] as [string, string][],
+              respectBlockedSlots: false,
+            },
+            ignoreDifficultyCap: true,
+          },
+        ]
+      : []),
     {
       label: 'viabilidade de horários (choques de turma)',
       patch: {
@@ -818,6 +858,7 @@ export function generateBalancedScenario(
         maxHardCoursesPerSemester: null,
         maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
         avoidPairs: [],
+        respectBlockedSlots: false,
         respectSchedules: false,
       },
       ignoreDifficultyCap: true,
@@ -839,6 +880,7 @@ export function generateBalancedScenario(
       settings,
       config: relaxedConfig,
       classOffers,
+      blockedSlots,
       scenarioName,
       forcedTargetSemesters: targetSemesters,
       ignoreDifficultyCap: stage.ignoreDifficultyCap,

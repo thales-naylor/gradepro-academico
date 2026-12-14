@@ -4,12 +4,14 @@ import {
   ArrowLeft,
   ArrowRight,
   Ban,
+  Calendar,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Download,
+  MousePointerClick,
   PauseCircle,
   Plus,
   PlusCircle,
@@ -26,7 +28,6 @@ import type {
   BlockedSlot,
   ClassOffer,
   DayCondensationBias,
-  DayOfWeek,
   PlannedSemester,
   WorkloadCurve,
 } from '../../types';
@@ -40,6 +41,7 @@ import {
   type CandidatePriority,
   type SolverResult,
   detectScheduleConflicts,
+  getEffectiveBlockedSlotsForTerm,
   offerConflictsWithBlocked,
   offersConflict,
   solveSchedules,
@@ -53,8 +55,6 @@ import {
   DAY_ORDER,
   formatDuration,
   formatMinutes,
-  parseTimeToMinutes,
-  uid,
 } from '../../utils/semesterUtils';
 import { formatDifficultyValue } from '../../utils/storage';
 import { WeeklyCalendarGrid } from '../builder/WeeklyCalendarGrid';
@@ -63,8 +63,9 @@ import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 import { CoursePickerModal } from '../simulator/CoursePickerModal';
 import { ScenarioManagerBar } from '../simulator/ScenarioManagerBar';
 import { AutoBalanceModal } from './AutoBalanceModal';
+import { BlockedSlotsModal } from './BlockedSlotsModal';
 
-type ControlsSideTab = 'manual' | 'optimizer' | 'blocked';
+type ControlsSideTab = 'manual' | 'optimizer';
 
 /**
  * Clean 3-Column + Collapsible Top Horizontal Semesters Bar Layout:
@@ -143,11 +144,9 @@ export const PlannerWorkspaceTab: React.FC = () => {
   const [activeOptionIdx, setActiveOptionIdx] = useState(0);
   const [previewActive, setPreviewActive] = useState(false);
 
-  // Blocked slot creation form
-  const [blkDay, setBlkDay] = useState<DayOfWeek>('SEX');
-  const [blkStart, setBlkStart] = useState('08:00');
-  const [blkEnd, setBlkEnd] = useState('12:00');
-  const [blkLabel, setBlkLabel] = useState('Estágio / Livre');
+  // Global / multi-period blocked slots modal
+  const [blockedModalOpen, setBlockedModalOpen] = useState(false);
+  const [blockedSectionOpen, setBlockedSectionOpen] = useState(true);
 
   useEffect(() => {
     if (focusedSemesterForBuilder) {
@@ -226,13 +225,38 @@ export const PlannerWorkspaceTab: React.FC = () => {
     [state.courses, activeScenario, state.settings]
   );
 
+  const globalBlockedSlots = useMemo(
+    () => state.settings.blockedSlots ?? [],
+    [state.settings.blockedSlots]
+  );
+
+  const effectiveBlockedSlots = useMemo(() => {
+    if (!currentSemester) return globalBlockedSlots;
+    return getEffectiveBlockedSlotsForTerm(
+      currentSemester.termCode,
+      globalBlockedSlots,
+      currentSemester.blockedSlots
+    );
+  }, [currentSemester, globalBlockedSlots]);
+
+  const sortedGlobalBlockedSlots = useMemo(() => {
+    const dayIdx = new Map(DAY_ORDER.map((d, i) => [d, i]));
+    return [...globalBlockedSlots].sort(
+      (a, b) =>
+        (dayIdx.get(a.day) ?? 99) - (dayIdx.get(b.day) ?? 99) ||
+        a.startMinutes - b.startMinutes ||
+        a.endMinutes - b.endMinutes
+    );
+  }, [globalBlockedSlots]);
+
   // Instant compact preview for the left quick auto-balance panel
   const balancePreview = useMemo(() => {
     return generateBalancedScenario(state.courses, state.settings, {
       ...balanceCfg,
       classOffers: state.classOffers,
+      blockedSlots: globalBlockedSlots,
     });
-  }, [state.courses, state.settings, state.classOffers, balanceCfg]);
+  }, [state.courses, state.settings, state.classOffers, globalBlockedSlots, balanceCfg]);
 
   const graduationOptions = useMemo(
     () =>
@@ -314,7 +338,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
     const res = solveSchedules({
       candidates,
       classOffers: state.classOffers,
-      blockedSlots: currentSemester.blockedSlots,
+      blockedSlots: effectiveBlockedSlots,
       preferences: {
         respectBlockedSlots,
         minimizeGaps,
@@ -361,33 +385,67 @@ export const PlannerWorkspaceTab: React.FC = () => {
     });
   };
 
-  const handleAddBlockedSlot = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!currentSemester) return;
-    const startMinutes = parseTimeToMinutes(blkStart);
-    const endMinutes = parseTimeToMinutes(blkEnd);
-    if (startMinutes === null || endMinutes === null || endMinutes <= startMinutes) {
-      pushToast({
-        title: 'Horário de bloqueio inválido',
-        description: 'O horário final deve ser maior que o inicial.',
-        tone: 'error',
-      });
-      return;
-    }
-    const newBlock: BlockedSlot = {
-      id: uid('blk'),
-      day: blkDay,
-      startMinutes,
-      endMinutes,
-      label: blkLabel.trim() || 'Bloqueado',
-    };
-    updateSemesterBlockedSlots(currentSemester.id, [
-      ...currentSemester.blockedSlots,
-      newBlock,
-    ]);
+  const handleAddGlobalBlockedSlots = (created: BlockedSlot[]) => {
+    if (created.length === 0) return;
+    updateSettings({
+      blockedSlots: [...globalBlockedSlots, ...created],
+    });
+    pushToast({
+      title: `${created.length} bloqueio(s) de horário salvo(s)`,
+      description: 'Já aplicados à grade e ao Auto-Balanceador.',
+      tone: 'success',
+    });
   };
 
-  const handleRemoveBlockedSlot = (id: string) => {
+  const handleRemoveGlobalBlockedSlot = (id: string) => {
+    updateSettings({
+      blockedSlots: globalBlockedSlots.filter((b) => b.id !== id),
+    });
+  };
+
+  const handleClearAllGlobalBlockedSlots = () => {
+    updateSettings({ blockedSlots: [] });
+    pushToast({
+      title: 'Todos os bloqueios globais removidos',
+      tone: 'info',
+    });
+  };
+
+  const handleToggleBlockScopeAll = (blk: BlockedSlot) => {
+    if (!currentSemester) return;
+    const isAll = !blk.termCodes || blk.termCodes.length === 0;
+    const nextList = globalBlockedSlots.map((item) => {
+      if (item.id !== blk.id) return item;
+      if (isAll) {
+        return { ...item, termCodes: [currentSemester.termCode] };
+      }
+      const copy = { ...item };
+      delete copy.termCodes;
+      return copy;
+    });
+    updateSettings({ blockedSlots: nextList });
+  };
+
+  const handlePromoteLegacyBlockToGlobal = (blk: BlockedSlot) => {
+    if (!currentSemester) return;
+    const promoted: BlockedSlot = {
+      ...blk,
+      termCodes: undefined,
+    };
+    updateSettings({
+      blockedSlots: [...globalBlockedSlots, promoted],
+    });
+    updateSemesterBlockedSlots(
+      currentSemester.id,
+      currentSemester.blockedSlots.filter((b) => b.id !== blk.id)
+    );
+    pushToast({
+      title: 'Bloqueio movido para Global (todos os períodos)',
+      tone: 'success',
+    });
+  };
+
+  const handleRemoveLegacyBlockedSlot = (id: string) => {
     if (!currentSemester) return;
     updateSemesterBlockedSlots(
       currentSemester.id,
@@ -428,7 +486,11 @@ export const PlannerWorkspaceTab: React.FC = () => {
               }
               const conflictCount = detectScheduleConflicts(
                 semOffers,
-                semester.blockedSlots
+                getEffectiveBlockedSlotsForTerm(
+                  semester.termCode,
+                  globalBlockedSlots,
+                  semester.blockedSlots
+                )
               ).conflicts.length;
 
               const totalCredits = semester.selectedCourses.reduce(
@@ -1012,6 +1074,28 @@ export const PlannerWorkspaceTab: React.FC = () => {
                 />
                 Viabilidade de horários (0 choques)
               </label>
+              {balanceCfg.respectSchedules && (
+                <div className="flex items-center justify-between gap-1 pl-4">
+                  <label className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={balanceCfg.respectBlockedSlots}
+                      onChange={(e) =>
+                        setBalanceCfg((p) => ({ ...p, respectBlockedSlots: e.target.checked }))
+                      }
+                      className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                    />
+                    Respeitar bloqueios ({globalBlockedSlots.length})
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setBlockedModalOpen(true)}
+                    className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer shrink-0"
+                  >
+                    + na grade
+                  </button>
+                </div>
+              )}
               <label className="flex items-center gap-2 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1154,7 +1238,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
 
               <WeeklyCalendarGrid
                 selectedOffers={displayedOffers}
-                blockedSlots={currentSemester.blockedSlots}
+                blockedSlots={effectiveBlockedSlots}
                 coursesMap={coursesMap}
                 showSaturday={state.settings.showSaturday}
                 isPreview={previewActive}
@@ -1167,10 +1251,10 @@ export const PlannerWorkspaceTab: React.FC = () => {
           )}
         </div>
 
-        {/* RIGHT COLUMN: Class Options (Turmas / Otimizador / Bloqueios) */}
+        {/* RIGHT COLUMN: Class Options (Turmas / Otimizador) */}
         {currentSemester && (
           <div className="lg:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
-            <div className="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
+            <div className="grid grid-cols-2 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
               <button
                 type="button"
                 onClick={() => {
@@ -1196,17 +1280,6 @@ export const PlannerWorkspaceTab: React.FC = () => {
               >
                 <Wand2 className="w-3 h-3" />
                 Otimizar
-              </button>
-              <button
-                type="button"
-                onClick={() => setSideTab('blocked')}
-                className={`py-2 text-xs font-medium border-b-2 transition-colors cursor-pointer ${
-                  sideTab === 'blocked'
-                    ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900/80'
-                    : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-                }`}
-              >
-                Bloqueios ({currentSemester.blockedSlots.length})
               </button>
             </div>
 
@@ -1293,7 +1366,7 @@ export const PlannerWorkspaceTab: React.FC = () => {
                                   );
                                   const collidesBlk = offerConflictsWithBlocked(
                                     off,
-                                    currentSemester.blockedSlots
+                                    effectiveBlockedSlots
                                   );
                                   const slotsLabel = off.slots
                                     .map(
@@ -1637,93 +1710,210 @@ export const PlannerWorkspaceTab: React.FC = () => {
                   )}
                 </div>
               )}
+            </div>
+          </div>
+        )}
+      </div>
 
-              {/* TAB 3: BLOCKED SLOTS */}
-              {sideTab === 'blocked' && (
-                <div className="space-y-2.5">
-                  <form
-                    onSubmit={handleAddBlockedSlot}
-                    className="space-y-2 rounded-xl border border-zinc-200 dark:border-zinc-800 p-2.5 bg-zinc-50 dark:bg-zinc-950/50"
-                  >
-                    <div className="grid grid-cols-3 gap-1">
-                      <select
-                        value={blkDay}
-                        onChange={(e) => setBlkDay(e.target.value as DayOfWeek)}
-                        className="px-1.5 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
-                      >
-                        {DAY_ORDER.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        type="time"
-                        value={blkStart}
-                        onChange={(e) => setBlkStart(e.target.value)}
-                        className="px-1 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono"
-                      />
-                      <input
-                        type="time"
-                        value={blkEnd}
-                        onChange={(e) => setBlkEnd(e.target.value)}
-                        className="px-1 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-[11px] font-mono"
-                      />
-                    </div>
-                    <div className="flex gap-1.5">
-                      <input
-                        type="text"
-                        value={blkLabel}
-                        onChange={(e) => setBlkLabel(e.target.value)}
-                        placeholder="Motivo (Estágio...)"
-                        className="flex-1 px-2 py-1 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs"
-                      />
-                      <button
-                        type="submit"
-                        className="px-2.5 py-1 rounded text-xs font-medium bg-indigo-600 text-white cursor-pointer"
-                      >
-                        +
-                      </button>
-                    </div>
-                  </form>
+      {/* 4. DEDICATED BOTTOM PANEL: GLOBAL & MULTI-PERIOD BLOCKED SLOTS */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 overflow-hidden">
+        <div className="px-4 py-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-900 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => setBlockedSectionOpen((v) => !v)}
+            className="inline-flex items-center gap-2 text-left cursor-pointer"
+          >
+            <Ban className="w-4 h-4 text-rose-500 shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              Horários Proibidos (Global &amp; Multi-período)
+            </span>
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 tabular-nums">
+              {globalBlockedSlots.length} regra(s)
+              {currentSemester ? ` · ${effectiveBlockedSlots.length} em ${currentSemester.termCode}` : ''}
+            </span>
+            {blockedSectionOpen ? (
+              <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+            ) : (
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
+            )}
+          </button>
 
-                  {currentSemester.blockedSlots.length === 0 ? (
-                    <div className="py-5 text-center text-xs text-zinc-400">
-                      Nenhum bloqueio em {currentSemester.termCode}.
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex items-center gap-1.5 text-[11px] text-zinc-600 dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={balanceCfg.respectBlockedSlots}
+                onChange={(e) =>
+                  setBalanceCfg((p) => ({ ...p, respectBlockedSlots: e.target.checked }))
+                }
+                className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+              />
+              Respeitar no Auto-Balanceador
+            </label>
+
+            {globalBlockedSlots.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllGlobalBlockedSlots}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-rose-600 hover:border-rose-500/40 cursor-pointer"
+              >
+                <Trash2 className="w-3 h-3" />
+                Limpar todos
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setBlockedModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs cursor-pointer transition-colors"
+            >
+              <MousePointerClick className="w-3.5 h-3.5" />
+              Selecionar na Grade
+            </button>
+          </div>
+        </div>
+
+        {blockedSectionOpen && (
+          <div className="p-3.5 space-y-3">
+            {sortedGlobalBlockedSlots.length === 0 &&
+            (!currentSemester || currentSemester.blockedSlots.length === 0) ? (
+              <div className="py-4 px-3 rounded-xl border border-dashed border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500 dark:text-zinc-400">
+                <div>
+                  Nenhum horário proibido cadastrado. Bloqueios aqui funcionam em{' '}
+                  <strong>vários períodos</strong>, não exigem motivo e são respeitados pelo{' '}
+                  <strong>Auto-Balanceador</strong>, pelo <strong>Otimizador</strong> e pelo{' '}
+                  <strong>Dossiê p/ IA</strong>.
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBlockedModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Pintar horários proibidos
+                </button>
+              </div>
+            ) : (
+              <>
+                {sortedGlobalBlockedSlots.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2">
+                    {sortedGlobalBlockedSlots.map((blk) => {
+                      const isAllTerms = !blk.termCodes || blk.termCodes.length === 0;
+                      const appliesToCurrent =
+                        !currentSemester ||
+                        isAllTerms ||
+                        blk.termCodes!.includes(currentSemester.termCode);
+
+                      return (
+                        <div
+                          key={blk.id}
+                          className={`rounded-lg border px-2.5 py-2 flex items-start justify-between gap-2 text-xs transition-opacity ${
+                            appliesToCurrent
+                              ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/40'
+                              : 'border-zinc-200/60 dark:border-zinc-800/60 bg-zinc-50/30 dark:bg-zinc-950/20 opacity-60'
+                          }`}
+                        >
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-mono font-semibold text-zinc-900 dark:text-zinc-100">
+                                {blk.day} {formatMinutes(blk.startMinutes)}–{formatMinutes(blk.endMinutes)}
+                              </span>
+                              {blk.label.trim() && (
+                                <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate max-w-[140px]">
+                                  · {blk.label.trim()}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleBlockScopeAll(blk)}
+                                title={
+                                  isAllTerms
+                                    ? `Clique para restringir apenas a ${currentSemester?.termCode ?? 'este período'}`
+                                    : 'Clique para aplicar em todos os períodos'
+                                }
+                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium cursor-pointer transition-colors ${
+                                  isAllTerms
+                                    ? 'bg-indigo-500/12 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20'
+                                    : 'bg-amber-500/12 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20'
+                                }`}
+                              >
+                                <Calendar className="w-2.5 h-2.5" />
+                                {isAllTerms ? 'Todos os períodos' : blk.termCodes!.join(', ')}
+                              </button>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveGlobalBlockedSlot(blk.id)}
+                            title="Remover bloqueio"
+                            className="p-1 rounded text-zinc-400 hover:text-rose-500 hover:bg-rose-500/10 cursor-pointer shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Legacy per-semester blocked slots (if any existed before this refactor) */}
+                {currentSemester && currentSemester.blockedSlots.length > 0 && (
+                  <div className="pt-2 border-t border-zinc-200/70 dark:border-zinc-800/70 space-y-1.5">
+                    <div className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                      Bloqueios antigos presos apenas em {currentSemester.termCode}:
                     </div>
-                  ) : (
-                    <div className="space-y-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {currentSemester.blockedSlots.map((b) => (
                         <div
                           key={b.id}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-2.5 py-1.5 text-xs"
+                          className="inline-flex items-center gap-2 rounded-lg border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 text-xs"
                         >
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <Ban className="w-3 h-3 text-zinc-400 shrink-0" />
-                            <span className="font-mono font-semibold">
-                              {b.day} {formatMinutes(b.startMinutes)}–{formatMinutes(b.endMinutes)}
-                            </span>
-                            <span className="text-zinc-500 truncate">{b.label}</span>
-                          </div>
+                          <span className="font-mono font-semibold">
+                            {b.day} {formatMinutes(b.startMinutes)}–{formatMinutes(b.endMinutes)}
+                          </span>
+                          {b.label.trim() && (
+                            <span className="text-zinc-500">{b.label}</span>
+                          )}
                           <button
                             type="button"
-                            onClick={() => handleRemoveBlockedSlot(b.id)}
-                            className="p-0.5 text-zinc-400 hover:text-rose-500 cursor-pointer"
+                            onClick={() => handlePromoteLegacyBlockToGlobal(b)}
+                            className="text-[10px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                          >
+                            Tornar global
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveLegacyBlockedSlot(b.id)}
+                            className="text-zinc-400 hover:text-rose-500 cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
                         </div>
                       ))}
                     </div>
-                  )}
-                </div>
-              )}
-            </div>
+                  </div>
+                )}
+              </>
+            )}
           </div>
         )}
       </div>
 
       {/* Modals */}
+      {blockedModalOpen && (
+        <BlockedSlotsModal
+          existingBlockedSlots={globalBlockedSlots}
+          currentSemesterLabel={state.settings.currentSemesterLabel}
+          scenarioTermCodes={activeScenario.semesters.map((s) => s.termCode)}
+          defaultShowSaturday={state.settings.showSaturday}
+          onSave={handleAddGlobalBlockedSlots}
+          onClose={() => setBlockedModalOpen(false)}
+        />
+      )}
       {pickerTarget && (
         <CoursePickerModal
           semesterId={pickerTarget.semesterId}

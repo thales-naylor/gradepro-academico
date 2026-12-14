@@ -30,6 +30,37 @@ export function offerConflictsWithBlocked(
 }
 
 /**
+ * Returns all blocked slots effective for a given termCode:
+ * - Global blocks that apply to all terms (termCodes empty/undefined) or include termCode
+ * - Legacy per-semester blockedSlots (if any), deduplicated by id
+ */
+export function getEffectiveBlockedSlotsForTerm(
+  termCode: string,
+  globalBlockedSlots: BlockedSlot[] = [],
+  semesterBlockedSlots: BlockedSlot[] = []
+): BlockedSlot[] {
+  const result: BlockedSlot[] = [];
+  const seen = new Set<string>();
+
+  for (const b of globalBlockedSlots) {
+    const applies =
+      !b.termCodes || b.termCodes.length === 0 || b.termCodes.includes(termCode);
+    if (!applies) continue;
+    if (seen.has(b.id)) continue;
+    seen.add(b.id);
+    result.push(b);
+  }
+
+  for (const b of semesterBlockedSlots) {
+    if (seen.has(b.id)) continue;
+    seen.add(b.id);
+    result.push(b);
+  }
+
+  return result;
+}
+
+/**
  * Returns the effective difficulty for a class offer:
  * uses offer.difficultyOverride (per-class/professor) if set,
  * otherwise falls back to the general course difficulty (default 3).

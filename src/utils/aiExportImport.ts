@@ -187,6 +187,21 @@ export function generateAiDossierMarkdown(
 
   // Blocked slots & current scenario
   lines.push(`## 5. Cenário Atual (${activeScenario.name}) & Horários Bloqueados`);
+  const globalBlocked = state.settings.blockedSlots ?? [];
+  if (globalBlocked.length > 0) {
+    lines.push('### Horários Proibidos (Global / Multi-período)');
+    for (const b of globalBlocked) {
+      const scope =
+        !b.termCodes || b.termCodes.length === 0
+          ? 'Todos os períodos'
+          : `Períodos: ${b.termCodes.join(', ')}`;
+      const reason = b.label.trim() ? ` — ${b.label.trim()}` : '';
+      lines.push(
+        `- ${b.day} ${formatMinutes(b.startMinutes)}-${formatMinutes(b.endMinutes)} [${scope}]${reason}`
+      );
+    }
+    lines.push('');
+  }
   for (const sem of activeScenario.semesters) {
     const coursesList =
       sem.selectedCourses.length > 0
@@ -196,10 +211,12 @@ export function generateAiDossierMarkdown(
         : 'vazio';
     const blocks =
       sem.blockedSlots.length > 0
-        ? ` | Bloqueios: ${sem.blockedSlots
+        ? ` | Bloqueios locais: ${sem.blockedSlots
             .map(
               (b) =>
-                `${b.day} ${formatMinutes(b.startMinutes)}-${formatMinutes(b.endMinutes)} (${b.label})`
+                `${b.day} ${formatMinutes(b.startMinutes)}-${formatMinutes(b.endMinutes)}${
+                  b.label.trim() ? ` (${b.label.trim()})` : ''
+                }`
             )
             .join('; ')}`
         : '';

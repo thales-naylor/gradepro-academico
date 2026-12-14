@@ -6,7 +6,7 @@ import {
   getAllCatalogs,
 } from '../../data/catalogs';
 import { createDefaultCourses, createDefaultState } from '../../data/defaultCurriculum';
-import type { ClassOffer } from '../../types';
+import type { BlockedSlot, ClassOffer } from '../../types';
 import {
   generateAiDossierMarkdown,
   generateDifficultyCalibrationPrompt,
@@ -18,6 +18,7 @@ import { validateScenarioTimeline } from '../dependencyGraph';
 import {
   computeScheduleMetrics,
   detectScheduleConflicts,
+  getEffectiveBlockedSlotsForTerm,
   solveSchedules,
 } from '../scheduleSolver';
 import {
@@ -574,5 +575,100 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(forced.metTargetGraduation).toBe(true);
     expect(forced.scenario.semesters.length).toBeLessThanOrEqual(2);
     expect(forced.relaxedRules.length).toBeGreaterThan(0);
+  });
+
+  it('resolves global and multi-period blocked slots and respects them in auto-balancer', () => {
+    const state = createDefaultState(true);
+    const firstFutureTerm = '2026.2'; // currentSemesterLabel defaults to 2026.1 -> next is 2026.2
+    const settings = {
+      ...state.settings,
+      currentSemesterLabel: '2026.1',
+    };
+
+    const blocks: BlockedSlot[] = [
+      {
+        id: 'blk-global-mon',
+        day: 'SEG',
+        startMinutes: 480,
+        endMinutes: 720,
+        label: '', // allowed without reason!
+      },
+      {
+        id: 'blk-term-only-wed',
+        day: 'QUA',
+        startMinutes: 480,
+        endMinutes: 600,
+        label: 'Estágio',
+        termCodes: [firstFutureTerm],
+      },
+    ];
+
+    // Effective resolution per term
+    const effFirst = getEffectiveBlockedSlotsForTerm(firstFutureTerm, blocks);
+    expect(effFirst.map((b) => b.id)).toEqual(['blk-global-mon', 'blk-term-only-wed']);
+    const effSecond = getEffectiveBlockedSlotsForTerm('2027.1', blocks);
+    expect(effSecond.map((b) => b.id)).toEqual(['blk-global-mon']);
+
+    const twoCourses = state.courses.slice(0, 2).map((c) => ({
+      ...c,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+      difficulty: 2,
+    }));
+
+    const offers: ClassOffer[] = [
+      // Course 0 has two offers: T1 on blocked SEG morning, T2 on free TER morning
+      {
+        id: 'c0-mon-blocked',
+        courseCode: twoCourses[0].code,
+        name: 'T1',
+        active: true,
+        slots: [{ id: 's1', day: 'SEG', startMinutes: 480, endMinutes: 600 }],
+      },
+      {
+        id: 'c0-tue-free',
+        courseCode: twoCourses[0].code,
+        name: 'T2',
+        active: true,
+        slots: [{ id: 's2', day: 'TER', startMinutes: 480, endMinutes: 600 }],
+      },
+      // Course 1 only has an offer on QUA morning (blocked ONLY in 2026.2, free in 2027.1)
+      {
+        id: 'c1-wed-only',
+        courseCode: twoCourses[1].code,
+        name: 'T1',
+        active: true,
+        slots: [{ id: 's3', day: 'QUA', startMinutes: 480, endMinutes: 600 }],
+      },
+    ];
+
+    const res = generateBalancedScenario(twoCourses, { ...settings, blockedSlots: blocks }, {
+      classOffers: offers,
+      respectSchedules: true,
+      respectBlockedSlots: true,
+    });
+
+    // 2026.2 should take Course 0 with T2 (skipping blocked SEG morning) and defer Course 1 to 2027.1
+    expect(res.scenario.semesters).toHaveLength(2);
+    const sem1 = res.scenario.semesters[0];
+    const sem2 = res.scenario.semesters[1];
+    expect(sem1.termCode).toBe('2026.2');
+    expect(sem1.selectedCourses).toEqual([
+      { courseCode: twoCourses[0].code, classOfferId: 'c0-tue-free' },
+    ]);
+    expect(sem2.termCode).toBe('2027.1');
+    expect(sem2.selectedCourses).toEqual([
+      { courseCode: twoCourses[1].code, classOfferId: 'c1-wed-only' },
+    ]);
+
+    // When respectBlockedSlots is false, both fit in 2026.2
+    const ignored = generateBalancedScenario(twoCourses, { ...settings, blockedSlots: blocks }, {
+      classOffers: offers,
+      respectSchedules: true,
+      respectBlockedSlots: false,
+    });
+    expect(ignored.scenario.semesters).toHaveLength(1);
+    expect(ignored.scenario.semesters[0].selectedCourses).toHaveLength(2);
   });
 });

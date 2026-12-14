@@ -64,6 +64,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     return generateBalancedScenario(state.courses, state.settings, {
       ...config,
       classOffers: state.classOffers,
+      blockedSlots: state.settings.blockedSlots ?? [],
       scenarioName,
     });
   }, [state.courses, state.settings, state.classOffers, config, scenarioName]);
@@ -114,6 +115,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       lowPriorityNoUnlock: true,
       respectRecommendedOrder: 'medium',
       respectSchedules: true,
+      respectBlockedSlots: true,
       dayCondensationBias: 'moderate',
       workloadCurve: 'balanced',
       targetGraduationTerm: null,
@@ -227,6 +229,10 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                 <strong>Horários:</strong>{' '}
                 {config.respectSchedules
                   ? `verifica turmas ativas e garante 0 choques por semestre${
+                      config.respectBlockedSlots && (state.settings.blockedSlots?.length ?? 0) > 0
+                        ? ` + evita ${state.settings.blockedSlots?.length} bloqueio(s) de horário`
+                        : ''
+                    }${
                       config.dayCondensationBias !== 'none'
                         ? ` (com viés ${
                             config.dayCondensationBias === 'strong' ? 'forte' : 'moderado'
@@ -326,31 +332,48 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             </label>
 
             {config.respectSchedules && (
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <span className="text-xs text-zinc-700 dark:text-zinc-300">
-                  Viés de condensação de dias (agrupar aulas em menos dias):
-                </span>
-                <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
-                  {(
-                    [
-                      { id: 'none', label: 'Desligado' },
-                      { id: 'moderate', label: 'Moderado' },
-                      { id: 'strong', label: 'Forte' },
-                    ] as { id: DayCondensationBias; label: string }[]
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setConfig((p) => ({ ...p, dayCondensationBias: opt.id }))}
-                      className={`px-3 py-1 font-medium cursor-pointer transition-colors ${
-                        config.dayCondensationBias === opt.id
-                          ? 'bg-indigo-600 text-white'
-                          : 'bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              <div className="space-y-2.5 pt-1">
+                <label className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={config.respectBlockedSlots}
+                    onChange={(e) =>
+                      setConfig((p) => ({ ...p, respectBlockedSlots: e.target.checked }))
+                    }
+                    className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                  />
+                  <span>
+                    <strong>Respeitar horários proibidos:</strong> evita turmas que colidam com seus{' '}
+                    <strong>{state.settings.blockedSlots?.length ?? 0}</strong> bloqueio(s) globais/multi-período
+                  </span>
+                </label>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs text-zinc-700 dark:text-zinc-300">
+                    Viés de condensação de dias (agrupar aulas em menos dias):
+                  </span>
+                  <div className="flex rounded-lg border border-zinc-200 dark:border-zinc-700 overflow-hidden text-xs">
+                    {(
+                      [
+                        { id: 'none', label: 'Desligado' },
+                        { id: 'moderate', label: 'Moderado' },
+                        { id: 'strong', label: 'Forte' },
+                      ] as { id: DayCondensationBias; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setConfig((p) => ({ ...p, dayCondensationBias: opt.id }))}
+                        className={`px-3 py-1 font-medium cursor-pointer transition-colors ${
+                          config.dayCondensationBias === opt.id
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-white dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}

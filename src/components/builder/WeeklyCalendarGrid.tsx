@@ -160,7 +160,11 @@ export const WeeklyCalendarGrid: React.FC<WeeklyCalendarGridProps> = ({
                     <strong>{c.courseCodeB}</strong> ({c.offerNameB})
                   </>
                 ) : (
-                  <>bloqueio &ldquo;{c.blockedLabel}&rdquo;</>
+                  <>
+                    {c.blockedLabel && c.blockedLabel.trim()
+                      ? `bloqueio "${c.blockedLabel.trim()}"`
+                      : 'horário proibido'}
+                  </>
                 )}
               </li>
             ))}
@@ -260,7 +264,7 @@ export const WeeklyCalendarGrid: React.FC<WeeklyCalendarGridProps> = ({
                         }`}
                       >
                         <div className="text-[10px] font-semibold truncate">
-                          Bloqueado: {blk.label}
+                          {blk.label && blk.label.trim() ? `Bloqueado: ${blk.label.trim()}` : 'Bloqueado'}
                         </div>
                         <div className="text-[9px] font-mono opacity-80">
                           {formatMinutes(blk.startMinutes)}–{formatMinutes(blk.endMinutes)}
