@@ -39,7 +39,10 @@ export interface CourseSubmissionPayload {
 
 export interface CourseSubmissionPackage {
   payload: CourseSubmissionPayload;
+  /** Pretty-printed JSON for .json file download */
   jsonText: string;
+  /** Compact minified JSON for pasting into GitHub Issues without hitting the 65k char limit */
+  clipboardJsonText: string;
   fileName: string;
   issueUrl: string;
   jsonEmbeddedInUrl: boolean;
@@ -181,6 +184,7 @@ export function buildCourseSubmissionPackage(options: {
     return {
       payload,
       jsonText,
+      clipboardJsonText: compactJson,
       fileName,
       issueUrl: candidateUrl,
       jsonEmbeddedInUrl: true,
@@ -195,8 +199,8 @@ export function buildCourseSubmissionPackage(options: {
   // Large course (e.g. 100+ courses): keep URL short and instruct paste / drag-and-drop
   const bodyPlaceholder = [
     ...headerLines,
-    '> 📋 **O JSON completo já foi copiado para a sua área de transferência** (muito grande para ir no link).',
-    '> Substitua a linha abaixo com **Ctrl+V** — ou simplesmente **arraste o arquivo `.json` baixado** para esta caixa!',
+    '> 📋 **O JSON compacto já foi copiado para a sua área de transferência.**',
+    '> Cole abaixo com **Ctrl+V** (ou arraste o arquivo `.json` baixado para esta caixa):',
     '',
     '```json',
     'COLE O JSON COPIADO AQUI',
@@ -212,6 +216,7 @@ export function buildCourseSubmissionPackage(options: {
   return {
     payload,
     jsonText,
+    clipboardJsonText: compactJson,
     fileName,
     issueUrl: `${GITHUB_NEW_ISSUE_BASE_URL}?${fallbackParams.toString()}`,
     jsonEmbeddedInUrl: false,

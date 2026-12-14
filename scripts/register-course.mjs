@@ -161,10 +161,35 @@ export function extractCourseJsonFromText(rawText) {
     };
   }
 
+  // 3. Fallback: extract bare JSON object pasted directly in Markdown without ``` fences
+  const firstBrace = trimmed.indexOf('{');
+  const lastBrace = trimmed.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    const slice = trimmed.slice(firstBrace, lastBrace + 1);
+    try {
+      const parsed = JSON.parse(slice);
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        !Array.isArray(parsed) &&
+        (Array.isArray(parsed.courses) || Array.isArray(parsed.curriculum))
+      ) {
+        return { ok: true, data: parsed };
+      }
+    } catch (err) {
+      return {
+        ok: false,
+        error: `JSON encontrado na descrição da issue, mas incompleto ou com erro de sintaxe: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      };
+    }
+  }
+
   return {
     ok: false,
     error:
-      'Nenhum JSON de curso válido encontrado. Envolva o JSON em um bloco ```json ... ``` ou anexe um arquivo .json.',
+      'Nenhum JSON de curso válido encontrado. Cole o JSON do curso na descrição da issue (com ou sem bloco ```json) ou anexe um arquivo .json.',
   };
 }
 

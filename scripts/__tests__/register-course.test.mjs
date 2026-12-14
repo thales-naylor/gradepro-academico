@@ -62,6 +62,33 @@ describe('register-course.mjs official catalog automation', () => {
     expect(extractAttachmentJsonUrls(attachmentBody)).toEqual([
       'https://github.com/user-attachments/files/123456/nutricao.json',
     ]);
+
+    // Also supports bare JSON pasted directly in an issue body without ```json fences
+    const unfencedIssueBody = [
+      '### Solicitação de Novo Curso',
+      '- Curso: Nutrição',
+      '',
+      JSON.stringify({
+        name: 'Nutrição',
+        institution: 'UFF',
+        totalPeriods: 10,
+        courses: [
+          {
+            code: 'MMO00047',
+            name: 'Anatomia IV',
+            recommendedPeriod: 1,
+            credits: { total: 4, theory: 2, practice: 2 },
+            category: 'obrigatoria',
+            prerequisites: [],
+            corequisites: [],
+            difficulty: 4,
+          },
+        ],
+      }),
+    ].join('\n');
+    const unfencedExtracted = extractCourseJsonFromText(unfencedIssueBody);
+    expect(unfencedExtracted.ok).toBe(true);
+    expect(unfencedExtracted.data.name).toBe('Nutrição');
   });
 
   it('writes normalized university JSON files and merges multiple courses cleanly', () => {

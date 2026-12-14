@@ -146,7 +146,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
     const pkg = getSubmissionPackageForCatalog(cat);
     let copied = false;
     try {
-      await navigator.clipboard.writeText(pkg.jsonText);
+      await navigator.clipboard.writeText(pkg.clipboardJsonText);
       copied = true;
     } catch {
       copied = false;
