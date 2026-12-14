@@ -22,8 +22,10 @@ import type {
 } from '../types';
 import {
   generateAiDossierMarkdown,
+  generateDifficultyCalibrationPrompt,
   parseAiPlanImport,
   parseBatchCatalogImport,
+  parseDifficultiesImport,
 } from '../utils/aiExportImport';
 import {
   type PostponeSimulationResult,
@@ -61,6 +63,8 @@ export interface LastPostponeImpact {
   courseCode: string;
 }
 
+export type AiHubInitialTab = 'dossier' | 'import_plan' | 'difficulties' | 'batch_import';
+
 interface AppStateContextValue {
   state: AppState;
   catalogs: CourseCatalog[];
@@ -68,6 +72,9 @@ interface AppStateContextValue {
   activeScenario: Scenario;
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
+  aiHubTab: AiHubInitialTab | null;
+  openAiHub: (tab?: AiHubInitialTab) => void;
+  closeAiHub: () => void;
   focusedCourseForClasses: string | null;
   setFocusedCourseForClasses: (code: string | null) => void;
   focusedSemesterForBuilder: string | null;
@@ -143,11 +150,22 @@ interface AppStateContextValue {
   postponeCourseAndSimulate: (fromSemesterIndex: number, courseCode: string) => void;
   undoLastPostpone: () => void;
 
-  // AI Dossier & Batch Import
+  // AI Dossier, Difficulties & Batch Import
   getAiDossierText: () => string;
   exportAiDossierFile: () => void;
   copyAiDossierToClipboard: () => Promise<boolean>;
+  getDifficultyPromptText: () => string;
+  copyDifficultyPromptToClipboard: () => Promise<boolean>;
   importAiPlan: (jsonText: string) => { ok: boolean; error?: string; warnings?: string[] };
+  importDifficulties: (
+    jsonText: string
+  ) => {
+    ok: boolean;
+    error?: string;
+    coursesUpdated?: number;
+    offersUpdated?: number;
+    warnings?: string[];
+  };
   importBatchIntoCurrentCourse: (
     jsonText: string
   ) => { ok: boolean; error?: string; coursesAdded?: number; offersAdded?: number; warnings?: string[] };
@@ -167,6 +185,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [catalogs, setCatalogs] = useState<CourseCatalog[]>(() => getAllCatalogs());
   const [state, setState] = useState<AppState>(() => loadAppState());
   const [activeTab, setActiveTab] = useState<ActiveTab>('flowchart');
+  const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -312,9 +331,17 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setActiveTab('classes');
   }, []);
 
+  const openAiHub = useCallback((tab: AiHubInitialTab = 'dossier') => {
+    setAiHubTab(tab);
+  }, []);
+
+  const closeAiHub = useCallback(() => {
+    setAiHubTab(null);
+  }, []);
+
   const jumpToSemesterBuilder = useCallback((semesterId: string) => {
     setFocusedSemesterForBuilder(semesterId);
-    setActiveTab('builder');
+    setActiveTab('planner');
   }, []);
 
   const setCourseStatus = useCallback(
@@ -634,6 +661,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const createAutoBalancedScenario = useCallback(() => {
     const result = generateBalancedScenario(state.courses, state.settings, {
+      classOffers: state.classOffers,
+      respectSchedules: true,
       scenarioName: `Auto-Balanceado (${new Date().toLocaleTimeString('pt-BR', {
         hour: '2-digit',
         minute: '2-digit',
@@ -649,11 +678,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       title: `Cenário balanceado gerado (${result.scenario.semesters.length} semestres)`,
       description:
         result.unscheduledCodes.length > 0
-          ? `${result.scheduledCount} alocadas; ${result.unscheduledCodes.length} com pré-requisitos bloqueados/cíclicos.`
-          : `${result.scheduledCount} disciplina(s) pendentes distribuídas equilibrando estrelas ★.`,
+          ? `${result.scheduledCount} alocadas (${result.assignedOffersCount} turmas sem choque); ${result.unscheduledCodes.length} com pré-req bloqueado.`
+          : `${result.scheduledCount} matérias distribuídas equilibrando ★ com ${result.assignedOffersCount} turma(s) sem choque.`,
       tone: result.unscheduledCodes.length > 0 ? 'warning' : 'success',
     });
-  }, [state.courses, state.settings, pushToast]);
+  }, [state.courses, state.classOffers, state.settings, pushToast]);
 
   const duplicateScenario = useCallback(
     (scenarioId: string) => {
@@ -981,6 +1010,73 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [state, activeScenario, activeCatalog, pushToast]);
 
+  const getDifficultyPromptText = useCallback(() => {
+    return generateDifficultyCalibrationPrompt(state, activeCatalog);
+  }, [state, activeCatalog]);
+
+  const copyDifficultyPromptToClipboard = useCallback(async (): Promise<boolean> => {
+    const prompt = generateDifficultyCalibrationPrompt(state, activeCatalog);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      pushToast({
+        title: 'Prompt de dificuldades copiado',
+        description: 'Cole no AGY/Gemini (junto com opiniões de veteranos se quiser) e traga o JSON de volta.',
+        tone: 'success',
+      });
+      return true;
+    } catch {
+      pushToast({
+        title: 'Não foi possível copiar automaticamente',
+        tone: 'warning',
+      });
+      return false;
+    }
+  }, [state, activeCatalog, pushToast]);
+
+  const importDifficulties = useCallback(
+    (jsonText: string) => {
+      const parsed = parseDifficultiesImport(jsonText, state);
+      if (!parsed.ok) {
+        pushToast({
+          title: 'Falha ao importar dificuldades',
+          description: parsed.error,
+          tone: 'error',
+        });
+        return { ok: false, error: parsed.error };
+      }
+
+      const coursesUpdated = Object.keys(parsed.courseDifficulties).length;
+      const offersUpdated = Object.keys(parsed.offerDifficulties).length;
+
+      setState((prev) => ({
+        ...prev,
+        courses: prev.courses.map((c) =>
+          c.code in parsed.courseDifficulties
+            ? { ...c, difficulty: parsed.courseDifficulties[c.code] }
+            : c
+        ),
+        classOffers: prev.classOffers.map((o) =>
+          o.id in parsed.offerDifficulties
+            ? { ...o, difficultyOverride: parsed.offerDifficulties[o.id] }
+            : o
+        ),
+      }));
+
+      pushToast({
+        title: 'Dificuldades atualizadas',
+        description: `${coursesUpdated} disciplina(s) e ${offersUpdated} turma(s) calibradas.`,
+        tone: 'success',
+      });
+      return {
+        ok: true,
+        coursesUpdated,
+        offersUpdated,
+        warnings: parsed.warnings,
+      };
+    },
+    [state, pushToast]
+  );
+
   const importAiPlan = useCallback(
     (jsonText: string) => {
       const parsed = parseAiPlanImport(jsonText, state);
@@ -993,11 +1089,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         scenarios: [...prev.scenarios, parsed.scenario],
         activeScenarioId: parsed.scenario.id,
       }));
-      setActiveTab('simulator');
+      setActiveTab('planner');
       setLastPostponeImpact(null);
       pushToast({
         title: `Cenário "${parsed.scenario.name}" importado`,
-        description: `${parsed.scenario.semesters.length} semestre(s) prontos no Simulador.`,
+        description: `${parsed.scenario.semesters.length} semestre(s) prontos no Planejador.`,
         tone: 'success',
       });
       return { ok: true, warnings: parsed.warnings };
@@ -1161,6 +1257,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     activeScenario,
     activeTab,
     setActiveTab,
+    aiHubTab,
+    openAiHub,
+    closeAiHub,
     focusedCourseForClasses,
     setFocusedCourseForClasses,
     focusedSemesterForBuilder,
@@ -1205,7 +1304,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     getAiDossierText,
     exportAiDossierFile,
     copyAiDossierToClipboard,
+    getDifficultyPromptText,
+    copyDifficultyPromptToClipboard,
     importAiPlan,
+    importDifficulties,
     importBatchIntoCurrentCourse,
     updateSettings,
     exportBackup,

@@ -9,11 +9,17 @@ import { createDefaultCourses, createDefaultState } from '../../data/defaultCurr
 import type { ClassOffer } from '../../types';
 import {
   generateAiDossierMarkdown,
+  generateDifficultyCalibrationPrompt,
   parseAiPlanImport,
   parseBatchCatalogImport,
+  parseDifficultiesImport,
 } from '../aiExportImport';
 import { validateScenarioTimeline } from '../dependencyGraph';
-import { computeScheduleMetrics, solveSchedules } from '../scheduleSolver';
+import {
+  computeScheduleMetrics,
+  detectScheduleConflicts,
+  solveSchedules,
+} from '../scheduleSolver';
 import { generateBalancedScenario } from '../semesterBalancer';
 import { clampDifficulty, loadAppState, saveAppState } from '../storage';
 
@@ -205,13 +211,87 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     }
   });
 
-  it('auto-balances all pending courses with zero dependency validation issues', () => {
+  it('auto-balances all pending courses with zero dependency issues AND zero schedule conflicts', () => {
     const state = createDefaultState(false);
-    const result = generateBalancedScenario(state.courses, state.settings);
+    const result = generateBalancedScenario(state.courses, state.settings, {
+      classOffers: state.classOffers,
+      respectSchedules: true,
+    });
     expect(result.unscheduledCodes).toHaveLength(0);
     expect(result.scenario.semesters.length).toBeGreaterThan(0);
+    expect(result.scheduleAware).toBe(true);
+    expect(result.assignedOffersCount).toBeGreaterThan(0);
 
     const validation = validateScenarioTimeline(state.courses, result.scenario);
     expect(validation.totalIssues).toBe(0);
+
+    const offersById = new Map(state.classOffers.map((o) => [o.id, o]));
+    for (const sem of result.scenario.semesters) {
+      const assigned = sem.selectedCourses
+        .filter((s) => Boolean(s.classOfferId))
+        .map((s) => ({ courseCode: s.courseCode, offer: offersById.get(s.classOfferId!)! }));
+      const conflicts = detectScheduleConflicts(assigned, sem.blockedSlots);
+      expect(conflicts.conflicts).toHaveLength(0);
+    }
+  });
+
+  it('separates two clashing courses into different semesters when respectSchedules is enabled', () => {
+    const state = createDefaultState(true);
+    const twoCourses = state.courses.slice(0, 2).map((c) => ({
+      ...c,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+    }));
+    const clashingOffers: ClassOffer[] = [
+      {
+        id: 'clash-1',
+        courseCode: twoCourses[0].code,
+        name: 'T1',
+        active: true,
+        slots: [{ id: 's1', day: 'SEG', startMinutes: 480, endMinutes: 600, type: 'Teórica' }],
+      },
+      {
+        id: 'clash-2',
+        courseCode: twoCourses[1].code,
+        name: 'T1',
+        active: true,
+        slots: [{ id: 's2', day: 'SEG', startMinutes: 480, endMinutes: 600, type: 'Teórica' }],
+      },
+    ];
+
+    const result = generateBalancedScenario(twoCourses, state.settings, {
+      classOffers: clashingOffers,
+      respectSchedules: true,
+    });
+
+    expect(result.scenario.semesters).toHaveLength(2);
+    expect(result.scenario.semesters[0].selectedCourses).toHaveLength(1);
+    expect(result.scenario.semesters[1].selectedCourses).toHaveLength(1);
+    expect(result.assignedOffersCount).toBe(2);
+  });
+
+  it('generates difficulty calibration prompt and imports course + offer difficulties', () => {
+    const state = createDefaultState(false);
+    const prompt = generateDifficultyCalibrationPrompt(state);
+    expect(prompt).toContain('gradepro-difficulties');
+    expect(prompt).toContain('EEL410');
+
+    const imported = parseDifficultiesImport(
+      `\`\`\`json
+      {
+        "format": "gradepro-difficulties",
+        "difficulties": { "EEL410": 4.4, "EEL580": 2.5 },
+        "offerDifficulties": { "mural-eel410-el1": 3.5 }
+      }
+      \`\`\``,
+      state
+    );
+    expect(imported.ok).toBe(true);
+    if (imported.ok) {
+      expect(imported.courseDifficulties.EEL410).toBe(4.5);
+      expect(imported.courseDifficulties.EEL580).toBe(2.5);
+      expect(imported.offerDifficulties['mural-eel410-el1']).toBe(3.5);
+    }
   });
 });

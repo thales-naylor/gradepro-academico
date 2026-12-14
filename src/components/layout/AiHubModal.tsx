@@ -6,16 +6,18 @@ import {
   FileJson,
   FileText,
   Sparkles,
+  Star,
   Upload,
   X,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 
+export type AiHubTab = 'dossier' | 'import_plan' | 'difficulties' | 'batch_import';
+
 interface AiHubModalProps {
   onClose: () => void;
+  initialTab?: AiHubTab;
 }
-
-type AiHubTab = 'dossier' | 'import_plan' | 'batch_import';
 
 const BATCH_TEMPLATE_EXAMPLE = `{
   "courses": [
@@ -40,18 +42,38 @@ const BATCH_TEMPLATE_EXAMPLE = `{
   ]
 }`;
 
-export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
+const DIFFICULTIES_EXAMPLE = `{
+  "format": "gradepro-difficulties",
+  "difficulties": {
+    "EEL410": 4.5,
+    "EEL580": 3.0,
+    "EEL535": 5.0
+  },
+  "offerDifficulties": {
+    "mural-eel410-el1": 4.0
+  }
+}`;
+
+export const AiHubModal: React.FC<AiHubModalProps> = ({
+  onClose,
+  initialTab = 'dossier',
+}) => {
   const {
     getAiDossierText,
     exportAiDossierFile,
     copyAiDossierToClipboard,
+    getDifficultyPromptText,
+    copyDifficultyPromptToClipboard,
     importAiPlan,
+    importDifficulties,
     importBatchIntoCurrentCourse,
   } = useAppState();
 
-  const [tab, setTab] = useState<AiHubTab>('dossier');
+  const [tab, setTab] = useState<AiHubTab>(initialTab);
   const [copied, setCopied] = useState(false);
+  const [copiedDiffPrompt, setCopiedDiffPrompt] = useState(false);
   const [planJson, setPlanJson] = useState('');
+  const [diffJson, setDiffJson] = useState('');
   const [batchJson, setBatchJson] = useState('');
   const [feedback, setFeedback] = useState<{
     tone: 'error' | 'success';
@@ -61,12 +83,24 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dossierText = useMemo(() => getAiDossierText(), [getAiDossierText]);
+  const difficultyPromptText = useMemo(
+    () => getDifficultyPromptText(),
+    [getDifficultyPromptText]
+  );
 
   const handleCopyDossier = async () => {
     const ok = await copyAiDossierToClipboard();
     if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleCopyDiffPrompt = async () => {
+    const ok = await copyDifficultyPromptToClipboard();
+    if (ok) {
+      setCopiedDiffPrompt(true);
+      window.setTimeout(() => setCopiedDiffPrompt(false), 2000);
     }
   };
 
@@ -79,12 +113,26 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
     }
     setFeedback({
       tone: 'success',
-      text: 'Plano da IA importado como novo cenário no Simulador!',
+      text: 'Plano da IA importado como novo cenário no Planejador!',
       warnings: res.warnings,
     });
     if (!res.warnings || res.warnings.length === 0) {
       onClose();
     }
+  };
+
+  const handleImportDifficultiesSubmit = () => {
+    setFeedback(null);
+    const res = importDifficulties(diffJson);
+    if (!res.ok) {
+      setFeedback({ tone: 'error', text: res.error ?? 'Erro ao importar dificuldades.' });
+      return;
+    }
+    setFeedback({
+      tone: 'success',
+      text: `Dificuldades aplicadas: ${res.coursesUpdated ?? 0} disciplina(s) e ${res.offersUpdated ?? 0} turma(s).`,
+      warnings: res.warnings,
+    });
   };
 
   const handleBatchImportSubmit = () => {
@@ -108,6 +156,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
     reader.onload = () => {
       if (typeof reader.result === 'string') {
         if (tab === 'import_plan') setPlanJson(reader.result);
+        if (tab === 'difficulties') setDiffJson(reader.result);
         if (tab === 'batch_import') setBatchJson(reader.result);
       }
     };
@@ -127,7 +176,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
                 Central de IA & Importação em Lote
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Exporte seu dossiê para AGY/Gemini, importe grades montadas por IA ou suba matérias do SIGA em lote.
+                Exporte dossiê para AGY/Gemini, importe grades, calibre dificuldades ★ ou importe matérias do SIGA.
               </p>
             </div>
           </div>
@@ -141,21 +190,21 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
         </div>
 
         {/* Sub-tabs */}
-        <div className="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
           <button
             type="button"
             onClick={() => {
               setTab('dossier');
               setFeedback(null);
             }}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'dossier'
                 ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
-            1. Dossiê p/ IA (.md)
+            Dossiê (.md)
           </button>
           <button
             type="button"
@@ -163,14 +212,29 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
               setTab('import_plan');
               setFeedback(null);
             }}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'import_plan'
                 ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            2. Importar Plano da IA
+            Plano IA
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('difficulties');
+              setFeedback(null);
+            }}
+            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+              tab === 'difficulties'
+                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
+                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Star className="w-3.5 h-3.5" />
+            Dificuldades ★
           </button>
           <button
             type="button"
@@ -178,14 +242,14 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
               setTab('batch_import');
               setFeedback(null);
             }}
-            className={`py-2.5 px-3 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'batch_import'
                 ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             <FileJson className="w-3.5 h-3.5" />
-            3. Importar Lote (SIGA)
+            Lote (SIGA)
           </button>
         </div>
 
@@ -256,7 +320,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Cole o bloco JSON gerado pelo AGY/Gemini (pode incluir os crases <code className="font-mono">```json</code>). Ele será adicionado como um <strong>novo cenário</strong> sem apagar seus planos atuais.
+                  Cole o bloco JSON gerado pelo AGY/Gemini (pode incluir <code className="font-mono">```json</code>). Ele vira um <strong>novo cenário</strong> sem apagar os atuais.
                 </p>
                 <button
                   type="button"
@@ -290,7 +354,80 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({ onClose }) => {
             </div>
           )}
 
-          {/* TAB 3: BATCH IMPORT COURSES & OFFERS */}
+          {/* TAB 3: CALIBRATE / IMPORT DIFFICULTIES VIA AI */}
+          {tab === 'difficulties' && (
+            <div className="space-y-3.5">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    Passo 1: Peça para o AGY ou Gemini estimar as dificuldades (0.5 a 5.0 ★)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyDiffPrompt}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                  >
+                    {copiedDiffPrompt ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedDiffPrompt ? 'Prompt Copiado!' : 'Copiar Prompt p/ IA'}
+                  </button>
+                </div>
+                <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  Você pode colar junto comentários de veteranos ou avaliações de professores — o prompt já envia todas as {difficultyPromptText.split('\n').filter((l) => l.startsWith('- `')).length} entradas do seu curso e pede o JSON pronto abaixo.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+                    Passo 2: Cole ou carregue o JSON de dificuldades retornado
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setDiffJson(DIFFICULTIES_EXAMPLE)}
+                      className="px-2.5 py-1 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      Ver Exemplo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Carregar .json
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  rows={8}
+                  value={diffJson}
+                  onChange={(e) => setDiffJson(e.target.value)}
+                  placeholder={DIFFICULTIES_EXAMPLE}
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                />
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={!diffJson.trim()}
+                    onClick={handleImportDifficultiesSubmit}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer"
+                  >
+                    <Star className="w-3.5 h-3.5" />
+                    Aplicar Dificuldades ★
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: BATCH IMPORT COURSES & OFFERS */}
           {tab === 'batch_import' && (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

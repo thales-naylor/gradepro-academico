@@ -1,6 +1,5 @@
 import React, { useRef, useState } from 'react';
 import {
-  CalendarClock,
   CalendarRange,
   ChevronDown,
   Clock,
@@ -27,22 +26,10 @@ const TABS: { id: ActiveTab; label: string; shortLabel: string; icon: React.Reac
     icon: <GitBranch className="w-4 h-4" />,
   },
   {
-    id: 'classes',
-    label: 'Horários & Turmas',
-    shortLabel: 'Turmas',
-    icon: <Clock className="w-4 h-4" />,
-  },
-  {
-    id: 'simulator',
-    label: 'Simulador de Semestres',
-    shortLabel: 'Simulador',
+    id: 'planner',
+    label: 'Planejador & Grade',
+    shortLabel: 'Planejador',
     icon: <CalendarRange className="w-4 h-4" />,
-  },
-  {
-    id: 'builder',
-    label: 'Montador de Grade',
-    shortLabel: 'Montador',
-    icon: <CalendarClock className="w-4 h-4" />,
   },
 ];
 
@@ -52,6 +39,9 @@ export const Header: React.FC = () => {
     activeCatalog,
     activeTab,
     setActiveTab,
+    aiHubTab,
+    openAiHub,
+    closeAiHub,
     updateSettings,
     exportBackup,
     importBackup,
@@ -64,7 +54,6 @@ export const Header: React.FC = () => {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [resetMenuOpen, setResetMenuOpen] = useState(false);
   const [catalogModalOpen, setCatalogModalOpen] = useState(false);
-  const [aiHubOpen, setAiHubOpen] = useState(false);
 
   const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -134,11 +123,26 @@ export const Header: React.FC = () => {
 
           {/* Right Controls */}
           <div className="flex items-center gap-1.5 shrink-0 relative">
+            {/* Course Catalog / Class Offers Config View (separate from student planning flow) */}
+            <button
+              type="button"
+              onClick={() => setActiveTab(activeTab === 'classes' ? 'planner' : 'classes')}
+              title="Configurar catálogo de turmas e horários disponíveis do curso"
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                activeTab === 'classes'
+                  ? 'border-indigo-500 bg-indigo-600 text-white shadow-xs'
+                  : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+              }`}
+            >
+              <Clock className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">Catálogo Turmas</span>
+            </button>
+
             {/* AI Dossier & Batch Import Trigger */}
             <button
               type="button"
-              onClick={() => setAiHubOpen(true)}
-              title="Exportar Dossiê para IA (.md), importar plano da IA ou matérias do SIGA em lote"
+              onClick={() => openAiHub('dossier')}
+              title="Exportar Dossiê para IA (.md), importar plano da IA, calibrar dificuldades ★ ou matérias do SIGA"
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 transition-colors cursor-pointer"
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -358,7 +362,7 @@ export const Header: React.FC = () => {
       </div>
 
       {catalogModalOpen && <CourseCatalogModal onClose={() => setCatalogModalOpen(false)} />}
-      {aiHubOpen && <AiHubModal onClose={() => setAiHubOpen(false)} />}
+      {aiHubTab && <AiHubModal initialTab={aiHubTab} onClose={closeAiHub} />}
     </header>
   );
 };

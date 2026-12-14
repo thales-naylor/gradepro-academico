@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Flame, GitBranch, Plus, Search } from 'lucide-react';
+import { Flame, GitBranch, Plus, Search, Star } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, CourseCategory, CourseStatus } from '../../types';
 import {
@@ -13,12 +13,19 @@ import {
 } from '../../utils/dependencyGraph';
 import { CourseCard, type HoverHighlightRole } from './CourseCard';
 import { CourseEditorModal } from './CourseEditorModal';
+import { DifficultyCalibrationModal } from './DifficultyCalibrationModal';
 import { PrerequisitesManagerModal } from './PrerequisitesManagerModal';
 import { ProgressDashboard } from './ProgressDashboard';
 
 export const FlowchartTab: React.FC = () => {
-  const { state, activeCatalog, activeScenario, cycleCourseStatus, jumpToCourseClasses } =
-    useAppState();
+  const {
+    state,
+    activeCatalog,
+    activeScenario,
+    openAiHub,
+    cycleCourseStatus,
+    jumpToCourseClasses,
+  } = useAppState();
 
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CourseCategory | 'all'>('all');
@@ -27,6 +34,7 @@ export const FlowchartTab: React.FC = () => {
   const [hoveredCode, setHoveredCode] = useState<string | null>(null);
   const [editingCourse, setEditingCourse] = useState<Course | null | undefined>(undefined);
   const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
+  const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
 
   // Map planned term code for pending courses in the active scenario
   const plannedTermByCode = useMemo(() => {
@@ -181,6 +189,16 @@ export const FlowchartTab: React.FC = () => {
 
           <button
             type="button"
+            onClick={() => setDifficultyModalOpen(true)}
+            title="Calibrar dificuldades (0.5 a 5.0 ★) de todas as disciplinas e turmas rapidamente"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+          >
+            <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+            Calibrar ★
+          </button>
+
+          <button
+            type="button"
             onClick={() => setPrereqManagerOpen(true)}
             title="Configurar pré-requisitos e co-requisitos manualmente"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
@@ -294,6 +312,13 @@ export const FlowchartTab: React.FC = () => {
 
       {prereqManagerOpen && (
         <PrerequisitesManagerModal onClose={() => setPrereqManagerOpen(false)} />
+      )}
+
+      {difficultyModalOpen && (
+        <DifficultyCalibrationModal
+          onClose={() => setDifficultyModalOpen(false)}
+          onOpenAiDifficulties={() => openAiHub('difficulties')}
+        />
       )}
     </div>
   );

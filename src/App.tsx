@@ -1,10 +1,9 @@
 import React from 'react';
-import { ScheduleBuilderTab } from './components/builder/ScheduleBuilderTab';
 import { ClassOffersTab } from './components/classes/ClassOffersTab';
 import { FlowchartTab } from './components/flowchart/FlowchartTab';
 import { Header } from './components/layout/Header';
 import { ToastContainer } from './components/layout/ToastContainer';
-import { SimulatorTab } from './components/simulator/SimulatorTab';
+import { PlannerWorkspaceTab } from './components/planner/PlannerWorkspaceTab';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 
 const MainShell: React.FC = () => {
@@ -16,9 +15,8 @@ const MainShell: React.FC = () => {
 
       <main className="max-w-[1680px] mx-auto px-3 sm:px-6 py-5">
         {activeTab === 'flowchart' && <FlowchartTab />}
+        {activeTab === 'planner' && <PlannerWorkspaceTab />}
         {activeTab === 'classes' && <ClassOffersTab />}
-        {activeTab === 'simulator' && <SimulatorTab />}
-        {activeTab === 'builder' && <ScheduleBuilderTab />}
       </main>
 
       <ToastContainer />

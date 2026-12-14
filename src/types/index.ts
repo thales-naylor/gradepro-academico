@@ -139,4 +139,4 @@ export interface UserProfileBackupFile {
   profile: UserProfileData;
 }
 
-export type ActiveTab = 'flowchart' | 'classes' | 'simulator' | 'builder';
+export type ActiveTab = 'flowchart' | 'planner' | 'classes';

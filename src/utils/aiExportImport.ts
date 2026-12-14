@@ -530,3 +530,189 @@ export function parseBatchCatalogImport(rawInput: string): BatchCatalogImportRes
     },
   };
 }
+
+/**
+ * Generates a compact prompt asking an AI (AGY / Gemini) to estimate or calibrate
+ * 0.5–5.0 ★ difficulties for all courses (and optionally per-professor class offers).
+ */
+export function generateDifficultyCalibrationPrompt(
+  state: AppState,
+  catalog?: CourseCatalog
+): string {
+  const courseTitle = catalog ? `${catalog.name} (${catalog.institution})` : 'Curso Personalizado';
+  const sorted = [...state.courses].sort(
+    (a, b) => a.recommendedPeriod - b.recommendedPeriod || a.code.localeCompare(b.code)
+  );
+  const offersWithProf = state.classOffers.filter((o) => o.active && o.professor);
+
+  const lines: string[] = [
+    `# Calibração de Dificuldade (0.5 a 5.0 ★) — ${courseTitle}`,
+    '',
+    `Avalie a dificuldade realista de cada disciplina abaixo usando valores de **0.5 a 5.0 em passos de 0.5** (ex.: 1.5, 2.0, 3.5, 4.5, 5.0), considerando carga de estudo, reprovação típica e complexidade técnica.`,
+    '',
+    `## Disciplinas`,
+    ...sorted.map(
+      (c) =>
+        `- \`${c.code}\` — ${c.name} (${c.recommendedPeriod}º per., ${c.credits.total} cr, atual: ${formatDifficultyValue(c.difficulty)}★)`
+    ),
+  ];
+
+  if (offersWithProf.length > 0) {
+    lines.push('');
+    lines.push(`## Turmas com Professor (opcional: sobrescrever dificuldade específica)`);
+    for (const o of offersWithProf) {
+      lines.push(
+        `- \`${o.id}\` (${o.courseCode} · ${o.name} · Prof. ${o.professor})`
+      );
+    }
+  }
+
+  lines.push('');
+  lines.push(`Retorne ao final um bloco \`json\` exatamente neste formato para importar no GradePro:`);
+  lines.push('```json');
+  lines.push(
+    JSON.stringify(
+      {
+        format: 'gradepro-difficulties',
+        difficulties: {
+          [sorted[0]?.code ?? 'CODIGO1']: 3.5,
+          [sorted[1]?.code ?? 'CODIGO2']: 4.5,
+        },
+        offerDifficulties:
+          offersWithProf.length > 0
+            ? { [offersWithProf[0].id]: 4.0 }
+            : {},
+      },
+      null,
+      2
+    )
+  );
+  lines.push('```');
+
+  return lines.join('\n');
+}
+
+export type DifficultiesImportResult =
+  | {
+      ok: true;
+      courseDifficulties: Record<string, number>;
+      offerDifficulties: Record<string, number>;
+      warnings: string[];
+    }
+  | { ok: false; error: string };
+
+/**
+ * Parses a JSON of course and/or class-offer difficulties (0.5–5.0 in 0.5 steps).
+ * Accepts:
+ * - { format: "gradepro-difficulties", difficulties: { CODE: 4.5 }, offerDifficulties?: { offerId: 3.5 } }
+ * - Flat object { CODE: 4.5, ... }
+ * - Array [{ code: "CODE", difficulty: 4.5 }, ...]
+ */
+export function parseDifficultiesImport(
+  rawInput: string,
+  state: AppState
+): DifficultiesImportResult {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stripMarkdownFences(rawInput));
+  } catch {
+    return {
+      ok: false,
+      error: 'JSON inválido. Cole o bloco JSON de dificuldades gerado pela IA.',
+    };
+  }
+
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, error: 'Estrutura JSON inválida.' };
+  }
+
+  const validCourseCodes = new Set(state.courses.map((c) => c.code.toUpperCase()));
+  const validOfferIds = new Set(state.classOffers.map((o) => o.id));
+  const courseDifficulties: Record<string, number> = {};
+  const offerDifficulties: Record<string, number> = {};
+  const warnings: string[] = [];
+
+  const applyCourseEntry = (rawCode: string, rawVal: unknown) => {
+    const code = rawCode.trim().toUpperCase();
+    const num = typeof rawVal === 'number' ? rawVal : Number(rawVal);
+    if (!Number.isFinite(num)) {
+      warnings.push(`Valor inválido ignorado para ${code}.`);
+      return;
+    }
+    if (!validCourseCodes.has(code)) {
+      warnings.push(`Disciplina não encontrada no curso atual: ${code}`);
+      return;
+    }
+    courseDifficulties[code] = clampDifficulty(num);
+  };
+
+  if (Array.isArray(parsed)) {
+    for (const item of parsed) {
+      if (!item || typeof item !== 'object') continue;
+      const o = item as Record<string, unknown>;
+      const code = String(o.code ?? o.courseCode ?? '');
+      if (code) applyCourseEntry(code, o.difficulty);
+    }
+  } else {
+    const obj = parsed as Record<string, unknown>;
+    const diffSource =
+      obj.difficulties && typeof obj.difficulties === 'object' && !Array.isArray(obj.difficulties)
+        ? (obj.difficulties as Record<string, unknown>)
+        : obj.courseDifficulties &&
+            typeof obj.courseDifficulties === 'object' &&
+            !Array.isArray(obj.courseDifficulties)
+          ? (obj.courseDifficulties as Record<string, unknown>)
+          : null;
+
+    if (diffSource) {
+      for (const [k, v] of Object.entries(diffSource)) {
+        applyCourseEntry(k, v);
+      }
+    } else if (!obj.offerDifficulties) {
+      // Treat top-level keys as flat { CODE: rating }
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === 'format') continue;
+        applyCourseEntry(k, v);
+      }
+    }
+
+    const offerSource =
+      obj.offerDifficulties &&
+      typeof obj.offerDifficulties === 'object' &&
+      !Array.isArray(obj.offerDifficulties)
+        ? (obj.offerDifficulties as Record<string, unknown>)
+        : null;
+
+    if (offerSource) {
+      for (const [offerId, rawVal] of Object.entries(offerSource)) {
+        const num = typeof rawVal === 'number' ? rawVal : Number(rawVal);
+        if (!Number.isFinite(num)) {
+          warnings.push(`Valor inválido ignorado para turma ${offerId}.`);
+          continue;
+        }
+        if (!validOfferIds.has(offerId)) {
+          warnings.push(`Turma não encontrada: ${offerId}`);
+          continue;
+        }
+        offerDifficulties[offerId] = clampDifficulty(num);
+      }
+    }
+  }
+
+  const totalCount =
+    Object.keys(courseDifficulties).length + Object.keys(offerDifficulties).length;
+  if (totalCount === 0) {
+    return {
+      ok: false,
+      error:
+        'Nenhuma dificuldade correspondente às disciplinas/turmas deste curso foi encontrada no JSON.',
+    };
+  }
+
+  return {
+    ok: true,
+    courseDifficulties,
+    offerDifficulties,
+    warnings,
+  };
+}

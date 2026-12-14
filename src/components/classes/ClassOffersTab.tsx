@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   Clock,
   Pencil,
   Plus,
@@ -20,6 +21,8 @@ import { ClassOfferFormModal } from './ClassOfferFormModal';
 export const ClassOffersTab: React.FC = () => {
   const {
     state,
+    activeCatalog,
+    setActiveTab,
     focusedCourseForClasses,
     setFocusedCourseForClasses,
     setCourseDifficulty,
@@ -77,7 +80,29 @@ export const ClassOffersTab: React.FC = () => {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div className="space-y-4">
+      {/* Catalog Configuration Banner */}
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs">
+          <Clock className="w-4 h-4 text-indigo-500 shrink-0" />
+          <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+            Catálogo de Horários & Turmas — {activeCatalog.shortName}
+          </span>
+          <span className="text-zinc-500 dark:text-zinc-400 hidden sm:inline">
+            (configuração geral das ofertas do curso usadas no Planejador e Otimizador)
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setActiveTab('planner')}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Voltar ao Planejador
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Left Sidebar: Course Selector */}
       <div className="lg:col-span-4 xl:col-span-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 flex flex-col max-h-[calc(100vh-140px)]">
         <div className="p-3 border-b border-zinc-200 dark:border-zinc-800 space-y-2.5">
@@ -337,6 +362,7 @@ export const ClassOffersTab: React.FC = () => {
           onClose={() => setEditingOffer(undefined)}
         />
       )}
+    </div>
     </div>
   );
 };
