@@ -82,6 +82,44 @@ export interface GraduationOption {
   semestersCount: number;
   isMinimum: boolean;
   isJubilamento?: boolean;
+  isRecommendedFloor?: boolean;
+  isAccelerated?: boolean;
+}
+
+export const SUFFICIENT_OFFER_COVERAGE = 0.7;
+
+export interface CourseDataCoverage {
+  pendingCount: number;
+  pendingWithOffersCount: number;
+  offerCoverageRatio: number;
+  hasSufficientOffers: boolean;
+  hasPrerequisites: boolean;
+}
+
+export interface PhysicalLimits {
+  effectiveCreditCap: number;
+  isAutoCalibratedCredits: boolean;
+  physicalMaxCourses: number;
+  effectiveWeeklyHoursCap: number | null;
+  avgCreditsPerPeriod: number;
+  maxRecommendedPeriodCredits: number;
+  maxRecommendedPeriodCourses: number;
+}
+
+export interface GraduationTargetPlan {
+  coverage: CourseDataCoverage;
+  physicalLimits: PhysicalLimits;
+  recommendedSemesters: number;
+  recommendedTermCode: string | null;
+  theoreticalMinSemesters: number;
+  realMinSemesters: number;
+  normalFloorSemesters: number;
+  normalFloorTermCode: string | null;
+  isDelayedBeyondRecommended: boolean;
+  canAccelerate: boolean;
+  accelerationBlockedReason: 'low_offers' | 'not_feasible' | null;
+  normalOptions: GraduationOption[];
+  acceleratedOptions: GraduationOption[];
 }
 
 /**
@@ -132,34 +170,196 @@ export function getDefaultAutoBalanceConfig(settings: AppSettings): AutoBalanceC
     workloadCurve: saved.workloadCurve ?? 'balanced',
     targetGraduationTerm:
       saved.targetGraduationTerm === undefined ? null : saved.targetGraduationTerm,
+    maxWeeklyHours: saved.maxWeeklyHours === undefined ? 40 : saved.maxWeeklyHours,
+    allowAcceleratedGraduation: saved.allowAcceleratedGraduation ?? false,
+  };
+}
+
+function advanceTermBy(currentSemesterLabel: string, steps: number): string {
+  let term = nextTermCode(currentSemesterLabel);
+  for (let i = 1; i < steps; i++) {
+    term = nextTermCode(term);
+  }
+  return term;
+}
+
+export function computeOffersWeeklyMinutes(offers: ClassOffer[]): number {
+  let total = 0;
+  for (const off of offers) {
+    for (const sl of off.slots) {
+      total += Math.max(0, sl.endMinutes - sl.startMinutes);
+    }
+  }
+  return total;
+}
+
+/**
+ * Measures how complete the active catalog is regarding registered class offers
+ * and prerequisite definitions.
+ */
+export function computeCourseDataCoverage(
+  courses: Course[],
+  classOffers: ClassOffer[] = [],
+  requiredElectivesCount?: number
+): CourseDataCoverage {
+  const activeOfferCourses = new Set(
+    classOffers.filter((o) => o.active && o.slots.length > 0).map((o) => o.courseCode)
+  );
+  const activeCourses = resolveCoursesForBalancing(
+    courses,
+    requiredElectivesCount,
+    activeOfferCourses
+  );
+  const pending = activeCourses.filter((c) => c.status === 'pendente');
+  const pendingCount = pending.length;
+  const pendingWithOffersCount = pending.filter((c) => activeOfferCourses.has(c.code)).length;
+  const offerCoverageRatio = pendingCount > 0 ? pendingWithOffersCount / pendingCount : 0;
+  const hasSufficientOffers =
+    pendingCount > 0 && offerCoverageRatio >= SUFFICIENT_OFFER_COVERAGE;
+  const hasPrerequisites = activeCourses.some((c) => c.prerequisites.length > 0);
+
+  return {
+    pendingCount,
+    pendingWithOffersCount,
+    offerCoverageRatio,
+    hasSufficientOffers,
+    hasPrerequisites,
   };
 }
 
 /**
- * Computes the theoretical minimum number of future semesters needed to finish all
- * pending courses, based strictly on pending prerequisite chains and the institutional credit cap.
+ * Computes auto-calibrated physical ceilings so universities without an institutional
+ * credit limit (maxCreditsLimit === 0, e.g. UFF or PUC-Rio) still get realistic semester bounds.
+ */
+export function computePhysicalLimits(
+  courses: Course[],
+  maxCreditsPerSemester: number,
+  maxCoursesPerSemester = 6,
+  maxWeeklyHours: number | null = 40,
+  requiredElectivesCount?: number
+): PhysicalLimits {
+  const activeCourses = resolveCoursesForBalancing(courses, requiredElectivesCount);
+  const byPeriod = new Map<number, { credits: number; count: number }>();
+  let totalActiveCredits = 0;
+
+  for (const c of activeCourses) {
+    const period = Math.max(1, c.recommendedPeriod || 1);
+    const cur = byPeriod.get(period) ?? { credits: 0, count: 0 };
+    cur.credits += c.credits.total;
+    cur.count += 1;
+    byPeriod.set(period, cur);
+    totalActiveCredits += c.credits.total;
+  }
+
+  let maxRecommendedPeriodCredits = 0;
+  let maxRecommendedPeriodCourses = 0;
+  for (const val of byPeriod.values()) {
+    if (val.credits > maxRecommendedPeriodCredits) maxRecommendedPeriodCredits = val.credits;
+    if (val.count > maxRecommendedPeriodCourses) maxRecommendedPeriodCourses = val.count;
+  }
+
+  if (maxRecommendedPeriodCredits <= 0) maxRecommendedPeriodCredits = 24;
+  if (maxRecommendedPeriodCourses <= 0) maxRecommendedPeriodCourses = 6;
+
+  const distinctPeriods = Math.max(1, byPeriod.size);
+  const avgCreditsPerPeriod = Math.max(4, totalActiveCredits / distinctPeriods);
+  const isAutoCalibratedCredits = !maxCreditsPerSemester || maxCreditsPerSemester <= 0;
+  const effectiveCreditCap = !isAutoCalibratedCredits
+    ? Math.max(4, maxCreditsPerSemester)
+    : Math.max(Math.ceil(maxRecommendedPeriodCredits + 4), 32);
+  const physicalMaxCourses = Math.max(
+    maxCoursesPerSemester,
+    maxRecommendedPeriodCourses + 1,
+    8
+  );
+  const effectiveWeeklyHoursCap =
+    maxWeeklyHours === null || maxWeeklyHours === 0
+      ? null
+      : Math.max(12, maxWeeklyHours);
+
+  return {
+    effectiveCreditCap,
+    isAutoCalibratedCredits,
+    physicalMaxCourses,
+    effectiveWeeklyHoursCap,
+    avgCreditsPerPeriod,
+    maxRecommendedPeriodCredits,
+    maxRecommendedPeriodCourses,
+  };
+}
+
+/**
+ * Computes the effective recommended number of future semesters (Subvariação A):
+ * uses the minimum between remaining curriculum periods and Math.ceil(pendingCredits / avgCreditsPerPeriod),
+ * so students who already completed courses ahead of schedule aren't forced into unnecessary semesters.
+ */
+export function computeRecommendedFutureSemesters(
+  courses: Course[],
+  settings: AppSettings,
+  catalogTotalPeriods = 10
+): number {
+  const activeCourses = resolveCoursesForBalancing(courses, settings.requiredElectivesCount);
+  const pending = activeCourses.filter((c) => c.status === 'pendente');
+  if (pending.length === 0) return 0;
+
+  const limits = computePhysicalLimits(
+    activeCourses,
+    settings.maxCreditsLimit ?? 32,
+    settings.autoBalanceConfig?.maxCoursesPerSemester ?? 6,
+    settings.autoBalanceConfig?.maxWeeklyHours ?? 40,
+    settings.requiredElectivesCount
+  );
+
+  const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
+  const remainingByPeriod = Math.max(1, (catalogTotalPeriods || 10) - settings.currentPeriod);
+  const byPendingCredits =
+    totalPendingCredits > 0
+      ? Math.max(1, Math.ceil(totalPendingCredits / limits.avgCreditsPerPeriod))
+      : 1;
+
+  return Math.max(1, Math.min(remainingByPeriod, byPendingCredits));
+}
+
+/**
+ * Computes the minimum number of future semesters needed to finish all pending courses
+ * based on pending prerequisite chains, effective (institutional or auto-calibrated physical)
+ * credit cap, and course-count physical ceiling.
  */
 export function computeMinFutureSemesters(
   courses: Course[],
   maxCreditsPerSemester = 32,
-  requiredElectivesCount?: number
+  requiredElectivesCount?: number,
+  options?: {
+    maxCoursesPerSemester?: number;
+    respectUserCourseCap?: boolean;
+  }
 ): number {
   const activeCourses = resolveCoursesForBalancing(courses, requiredElectivesCount);
   const pending = activeCourses.filter((c) => c.status === 'pendente');
   if (pending.length === 0) return 0;
 
+  const userCourseCap = options?.maxCoursesPerSemester ?? 6;
+  const limits = computePhysicalLimits(
+    activeCourses,
+    maxCreditsPerSemester,
+    userCourseCap,
+    40,
+    requiredElectivesCount
+  );
+
   const pendingOnlyCrit = computeCriticalPath(pending);
   const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
-  const minByCredits =
-    maxCreditsPerSemester > 0
-      ? Math.ceil(totalPendingCredits / Math.max(8, maxCreditsPerSemester))
-      : 1;
+  const minByCredits = Math.ceil(totalPendingCredits / Math.max(8, limits.effectiveCreditCap));
+  const courseCap = options?.respectUserCourseCap
+    ? Math.max(1, userCourseCap)
+    : limits.physicalMaxCourses;
+  const minByCourses = Math.ceil(pending.length / Math.max(1, courseCap));
 
-  return Math.max(pendingOnlyCrit.length, minByCredits, 1);
+  return Math.max(pendingOnlyCrit.length, minByCredits, minByCourses, 1);
 }
 
 /**
- * Builds selectable maximum graduation terms starting from the minimum feasible term
+ * Builds selectable graduation deadlines starting from the minimum feasible term
  * up to the jubilamento ceiling (default 2 * catalogTotalPeriods).
  */
 export function getAvailableGraduationTargets(
@@ -173,7 +373,8 @@ export function getAvailableGraduationTargets(
   const minSems = computeMinFutureSemesters(
     courses,
     cap,
-    settings.requiredElectivesCount
+    settings.requiredElectivesCount,
+    { maxCoursesPerSemester: settings.autoBalanceConfig?.maxCoursesPerSemester }
   );
   if (minSems <= 0) return [];
 
@@ -228,7 +429,8 @@ export function findConflictFreeAssignment(
   difficultyByCourse: Map<string, number>,
   dayCondensationBias: DayCondensationBias = 'moderate',
   blockedSlots: BlockedSlot[] = [],
-  fixedOffersByCourse?: Map<string, ClassOffer>
+  fixedOffersByCourse?: Map<string, ClassOffer>,
+  maxWeeklyMinutes = Number.POSITIVE_INFINITY
 ): Map<string, ClassOffer> | null {
   const getCandidatesFor = (code: string): ClassOffer[] => {
     const fixed = fixedOffersByCourse?.get(code);
@@ -245,12 +447,14 @@ export function findConflictFreeAssignment(
   const dayWeight =
     dayCondensationBias === 'strong' ? 650 : dayCondensationBias === 'moderate' ? 220 : 20;
   const gapWeight = dayCondensationBias === 'strong' ? 0.5 : 0.15;
+  const enforceWeeklyCap = Number.isFinite(maxWeeklyMinutes) && withOffers.length > 1;
 
   let bestAssignment: ClassOffer[] | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
   let states = 0;
   const maxStates = 2500;
   const current: ClassOffer[] = [];
+  let weeklyMinutes = 0;
 
   function backtrack(idx: number) {
     if (states >= maxStates) return;
@@ -277,6 +481,10 @@ export function findConflictFreeAssignment(
       if (!isFixed && blockedSlots.length > 0 && offerConflictsWithBlocked(offer, blockedSlots)) {
         continue;
       }
+      const offerMinutes = computeOffersWeeklyMinutes([offer]);
+      if (!isFixed && enforceWeeklyCap && weeklyMinutes + offerMinutes > maxWeeklyMinutes) {
+        continue;
+      }
       let clashes = false;
       for (const picked of current) {
         if (offersConflict(offer, picked)) {
@@ -287,7 +495,9 @@ export function findConflictFreeAssignment(
       if (clashes) continue;
 
       current.push(offer);
+      weeklyMinutes += offerMinutes;
       backtrack(idx + 1);
+      weeklyMinutes -= offerMinutes;
       current.pop();
 
       if (states >= maxStates && bestAssignment !== null) return;
@@ -339,10 +549,21 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
   } = params;
 
   const pending = courses.filter((c) => c.status === 'pendente');
-  const maxCredits =
-    config.maxCreditsPerSemester > 0 ? Math.max(4, config.maxCreditsPerSemester) : Number.POSITIVE_INFINITY;
+  const physicalLimits = computePhysicalLimits(
+    courses,
+    config.maxCreditsPerSemester,
+    config.maxCoursesPerSemester,
+    config.maxWeeklyHours === undefined ? 40 : config.maxWeeklyHours,
+    settings.requiredElectivesCount
+  );
+  const maxCredits = physicalLimits.effectiveCreditCap;
   const maxCourses = Math.max(1, config.maxCoursesPerSemester);
+  const maxWeeklyMinutes =
+    physicalLimits.effectiveWeeklyHoursCap != null
+      ? physicalLimits.effectiveWeeklyHoursCap * 60
+      : Number.POSITIVE_INFINITY;
   const respectSchedules = classOffers.length > 0;
+  const hasPrerequisites = courses.some((c) => c.prerequisites.length > 0);
   const firstTerm = nextTermCode(settings.currentSemesterLabel);
 
   if (pending.length === 0) {
@@ -470,7 +691,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
       : Math.max(10, Math.round((totalPendingDiff / estimatedSemesters) * 2) / 2);
 
   const periodOrderWeight =
-    config.respectRecommendedOrder === 'high'
+    config.respectRecommendedOrder === 'high' ||
+    (!hasPrerequisites && config.respectRecommendedOrder === 'medium')
       ? 14
       : config.respectRecommendedOrder === 'medium'
         ? 4
@@ -718,7 +940,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
         difficultyByCourse,
         config.dayCondensationBias,
         termBlocked,
-        fixedOffersByCourse
+        fixedOffersByCourse,
+        maxWeeklyMinutes
       );
       if (solvedPinned) {
         currentAssignments = solvedPinned;
@@ -759,7 +982,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
           difficultyByCourse,
           config.dayCondensationBias,
           termBlocked,
-          fixedOffersByCourse
+          fixedOffersByCourse,
+          maxWeeklyMinutes
         );
         if (!solved) return false;
         nextAssignments = solved;
@@ -927,7 +1151,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
               difficultyByCourse,
               config.dayCondensationBias,
               [],
-              fixedOffersByCourse
+              fixedOffersByCourse,
+              maxWeeklyMinutes
             );
             if (solvedNoBlocks) {
               for (const item of bundle) {
@@ -1012,11 +1237,201 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
   };
 }
 
+function countNonEmptySemesters(s: Scenario): number {
+  let last = 0;
+  s.semesters.forEach((sem, i) => {
+    if (sem.selectedCourses.length > 0) last = i + 1;
+  });
+  return last;
+}
+
+/**
+ * Computes the complete graduation deadline plan:
+ * - Course offer & prerequisite coverage
+ * - Auto-calibrated physical limits (credits, max courses, weekly hours)
+ * - Effective recommended deadline (Subvariação A) & normal floor (never below recommended unless delayed)
+ * - Real schedule-aware minimum when offer coverage >= 70%
+ * - Risk-gated acceleration options (blocked when offers < 70% or when not feasible)
+ */
+export function getGraduationTargetPlan(
+  courses: Course[],
+  settings: AppSettings,
+  options?: {
+    classOffers?: ClassOffer[];
+    catalogTotalPeriods?: number;
+    config?: Partial<AutoBalanceConfig>;
+    baseScenario?: Scenario;
+    scopeMode?: AutoBalanceScopeMode;
+    startFromSemesterIndex?: number;
+    selectedSemesterIds?: string[];
+  }
+): GraduationTargetPlan {
+  const baseConfig = getDefaultAutoBalanceConfig(settings);
+  const config: AutoBalanceConfig = {
+    ...baseConfig,
+    ...(options?.config ?? {}),
+    respectSchedules: true,
+  };
+  const classOffers = options?.classOffers ?? [];
+  const catalogTotalPeriods = options?.catalogTotalPeriods ?? 10;
+
+  const activeOfferCourseSet = new Set(
+    classOffers.filter((o) => o.active && o.slots.length > 0).map((o) => o.courseCode)
+  );
+  const effectiveCourses = resolveCoursesForBalancing(
+    courses,
+    settings.requiredElectivesCount,
+    activeOfferCourseSet
+  );
+
+  const coverage = computeCourseDataCoverage(
+    effectiveCourses,
+    classOffers,
+    settings.requiredElectivesCount
+  );
+  const physicalLimits = computePhysicalLimits(
+    effectiveCourses,
+    config.maxCreditsPerSemester,
+    config.maxCoursesPerSemester,
+    config.maxWeeklyHours === undefined ? 40 : config.maxWeeklyHours,
+    settings.requiredElectivesCount
+  );
+
+  const recommendedSemesters = computeRecommendedFutureSemesters(
+    effectiveCourses,
+    { ...settings, maxCreditsLimit: physicalLimits.effectiveCreditCap },
+    catalogTotalPeriods
+  );
+
+  const theoreticalMinSemesters = computeMinFutureSemesters(
+    effectiveCourses,
+    physicalLimits.effectiveCreditCap,
+    settings.requiredElectivesCount,
+    { maxCoursesPerSemester: config.maxCoursesPerSemester, respectUserCourseCap: false }
+  );
+
+  if (recommendedSemesters <= 0 || coverage.pendingCount === 0) {
+    return {
+      coverage,
+      physicalLimits,
+      recommendedSemesters: 0,
+      recommendedTermCode: null,
+      theoreticalMinSemesters: 0,
+      realMinSemesters: 0,
+      normalFloorSemesters: 0,
+      normalFloorTermCode: null,
+      isDelayedBeyondRecommended: false,
+      canAccelerate: false,
+      accelerationBlockedReason: null,
+      normalOptions: [],
+      acceleratedOptions: [],
+    };
+  }
+
+  let realMinSemesters = theoreticalMinSemesters;
+  if (coverage.hasSufficientOffers) {
+    const probeConfig: AutoBalanceConfig = {
+      ...config,
+      targetDifficultyPerSemester: null,
+      dayCondensationBias: 'none',
+      prioritizeCriticalPath: true,
+      maxHardCoursesPerSemester: null,
+      maxCoursesPerSemester: physicalLimits.physicalMaxCourses,
+      maxCreditsPerSemester: physicalLimits.effectiveCreditCap,
+      avoidPairs: [],
+      respectSchedules: true,
+    };
+    const sim = runSingleBalancePass({
+      courses: effectiveCourses,
+      settings,
+      config: probeConfig,
+      classOffers,
+      blockedSlots: settings.blockedSlots ?? [],
+      scenarioName: 'Simulação Mínimo Real',
+      baseScenario: options?.scopeMode === 'scratch' ? undefined : options?.baseScenario,
+      scopeMode: options?.scopeMode ?? (options?.baseScenario ? 'respect_pinned' : 'scratch'),
+      startFromSemesterIndex: options?.startFromSemesterIndex,
+      selectedSemesterIds: options?.selectedSemesterIds,
+      forcedTargetSemesters: theoreticalMinSemesters,
+      ignoreDifficultyCap: true,
+    });
+    if (sim.unscheduledCodes.length === 0) {
+      realMinSemesters = Math.max(
+        theoreticalMinSemesters,
+        countNonEmptySemesters(sim.scenario)
+      );
+    } else {
+      realMinSemesters = Math.max(recommendedSemesters, theoreticalMinSemesters);
+    }
+  }
+
+  const normalFloorSemesters = Math.max(recommendedSemesters, realMinSemesters);
+  const isDelayedBeyondRecommended = normalFloorSemesters > recommendedSemesters;
+  const canAccelerate =
+    coverage.hasSufficientOffers &&
+    realMinSemesters > 0 &&
+    realMinSemesters < normalFloorSemesters;
+
+  const accelerationBlockedReason: 'low_offers' | 'not_feasible' | null = !coverage.hasSufficientOffers
+    ? 'low_offers'
+    : !canAccelerate
+      ? 'not_feasible'
+      : null;
+
+  const jub = getJubilamentoInfo(settings, catalogTotalPeriods);
+  const extraOptions = 10;
+  const maxSelectable = Math.max(
+    normalFloorSemesters,
+    Math.min(jub.remainingSemesters, normalFloorSemesters + extraOptions)
+  );
+
+  const acceleratedOptions: GraduationOption[] = [];
+  const normalOptions: GraduationOption[] = [];
+
+  let term = nextTermCode(settings.currentSemesterLabel);
+  for (let i = 1; i <= maxSelectable; i++) {
+    if (canAccelerate && i >= realMinSemesters && i < normalFloorSemesters) {
+      acceleratedOptions.push({
+        termCode: term,
+        semestersCount: i,
+        isMinimum: i === realMinSemesters,
+        isJubilamento: i === jub.remainingSemesters,
+        isAccelerated: true,
+      });
+    } else if (i >= normalFloorSemesters) {
+      normalOptions.push({
+        termCode: term,
+        semestersCount: i,
+        isMinimum: i === normalFloorSemesters && !canAccelerate,
+        isRecommendedFloor: i === normalFloorSemesters,
+        isJubilamento: i === jub.remainingSemesters,
+      });
+    }
+    term = nextTermCode(term);
+  }
+
+  return {
+    coverage,
+    physicalLimits,
+    recommendedSemesters,
+    recommendedTermCode: advanceTermBy(settings.currentSemesterLabel, recommendedSemesters),
+    theoreticalMinSemesters,
+    realMinSemesters,
+    normalFloorSemesters,
+    normalFloorTermCode: advanceTermBy(settings.currentSemesterLabel, normalFloorSemesters),
+    isDelayedBeyondRecommended,
+    canAccelerate,
+    accelerationBlockedReason,
+    normalOptions,
+    acceleratedOptions,
+  };
+}
+
 /**
  * Generates a balanced multi-semester scenario for all pending courses.
  * When `targetGraduationTerm` is set, progressively relaxes soft constraints
- * (difficulty cap, max hard courses, max courses, avoid-pairs, and finally schedule clashes
- * if unavoidable) so the requested graduation term is achieved whenever mathematically feasible.
+ * (difficulty cap, max hard courses, max courses, avoid-pairs, and blocked slots)
+ * while NEVER creating class-vs-class schedule conflicts or exceeding physical limits.
  */
 export function generateBalancedScenario(
   courses: Course[],
@@ -1050,6 +1465,10 @@ export function generateBalancedScenario(
       options?.targetGraduationTerm !== undefined
         ? options.targetGraduationTerm
         : baseConfig.targetGraduationTerm,
+    maxWeeklyHours:
+      options?.maxWeeklyHours !== undefined ? options.maxWeeklyHours : baseConfig.maxWeeklyHours,
+    allowAcceleratedGraduation:
+      options?.allowAcceleratedGraduation ?? baseConfig.allowAcceleratedGraduation,
   };
 
   const classOffers = options?.classOffers ?? [];
@@ -1060,6 +1479,7 @@ export function generateBalancedScenario(
     options?.scopeMode ?? (baseScenario ? 'respect_pinned' : 'scratch');
   const startFromSemesterIndex = options?.startFromSemesterIndex ?? 0;
   const selectedSemesterIds = options?.selectedSemesterIds ?? [];
+  const catalogTotalPeriods = options?.catalogTotalPeriods ?? 10;
 
   // Exclude unselected catalog electives (except auto-picking up to requiredElectivesCount)
   // and deduplicate generic elective slots when real electives were already chosen.
@@ -1072,13 +1492,43 @@ export function generateBalancedScenario(
     activeOfferCourseSet
   );
 
-  const jubInfo = getJubilamentoInfo(settings, options?.catalogTotalPeriods ?? 10);
+  const coverage = computeCourseDataCoverage(
+    effectiveCourses,
+    classOffers,
+    settings.requiredElectivesCount
+  );
+  const physicalLimits = computePhysicalLimits(
+    effectiveCourses,
+    config.maxCreditsPerSemester,
+    config.maxCoursesPerSemester,
+    config.maxWeeklyHours === undefined ? 40 : config.maxWeeklyHours,
+    settings.requiredElectivesCount
+  );
+
+  const recommendedSemesters = computeRecommendedFutureSemesters(
+    effectiveCourses,
+    { ...settings, maxCreditsLimit: physicalLimits.effectiveCreditCap },
+    catalogTotalPeriods
+  );
+  const minPhysicalSemesters = Math.max(
+    1,
+    computeMinFutureSemesters(
+      effectiveCourses,
+      physicalLimits.effectiveCreditCap,
+      settings.requiredElectivesCount,
+      { maxCoursesPerSemester: config.maxCoursesPerSemester }
+    )
+  );
+
+  const jubInfo = getJubilamentoInfo(settings, catalogTotalPeriods);
   const requestedMaxSemesters =
-    config.targetGraduationTerm === 'minimum'
-      ? Math.max(1, computeMinFutureSemesters(effectiveCourses, config.maxCreditsPerSemester))
-      : config.targetGraduationTerm
-        ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
-        : null;
+    config.targetGraduationTerm === 'recommended'
+      ? Math.max(recommendedSemesters, minPhysicalSemesters)
+      : config.targetGraduationTerm === 'minimum'
+        ? minPhysicalSemesters
+        : config.targetGraduationTerm
+          ? countSemestersUntilTerm(settings.currentSemesterLabel, config.targetGraduationTerm)
+          : null;
 
   // Target graduation acts STRICTLY as an UPPER BOUND (maximum desired deadline),
   // also bounded by the jubilamento ceiling. If respecting all user rules naturally
@@ -1087,14 +1537,6 @@ export function generateBalancedScenario(
     requestedMaxSemesters != null
       ? Math.min(requestedMaxSemesters, jubInfo.remainingSemesters)
       : jubInfo.remainingSemesters;
-
-  const countNonEmptySemesters = (s: Scenario): number => {
-    let last = 0;
-    s.semesters.forEach((sem, i) => {
-      if (sem.selectedCourses.length > 0) last = i + 1;
-    });
-    return last;
-  };
 
   // Attempt 0: Strict user preferences, NEVER artificially stretched to a later deadline!
   const firstRun = runSingleBalancePass({
@@ -1124,6 +1566,12 @@ export function generateBalancedScenario(
     };
   }
 
+  // When offers are missing (< 70%), cap relaxed courses/semester near the user's limit
+  // so missing schedules never cause unreal 10+ course dumps.
+  const relaxedMaxCourses = coverage.hasSufficientOffers
+    ? Math.min(physicalLimits.physicalMaxCourses, Math.max(config.maxCoursesPerSemester + 2, 8))
+    : Math.min(physicalLimits.physicalMaxCourses, config.maxCoursesPerSemester + 1);
+
   // Only reached when strict rules exceed the chosen maximum deadline (or jubilamento):
   // progressively relax soft rules (difficulty cap, max hard courses, max courses, avoid-pairs,
   // personal blocked slots) — NEVER class-vs-class schedule conflicts!
@@ -1148,7 +1596,7 @@ export function generateBalancedScenario(
         dayCondensationBias: 'none',
         prioritizeCriticalPath: true,
         maxHardCoursesPerSemester: null,
-        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+        maxCoursesPerSemester: relaxedMaxCourses,
       },
       ignoreDifficultyCap: true,
     },
@@ -1159,7 +1607,7 @@ export function generateBalancedScenario(
         dayCondensationBias: 'none',
         prioritizeCriticalPath: true,
         maxHardCoursesPerSemester: null,
-        maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+        maxCoursesPerSemester: relaxedMaxCourses,
         avoidPairs: [],
       },
       ignoreDifficultyCap: true,
@@ -1173,7 +1621,7 @@ export function generateBalancedScenario(
               dayCondensationBias: 'none' as DayCondensationBias,
               prioritizeCriticalPath: true,
               maxHardCoursesPerSemester: null,
-              maxCoursesPerSemester: Math.max(config.maxCoursesPerSemester + 3, 10),
+              maxCoursesPerSemester: relaxedMaxCourses,
               avoidPairs: [] as [string, string][],
               respectBlockedSlots: false,
             },
@@ -1244,21 +1692,33 @@ export function generateBalancedScenario(
 
 /**
  * Evaluates whether the user's current planned/locked semesters delay graduation
- * compared to the theoretical minimum (based on prerequisites + institutional credit cap).
- * Even if the user has only filled 1–2 upcoming semesters, this simulates finishing the rest
- * as fast as possible to immediately warn if their near-term plan adds +1 or more semesters.
+ * compared to the feasible floor (based on prerequisites, effective credit cap, and physical limits).
  */
 export function evaluatePlanGraduationImpact(
   courses: Course[],
   scenario: Scenario,
-  settings: AppSettings
+  settings: AppSettings,
+  catalogTotalPeriods = 10,
+  classOffers: ClassOffer[] = []
 ): PlanGraduationImpact {
+  const activeOfferCourseSet = new Set(
+    classOffers.filter((o) => o.active && o.slots.length > 0).map((o) => o.courseCode)
+  );
   const effectiveCourses = resolveCoursesForBalancing(
     courses,
-    settings.requiredElectivesCount
+    settings.requiredElectivesCount,
+    activeOfferCourseSet
   );
   const pending = effectiveCourses.filter((c) => c.status === 'pendente');
-  const maxCap = settings.maxCreditsLimit ?? 32;
+  const rawMaxCap = settings.maxCreditsLimit ?? 32;
+  const physicalLimits = computePhysicalLimits(
+    effectiveCourses,
+    rawMaxCap,
+    settings.autoBalanceConfig?.maxCoursesPerSemester ?? 6,
+    settings.autoBalanceConfig?.maxWeeklyHours ?? 40,
+    settings.requiredElectivesCount
+  );
+  const effectiveCap = physicalLimits.effectiveCreditCap;
 
   if (pending.length === 0) {
     return {
@@ -1274,13 +1734,10 @@ export function evaluatePlanGraduationImpact(
 
   const minimumSemesters = computeMinFutureSemesters(
     effectiveCourses,
-    maxCap,
+    effectiveCap,
     settings.requiredElectivesCount
   );
-  let minTerm = nextTermCode(settings.currentSemesterLabel);
-  for (let i = 1; i < minimumSemesters; i++) {
-    minTerm = nextTermCode(minTerm);
-  }
+  const minTerm = advanceTermBy(settings.currentSemesterLabel, minimumSemesters);
 
   // Count how many pending courses are already placed in scenario
   const scheduledSet = new Set<string>();
@@ -1322,8 +1779,9 @@ export function evaluatePlanGraduationImpact(
     baseScenario: trimmedBase,
     scopeMode: 'from_semester',
     startFromSemesterIndex: lastNonEmptyIdx + 1,
-    maxCreditsPerSemester: maxCap,
-    maxCoursesPerSemester: 12,
+    catalogTotalPeriods,
+    maxCreditsPerSemester: effectiveCap,
+    maxCoursesPerSemester: physicalLimits.physicalMaxCourses,
     targetDifficultyPerSemester: 999,
     maxHardCoursesPerSemester: null,
     avoidPairs: [],

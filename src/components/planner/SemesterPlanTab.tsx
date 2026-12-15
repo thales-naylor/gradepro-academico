@@ -43,6 +43,7 @@ import {
   getEffectiveBlockedSlotsForTerm,
 } from '../../utils/scheduleSolver';
 import {
+  computeCourseDataCoverage,
   evaluatePlanGraduationImpact,
   getJubilamentoInfo,
 } from '../../utils/semesterBalancer';
@@ -125,6 +126,8 @@ export const SemesterPlanTab: React.FC = () => {
     jumpToSemesterBuilder,
     openTutorial,
     updateSettings,
+    setActiveTab,
+    openAiHub,
     pushToast,
   } = useAppState();
 
@@ -137,6 +140,7 @@ export const SemesterPlanTab: React.FC = () => {
   });
   const [autoBalanceOpen, setAutoBalanceOpen] = useState(false);
   const [blockedModalOpen, setBlockedModalOpen] = useState(false);
+  const [coverageBannerDismissed, setCoverageBannerDismissed] = useState(false);
   const [tutorialStepIdx, setTutorialStepIdx] = useState<number>(0);
 
   const toggleMobileSemesterExpanded = (semId: string) => {
@@ -190,9 +194,26 @@ export const SemesterPlanTab: React.FC = () => {
     [state.courses, activeScenario, state.settings]
   );
 
+  const dataCoverage = useMemo(
+    () =>
+      computeCourseDataCoverage(
+        state.courses,
+        state.classOffers,
+        state.settings.requiredElectivesCount
+      ),
+    [state.courses, state.classOffers, state.settings.requiredElectivesCount]
+  );
+
   const graduationImpact = useMemo(
-    () => evaluatePlanGraduationImpact(state.courses, activeScenario, state.settings),
-    [state.courses, activeScenario, state.settings]
+    () =>
+      evaluatePlanGraduationImpact(
+        state.courses,
+        activeScenario,
+        state.settings,
+        activeCatalog.totalPeriods,
+        state.classOffers
+      ),
+    [state.courses, activeScenario, state.settings, activeCatalog.totalPeriods, state.classOffers]
   );
 
   const jubInfo = useMemo(
@@ -463,6 +484,51 @@ export const SemesterPlanTab: React.FC = () => {
           Pintar horários proibidos
         </button>
       </div>
+
+      {/* 3.5 PROMINENT LOW OFFER COVERAGE WARNING BANNER */}
+      {!coverageBannerDismissed &&
+        dataCoverage.pendingCount > 0 &&
+        !dataCoverage.hasSufficientOffers && (
+          <div className="rounded-xl border border-amber-500/45 bg-amber-500/10 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-start gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="text-xs text-amber-900 dark:text-amber-200 leading-snug">
+                <span className="font-semibold">
+                  {dataCoverage.pendingWithOffersCount === 0
+                    ? `Curso sem turmas cadastradas (0 de ${dataCoverage.pendingCount} pendentes).`
+                    : `Cobertura parcial de turmas: ${dataCoverage.pendingWithOffersCount} de ${dataCoverage.pendingCount} pendentes (${Math.round(dataCoverage.offerCoverageRatio * 100)}%).`}
+                </span>{' '}
+                <span className="text-[11px] opacity-90">
+                  O planejador estima os semestres pela grade, pré-requisitos e limite físico, mas só consegue validar <strong>choques reais de horário</strong> e liberar o <strong>adiantamento de formatura</strong> após cadastrar as turmas.
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab('classes')}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+              >
+                Cadastrar turmas
+              </button>
+              <button
+                type="button"
+                onClick={() => openAiHub('batch_import')}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-amber-600/40 text-amber-900 dark:text-amber-200 hover:bg-amber-500/15 cursor-pointer"
+              >
+                Importar via IA
+              </button>
+              <button
+                type="button"
+                onClick={() => setCoverageBannerDismissed(true)}
+                title="Ocultar aviso nesta sessão"
+                className="p-1 rounded-lg text-amber-700/70 dark:text-amber-300/70 hover:bg-amber-500/15 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
       {/* 4. MAIN ACTION BAR: Graduation Impact + Auto-Balance + View Switcher */}
       <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">

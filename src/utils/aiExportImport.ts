@@ -130,11 +130,17 @@ export function generateAiDossierMarkdown(
   );
   if (balanceCfg.targetGraduationTerm) {
     const targetLabel =
-      balanceCfg.targetGraduationTerm === 'minimum'
-        ? 'o mínimo possível de períodos'
-        : `até **${balanceCfg.targetGraduationTerm}**`;
+      balanceCfg.targetGraduationTerm === 'recommended'
+        ? 'prazo recomendado do curso (sem atrasar)'
+        : balanceCfg.targetGraduationTerm === 'minimum'
+          ? 'o mínimo possível de períodos (modo intensivo)'
+          : `até **${balanceCfg.targetGraduationTerm}**`;
+    const capText =
+      balanceCfg.maxCreditsPerSemester > 0
+        ? `teto de ${balanceCfg.maxCreditsPerSemester} cr`
+        : 'sem teto fixo de créditos';
     lines.push(
-      `- **Meta de formatura:** ${targetLabel} (se necessário para cumprir este prazo, pode flexibilizar o limite de matérias difíceis juntas ou o nº de matérias por período, respeitando pré-requisitos e o teto de ${balanceCfg.maxCreditsPerSemester} cr).`
+      `- **Meta de formatura:** ${targetLabel} (se necessário para cumprir este prazo, pode flexibilizar o limite de matérias difíceis juntas ou o nº de matérias por período, respeitando pré-requisitos e ${capText}).`
     );
   }
   lines.push('');

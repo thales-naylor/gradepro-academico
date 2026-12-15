@@ -24,9 +24,12 @@ import {
   solveSchedules,
 } from '../scheduleSolver';
 import {
+  computeMinFutureSemesters,
+  computeRecommendedFutureSemesters,
   evaluatePlanGraduationImpact,
   generateBalancedScenario,
   getAvailableGraduationTargets,
+  getGraduationTargetPlan,
   getJubilamentoInfo,
 } from '../semesterBalancer';
 import { clampDifficulty, loadAppState, saveAppState } from '../storage';
@@ -928,5 +931,146 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     expect(allScheduled).toContain('EL1');
     expect(allScheduled).not.toContain('EL2');
     expect(allScheduled).not.toContain('EL4');
+  });
+
+  it('prevents 1-semester illusions on unlimited-credit / no-prereq / 0-offer courses, supports Subvariacao A, locks acceleration without offers, and enforces weekly hours cap', () => {
+    const baseState = createDefaultState(true);
+
+    // Build an 8-period, 48-course (24 cr/period => 192 cr) curriculum with NO prereqs & NO credit cap (like PUC-Rio/UFF)
+    const noPrereqCourses = Array.from({ length: 48 }, (_, i) => {
+      const period = Math.floor(i / 6) + 1;
+      const code = `ADM${String(i + 1).padStart(3, '0')}`;
+      return {
+        id: code,
+        code,
+        name: `Disciplina ${i + 1}`,
+        recommendedPeriod: period,
+        credits: { total: 4, theory: 4, practice: 0 },
+        category: 'obrigatoria' as const,
+        prerequisites: [],
+        corequisites: [],
+        status: 'pendente' as const,
+        difficulty: 3,
+      };
+    });
+
+    const unlimitedSettings = {
+      ...baseState.settings,
+      currentPeriod: 0,
+      currentSemesterLabel: '2026.1',
+      maxCreditsLimit: 0, // unlimited (UFF / PUC-Rio)
+    };
+
+    // 1. Minimum MUST NOT be 1 semester; physical credit + course cap applies!
+    const minSems = computeMinFutureSemesters(noPrereqCourses, 0);
+    expect(minSems).toBeGreaterThanOrEqual(6);
+
+    // 2. Graduation target plan floors at recommended (8 sem) and blocks acceleration due to 0 offers
+    const plan0Offers = getGraduationTargetPlan(noPrereqCourses, unlimitedSettings, {
+      classOffers: [],
+      catalogTotalPeriods: 8,
+    });
+    expect(plan0Offers.coverage.hasSufficientOffers).toBe(false);
+    expect(plan0Offers.recommendedSemesters).toBe(8);
+    expect(plan0Offers.normalFloorSemesters).toBe(8);
+    expect(plan0Offers.canAccelerate).toBe(false);
+    expect(plan0Offers.accelerationBlockedReason).toBe('low_offers');
+
+    // Auto-balancing with target 'recommended' and no offers never dumps 10+ courses into a semester
+    const balNoOffers = generateBalancedScenario(noPrereqCourses, unlimitedSettings, {
+      catalogTotalPeriods: 8,
+      targetGraduationTerm: 'recommended',
+      maxCreditsPerSemester: 0,
+      maxCoursesPerSemester: 6,
+    });
+    expect(balNoOffers.unscheduledCodes).toHaveLength(0);
+    for (const sem of balNoOffers.scenario.semesters) {
+      expect(sem.selectedCourses.length).toBeLessThanOrEqual(7);
+    }
+
+    // 3. Subvariacao A: student in period 1 (7 remaining) who already completed 12 extra courses (18 total done => 30 pending = 120cr / 24 avg = 5 sem)
+    const aheadCourses = noPrereqCourses.map((c, idx) =>
+      idx < 18 ? { ...c, status: 'concluida' as const } : c
+    );
+    const recAhead = computeRecommendedFutureSemesters(
+      aheadCourses,
+      { ...unlimitedSettings, currentPeriod: 1 },
+      8
+    );
+    expect(recAhead).toBe(5);
+
+    // 4. Delayed student: in period 6 (only 2 curriculum periods left), but 30 courses still pending -> delayed beyond recommended
+    const recDelayedPlan = getGraduationTargetPlan(
+      aheadCourses,
+      { ...unlimitedSettings, currentPeriod: 6 },
+      { catalogTotalPeriods: 8 }
+    );
+    expect(recDelayedPlan.recommendedSemesters).toBe(2);
+    expect(recDelayedPlan.normalFloorSemesters).toBeGreaterThan(2);
+    expect(recDelayedPlan.isDelayedBeyondRecommended).toBe(true);
+
+    // 5. Offer coverage >= 70% + non-conflicting schedules unlocks acceleration AND enforces editable weekly hours cap
+    const spacedCourses = Array.from({ length: 6 }, (_, i) => ({
+      id: `HR${i + 1}`,
+      code: `HR${i + 1}`,
+      name: `Hora ${i + 1}`,
+      recommendedPeriod: Math.floor(i / 2) + 1,
+      credits: { total: 4, theory: 4, practice: 0 },
+      category: 'obrigatoria' as const,
+      prerequisites: [],
+      corequisites: [],
+      status: 'pendente' as const,
+      difficulty: 2,
+    }));
+    // Each course = 10h/week on separate non-overlapping slots (6 courses = 60h/week total)
+    const dayKeys = ['SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SAB'] as const;
+    const hourOffers: ClassOffer[] = spacedCourses.map((c, idx) => ({
+      id: `off-${c.code}`,
+      courseCode: c.code,
+      name: 'T1',
+      active: true,
+      slots: [
+        {
+          id: `sl-${c.code}`,
+          day: dayKeys[idx],
+          startMinutes: 480, // 08:00
+          endMinutes: 1080, // 18:00 (10h/week each)
+        },
+      ],
+    }));
+
+    const accelPlan = getGraduationTargetPlan(
+      spacedCourses,
+      { ...unlimitedSettings, showSaturday: true },
+      {
+        classOffers: hourOffers,
+        catalogTotalPeriods: 3,
+        config: { maxCoursesPerSemester: 6, maxWeeklyHours: 40 },
+      }
+    );
+    expect(accelPlan.coverage.hasSufficientOffers).toBe(true);
+    expect(accelPlan.recommendedSemesters).toBe(3);
+    // Physical cap of 40h/week allows max 4 courses (40h) in Sem 1 + 2 courses (20h) in Sem 2 => realMin = 2 (< 3)
+    expect(accelPlan.realMinSemesters).toBe(2);
+    expect(accelPlan.canAccelerate).toBe(true);
+
+    // Balancing with maxWeeklyHours = 40 caps each semester at <= 4 courses (40h/wk), while 60h unlocks 1 semester
+    const cap40 = generateBalancedScenario(spacedCourses, unlimitedSettings, {
+      classOffers: hourOffers,
+      maxCoursesPerSemester: 6,
+      maxWeeklyHours: 40,
+      targetGraduationTerm: 'minimum',
+    });
+    expect(cap40.scenario.semesters.length).toBeGreaterThanOrEqual(2);
+    expect(cap40.scenario.semesters[0].selectedCourses.length).toBeLessThanOrEqual(4);
+
+    const cap50OrMore = generateBalancedScenario(spacedCourses, unlimitedSettings, {
+      classOffers: hourOffers,
+      maxCoursesPerSemester: 6,
+      maxWeeklyHours: 0, // unlimited weekly hours
+      targetGraduationTerm: 'minimum',
+    });
+    expect(cap50OrMore.scenario.semesters).toHaveLength(1);
+    expect(cap50OrMore.scenario.semesters[0].selectedCourses).toHaveLength(6);
   });
 });

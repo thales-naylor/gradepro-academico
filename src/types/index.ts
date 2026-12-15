@@ -131,8 +131,12 @@ export interface AutoBalanceConfig {
   dayCondensationBias: DayCondensationBias;
   /** Distribution shape over time: uniform vs heavier early & lighter later for internships */
   workloadCurve: WorkloadCurve;
-  /** Target graduation ceiling: 'minimum' (shortest possible), a specific termCode (e.g. "2029.1"), or null (only jubilamento ceiling) */
+  /** Target graduation ceiling: 'recommended' (default), 'minimum' (intensive), a specific termCode (e.g. "2029.1"), or null (only jubilamento ceiling) */
   targetGraduationTerm: string | null;
+  /** Physical weekly class-hours cap (e.g. 40h = four 2h blocks/day); null or 0 means unlimited */
+  maxWeeklyHours?: number | null;
+  /** Unlocks accelerated deadlines shorter than recommended (only allowed when sufficient class offers exist) */
+  allowAcceleratedGraduation?: boolean;
 }
 
 export type ThemePalette = 'moderno' | 'academico' | 'pastel' | 'botanico';

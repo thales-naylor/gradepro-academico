@@ -1015,6 +1015,12 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...(options.targetGraduationTerm !== undefined
               ? { targetGraduationTerm: options.targetGraduationTerm }
               : {}),
+            ...(options.maxWeeklyHours !== undefined
+              ? { maxWeeklyHours: options.maxWeeklyHours }
+              : {}),
+            ...(options.allowAcceleratedGraduation !== undefined
+              ? { allowAcceleratedGraduation: options.allowAcceleratedGraduation }
+              : {}),
           }
         : undefined;
 

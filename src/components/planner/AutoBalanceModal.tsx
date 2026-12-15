@@ -14,7 +14,9 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Sparkles,
+  Unlock,
   X,
+  Zap,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type {
@@ -30,8 +32,8 @@ import {
 import {
   type AutoBalanceScopeMode,
   generateBalancedScenario,
-  getAvailableGraduationTargets,
   getDefaultAutoBalanceConfig,
+  getGraduationTargetPlan,
   getJubilamentoInfo,
 } from '../../utils/semesterBalancer';
 import { formatDifficultyValue } from '../../utils/storage';
@@ -47,6 +49,8 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     activeScenario,
     applyAutoBalance,
     updateSettings,
+    setActiveTab,
+    openAiHub,
     pushToast,
   } = useAppState();
 
@@ -58,7 +62,9 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       state.settings.autoBalanceConfig?.targetGraduationTerm !== undefined;
     return {
       ...base,
-      targetGraduationTerm: hasExplicitSavedTarget ? base.targetGraduationTerm : 'minimum',
+      targetGraduationTerm: hasExplicitSavedTarget ? base.targetGraduationTerm : 'recommended',
+      maxWeeklyHours: base.maxWeeklyHours === undefined ? 40 : base.maxWeeklyHours,
+      allowAcceleratedGraduation: base.allowAcceleratedGraduation ?? false,
     };
   });
   const [maxCoursePeriods, setMaxCoursePeriods] = useState<number>(
@@ -135,21 +141,49 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     [state.courses]
   );
 
-  const graduationOptions = useMemo(
+  const gradPlan = useMemo(
     () =>
-      getAvailableGraduationTargets(
-        state.courses,
-        effectiveSettings,
-        config.maxCreditsPerSemester,
-        10,
-        activeCatalog.totalPeriods
-      ),
-    [state.courses, effectiveSettings, config.maxCreditsPerSemester, activeCatalog.totalPeriods]
+      getGraduationTargetPlan(state.courses, effectiveSettings, {
+        classOffers: state.classOffers,
+        catalogTotalPeriods: activeCatalog.totalPeriods,
+        config,
+        baseScenario: scopeMode === 'scratch' ? undefined : activeScenario,
+        scopeMode,
+        startFromSemesterIndex: startFromIdx,
+        selectedSemesterIds,
+      }),
+    [
+      state.courses,
+      effectiveSettings,
+      state.classOffers,
+      activeCatalog.totalPeriods,
+      config,
+      activeScenario,
+      scopeMode,
+      startFromIdx,
+      selectedSemesterIds,
+    ]
   );
+
+  const allowAccelerated =
+    Boolean(config.allowAcceleratedGraduation) && gradPlan.canAccelerate;
+
+  const effectiveConfig = useMemo<AutoBalanceConfig>(() => {
+    const accelSet = new Set(gradPlan.acceleratedOptions.map((o) => o.termCode));
+    const rawTarget = config.targetGraduationTerm;
+    const lockedOut =
+      !allowAccelerated &&
+      (rawTarget === 'minimum' || (rawTarget != null && accelSet.has(rawTarget)));
+    return {
+      ...config,
+      allowAcceleratedGraduation: allowAccelerated,
+      targetGraduationTerm: lockedOut ? 'recommended' : rawTarget,
+    };
+  }, [config, allowAccelerated, gradPlan.acceleratedOptions]);
 
   const livePreview = useMemo(() => {
     return generateBalancedScenario(state.courses, effectiveSettings, {
-      ...config,
+      ...effectiveConfig,
       catalogTotalPeriods: activeCatalog.totalPeriods,
       baseScenario: scopeMode === 'scratch' ? undefined : activeScenario,
       scopeMode,
@@ -165,7 +199,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     state.settings.blockedSlots,
     activeCatalog.totalPeriods,
     activeScenario,
-    config,
+    effectiveConfig,
     scopeMode,
     startFromIdx,
     selectedSemesterIds,
@@ -217,7 +251,9 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
       respectBlockedSlots: true,
       dayCondensationBias: 'moderate',
       workloadCurve: 'balanced',
-      targetGraduationTerm: 'minimum',
+      targetGraduationTerm: 'recommended',
+      maxWeeklyHours: 40,
+      allowAcceleratedGraduation: false,
     });
   };
 
@@ -234,7 +270,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     }
     applyAutoBalance(
       {
-        ...config,
+        ...effectiveConfig,
         catalogTotalPeriods: activeCatalog.totalPeriods,
         baseScenario: scopeMode === 'scratch' ? undefined : activeScenario,
         scopeMode,
@@ -247,7 +283,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
   };
 
   const handleSavePrefsOnly = () => {
-    updateSettings({ autoBalanceConfig: config, maxCoursePeriods });
+    updateSettings({ autoBalanceConfig: effectiveConfig, maxCoursePeriods });
     pushToast({
       title: 'Preferências salvas',
       description: 'Critérios e teto de jubilamento atualizados.',
@@ -256,25 +292,40 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
     onClose();
   };
 
-  const minGradOption = graduationOptions[0] ?? null;
-  const nonMinGradOptions = graduationOptions.filter((opt) => !opt.isMinimum);
+  const normalFloorOption = gradPlan.normalOptions[0] ?? null;
+  const nonFloorNormalOptions = gradPlan.normalOptions.slice(1);
+  const validOptionTerms = new Set([
+    ...gradPlan.normalOptions.map((o) => o.termCode),
+    ...(allowAccelerated ? gradPlan.acceleratedOptions.map((o) => o.termCode) : []),
+  ]);
+
   const resolvedSelectValue =
-    config.targetGraduationTerm === null
+    effectiveConfig.targetGraduationTerm === null
       ? 'auto'
-      : config.targetGraduationTerm === 'minimum' ||
-          (minGradOption && config.targetGraduationTerm === minGradOption.termCode)
-        ? 'minimum'
-        : config.targetGraduationTerm;
+      : effectiveConfig.targetGraduationTerm === 'recommended' ||
+          (normalFloorOption &&
+            effectiveConfig.targetGraduationTerm === normalFloorOption.termCode)
+        ? 'recommended'
+        : allowAccelerated && effectiveConfig.targetGraduationTerm === 'minimum'
+          ? gradPlan.acceleratedOptions[0]?.termCode ?? 'recommended'
+          : validOptionTerms.has(effectiveConfig.targetGraduationTerm)
+            ? effectiveConfig.targetGraduationTerm
+            : 'recommended';
 
   const lastNonEmptySem = [...livePreview.scenario.semesters]
     .reverse()
     .find((s) => s.selectedCourses.length > 0);
   const lastTerm = lastNonEmptySem?.termCode ?? '—';
+  const compareTargetTerm =
+    effectiveConfig.targetGraduationTerm === 'recommended'
+      ? gradPlan.normalFloorTermCode
+      : effectiveConfig.targetGraduationTerm === 'minimum'
+        ? gradPlan.acceleratedOptions[0]?.termCode ?? gradPlan.normalFloorTermCode
+        : effectiveConfig.targetGraduationTerm;
   const finishedEarlierThanCap =
-    Boolean(config.targetGraduationTerm) &&
-    config.targetGraduationTerm !== 'minimum' &&
+    Boolean(compareTargetTerm) &&
     lastTerm !== '—' &&
-    lastTerm < config.targetGraduationTerm! &&
+    lastTerm < compareTargetTerm! &&
     livePreview.relaxedRules.length === 0;
 
   return (
@@ -311,44 +362,180 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4 flex-1">
-          {/* 1. PRIMARY: MAX GRADUATION DEADLINE + JUBILAMENTO CEILING */}
+          {/* 0. LOW OFFER COVERAGE WARNING BANNER */}
+          {gradPlan.coverage.pendingCount > 0 && !gradPlan.coverage.hasSufficientOffers && (
+            <div className="rounded-xl border border-amber-500/45 bg-amber-500/10 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-start gap-2 min-w-0">
+                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-[11px] text-amber-900 dark:text-amber-200 leading-snug space-y-0.5">
+                  <div className="font-semibold">
+                    {gradPlan.coverage.pendingWithOffersCount === 0
+                      ? `Nenhuma das ${gradPlan.coverage.pendingCount} matérias pendentes tem turmas cadastradas (0%).`
+                      : `Apenas ${gradPlan.coverage.pendingWithOffersCount} de ${gradPlan.coverage.pendingCount} matérias pendentes têm turmas cadastradas (${Math.round(gradPlan.coverage.offerCoverageRatio * 100)}%).`}
+                  </div>
+                  <p className="opacity-90">
+                    O balanceador segue a grade e limites físicos, mas{' '}
+                    <strong>não garante ausência de choques</strong> nem libera adiantar a formatura abaixo do recomendado até cadastrar as turmas.
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    setActiveTab('classes');
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer"
+                >
+                  Cadastrar turmas
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openAiHub('batch_import');
+                  }}
+                  className="px-2.5 py-1 rounded-lg text-[11px] font-medium border border-amber-600/40 text-amber-800 dark:text-amber-200 hover:bg-amber-500/15 cursor-pointer"
+                >
+                  Importar IA
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* 1. PRIMARY: MAX GRADUATION DEADLINE + RISK ACCELERATION + JUBILAMENTO CEILING */}
           <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/5 p-3.5 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-start">
-              <div className="sm:col-span-7">
-                <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
-                  Prazo máximo de conclusão desejado
-                </label>
-                <select
-                  value={resolvedSelectValue}
-                  onChange={(e) =>
-                    setConfig((p) => ({
-                      ...p,
-                      targetGraduationTerm:
-                        e.target.value === 'auto' ? null : e.target.value,
-                    }))
-                  }
-                  className="w-full px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium"
-                >
-                  <option value="minimum">
-                    {minGradOption
-                      ? `Mínimo possível — Até ${minGradOption.termCode} (${minGradOption.semestersCount} sem)`
-                      : 'Mínimo possível'}
-                  </option>
-                  {nonMinGradOptions.map((opt) => (
-                    <option key={opt.termCode} value={opt.termCode}>
-                      Até {opt.termCode} ({opt.semestersCount} sem
-                      {opt.isJubilamento ? ' · Jubilamento' : ''})
+              <div className="sm:col-span-7 space-y-2">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-900 dark:text-zinc-100 mb-1">
+                    Prazo máximo de conclusão desejado
+                  </label>
+                  <select
+                    value={resolvedSelectValue}
+                    onChange={(e) =>
+                      setConfig((p) => ({
+                        ...p,
+                        targetGraduationTerm:
+                          e.target.value === 'auto' ? null : e.target.value,
+                      }))
+                    }
+                    className="w-full px-2.5 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-medium"
+                  >
+                    {allowAccelerated && gradPlan.canAccelerate && (
+                      <optgroup label="⚡ Modo Intensivo (abaixo do recomendado)">
+                        {gradPlan.acceleratedOptions.map((opt) => (
+                          <option key={opt.termCode} value={opt.termCode}>
+                            ⚡ {opt.isMinimum ? 'Mínimo real — ' : ''}Até {opt.termCode} ({opt.semestersCount} sem)
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
+                    <option value="recommended">
+                      {normalFloorOption
+                        ? `${gradPlan.isDelayedBeyondRecommended ? 'Mínimo possível atual' : 'Prazo recomendado'} — Até ${normalFloorOption.termCode} (${normalFloorOption.semestersCount} sem)`
+                        : 'Prazo recomendado'}
                     </option>
-                  ))}
-                  <option value="auto">
-                    Sem prazo extra (limite: jubilamento em {jubInfo.deadlineTermCode})
-                  </option>
-                </select>
-                <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
-                  É um <strong>teto máximo</strong>: se der para formar antes respeitando suas regras,
-                  forma antes; se precisar, flexibiliza dificuldade — <strong>nunca</strong> cria
-                  choques entre turmas.
-                </p>
+                    {nonFloorNormalOptions.map((opt) => (
+                      <option key={opt.termCode} value={opt.termCode}>
+                        Até {opt.termCode} ({opt.semestersCount} sem
+                        {opt.isJubilamento ? ' · Jubilamento' : ''})
+                      </option>
+                    ))}
+                    <option value="auto">
+                      Sem prazo extra (limite: jubilamento em {jubInfo.deadlineTermCode})
+                    </option>
+                  </select>
+                  <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                    É um <strong>teto máximo</strong>: se der para formar antes respeitando suas regras,
+                    forma antes — <strong>nunca</strong> cria choques entre turmas.
+                  </p>
+                </div>
+
+                {/* Risk-gated acceleration toggle (Subvariação D1) */}
+                {gradPlan.isDelayedBeyondRecommended ? (
+                  <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-300">
+                    Prazo ideal ({gradPlan.recommendedTermCode}) já foi ultrapassado pela carga pendente; usando o menor prazo viável ({gradPlan.normalFloorTermCode}).
+                  </div>
+                ) : gradPlan.accelerationBlockedReason === 'low_offers' ? (
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      disabled
+                      className="w-full inline-flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-rose-500/25 bg-rose-500/5 text-rose-700/60 dark:text-rose-300/60 text-[11px] font-medium cursor-not-allowed opacity-75"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 shrink-0" />
+                        Adiantar Formatura (Modo Intensivo)
+                      </span>
+                      <span className="text-[10px] font-semibold uppercase tracking-wide">
+                        Bloqueado
+                      </span>
+                    </button>
+                    <p className="text-[10px] text-zinc-500 dark:text-zinc-400 leading-snug">
+                      Exige ao menos 70% das pendentes com turmas cadastradas para validar horários reais.
+                    </p>
+                  </div>
+                ) : gradPlan.canAccelerate ? (
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfig((p) => {
+                          const nextAllow = !p.allowAcceleratedGraduation;
+                          const accelSet = new Set(
+                            gradPlan.acceleratedOptions.map((o) => o.termCode)
+                          );
+                          const resetTerm =
+                            !nextAllow &&
+                            (p.targetGraduationTerm === 'minimum' ||
+                              (p.targetGraduationTerm != null &&
+                                accelSet.has(p.targetGraduationTerm)))
+                              ? 'recommended'
+                              : nextAllow && p.targetGraduationTerm === 'recommended'
+                                ? gradPlan.acceleratedOptions[0]?.termCode ?? 'recommended'
+                                : p.targetGraduationTerm;
+                          return {
+                            ...p,
+                            allowAcceleratedGraduation: nextAllow,
+                            targetGraduationTerm: resetTerm,
+                          };
+                        });
+                      }}
+                      className={`w-full inline-flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors ${
+                        allowAccelerated
+                          ? 'border-rose-500/60 bg-rose-500/15 text-rose-800 dark:text-rose-200'
+                          : 'border-amber-500/45 bg-amber-500/10 hover:bg-rose-500/10 text-amber-800 dark:text-amber-300'
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        {allowAccelerated ? (
+                          <Unlock className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                        ) : (
+                          <Zap className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                        )}
+                        {allowAccelerated
+                          ? 'Modo Intensivo ativo (clique p/ voltar ao recomendado)'
+                          : 'Liberar prazos mais curtos (Modo Intensivo)'}
+                      </span>
+                      <span className="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10">
+                        {allowAccelerated
+                          ? 'Ativo'
+                          : `Até ${gradPlan.acceleratedOptions[0]?.termCode}`}
+                      </span>
+                    </button>
+                    {allowAccelerated && (
+                      <p className="text-[10px] text-rose-700 dark:text-rose-300 leading-snug">
+                        Aviso: tentar formar antes do recomendado pode gerar semestres muito pesados e flexibilizar limites de estrelas.
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-[10px] text-zinc-500 dark:text-zinc-400">
+                    O prazo recomendado já coincide com o mínimo possível pelos pré-requisitos/horários atuais.
+                  </p>
+                )}
               </div>
 
               <div className="sm:col-span-5">
@@ -601,183 +788,242 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
             )}
           </div>
 
-          {/* 4. ADVANCED ACCORDION (CLOSED BY DEFAULT) */}
+          {/* 4. ADVANCED ACCORDION (CLOSED BY DEFAULT, TIDY SUBSECTIONS) */}
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="w-full px-3.5 py-2.5 bg-zinc-50/70 dark:bg-zinc-950/40 flex items-center justify-between text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 cursor-pointer"
+              className="w-full px-3.5 py-2.5 bg-zinc-50/70 dark:bg-zinc-950/40 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100/80 dark:hover:bg-zinc-800/60 cursor-pointer"
             >
               <span className="inline-flex items-center gap-1.5">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-500" />
-                Ajustes avançados (limites de difíceis juntas, créditos, pares proibidos, condensação)
+                <SlidersHorizontal className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                <span>Ajustes avançados</span>
+                <span className="hidden sm:inline text-[11px] font-normal text-zinc-500 dark:text-zinc-400">
+                  · máx {config.maxCoursesPerSemester} mat ·{' '}
+                  {config.maxWeeklyHours && config.maxWeeklyHours > 0
+                    ? `${config.maxWeeklyHours}h/sem`
+                    : 'sem teto h/sem'}{' '}
+                  · {config.maxHardCoursesPerSemester === null ? 'difíceis livres' : `até ${config.maxHardCoursesPerSemester} difíceis`}
+                </span>
               </span>
               {showAdvanced ? (
-                <ChevronUp className="w-4 h-4 text-zinc-400" />
+                <ChevronUp className="w-4 h-4 text-zinc-400 shrink-0" />
               ) : (
-                <ChevronDown className="w-4 h-4 text-zinc-400" />
+                <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
               )}
             </button>
 
             {showAdvanced && (
-              <div className="p-3.5 space-y-3.5 border-t border-zinc-200 dark:border-zinc-800">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Máx. matérias / sem.
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
-                      value={config.maxCoursesPerSemester}
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          maxCoursesPerSemester: Math.max(
-                            1,
-                            Math.min(10, Number(e.target.value) || 6)
-                          ),
-                        }))
-                      }
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    />
+              <div className="p-3.5 space-y-4 border-t border-zinc-200 dark:border-zinc-800">
+                {/* Subsection A: Physical & Credit Limits */}
+                <div className="space-y-2">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    1. Limites físicos e carga por semestre
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Teto créditos / sem.
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={60}
-                      value={config.maxCreditsPerSemester}
-                      onChange={(e) => {
-                        const raw = Number(e.target.value);
-                        setConfig((p) => ({
-                          ...p,
-                          maxCreditsPerSemester: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
-                        }));
-                      }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Condensação de dias
-                    </label>
-                    <select
-                      value={config.dayCondensationBias}
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          dayCondensationBias: e.target.value as DayCondensationBias,
-                        }))
-                      }
-                      className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    >
-                      <option value="none">Desligada</option>
-                      <option value="moderate">Moderada</option>
-                      <option value="strong">Forte (menos dias)</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Difícil a partir de
-                    </label>
-                    <select
-                      value={String(config.hardCourseThreshold)}
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          hardCourseThreshold: Number(e.target.value),
-                        }))
-                      }
-                      className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    >
-                      <option value="3.5">3.5★+</option>
-                      <option value="4">4.0★+</option>
-                      <option value="4.5">4.5★+</option>
-                      <option value="5">5.0★</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Máx. difíceis simultâneas
-                    </label>
-                    <select
-                      value={
-                        config.maxHardCoursesPerSemester === null
-                          ? 'none'
-                          : String(config.maxHardCoursesPerSemester)
-                      }
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          maxHardCoursesPerSemester:
-                            e.target.value === 'none' ? null : Number(e.target.value),
-                        }))
-                      }
-                      className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    >
-                      <option value="1">Até 1</option>
-                      <option value="2">Até 2</option>
-                      <option value="3">Até 3</option>
-                      <option value="none">Sem limite</option>
-                    </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Máx. matérias / sem.
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={Math.max(10, gradPlan.physicalLimits.physicalMaxCourses)}
+                        value={config.maxCoursesPerSemester}
+                        onChange={(e) =>
+                          setConfig((p) => ({
+                            ...p,
+                            maxCoursesPerSemester: Math.max(
+                              1,
+                              Math.min(
+                                Math.max(10, gradPlan.physicalLimits.physicalMaxCourses),
+                                Number(e.target.value) || 6
+                              )
+                            ),
+                          }))
+                        }
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Teto créditos / sem.{' '}
+                        {config.maxCreditsPerSemester <= 0 && (
+                          <span className="text-[10px] text-indigo-600 dark:text-indigo-400">
+                            (Auto: ~{gradPlan.physicalLimits.effectiveCreditCap}cr)
+                          </span>
+                        )}
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={60}
+                        value={config.maxCreditsPerSemester}
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          setConfig((p) => ({
+                            ...p,
+                            maxCreditsPerSemester: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
+                          }));
+                        }}
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Teto horas/sem. (aulas)
+                      </label>
+                      <select
+                        value={
+                          config.maxWeeklyHours === null || config.maxWeeklyHours === 0
+                            ? '0'
+                            : String(config.maxWeeklyHours ?? 40)
+                        }
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          setConfig((p) => ({
+                            ...p,
+                            maxWeeklyHours: v === 0 ? null : v,
+                          }));
+                        }}
+                        className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      >
+                        <option value="30">30h / sem (leve)</option>
+                        <option value="36">36h / sem</option>
+                        <option value="40">40h / sem (padrão 4×2h/dia)</option>
+                        <option value="44">44h / sem</option>
+                        <option value="50">50h / sem (integral)</option>
+                        <option value="0">Sem limite de horas</option>
+                      </select>
+                    </div>
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-zinc-700 dark:text-zinc-300">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={config.prioritizeCriticalPath}
-                      onChange={(e) =>
-                        setConfig((p) => ({ ...p, prioritizeCriticalPath: e.target.checked }))
-                      }
-                      className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
-                    />
-                    Priorizar Caminho Crítico
-                  </label>
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={config.lowPriorityNoUnlock}
-                      onChange={(e) =>
-                        setConfig((p) => ({ ...p, lowPriorityNoUnlock: e.target.checked }))
-                      }
-                      className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
-                    />
-                    Baixa prioridade p/ Destrava 0
-                  </label>
-                  <label className="inline-flex items-center gap-1.5">
-                    <span>Ordem recomendada:</span>
-                    <select
-                      value={config.respectRecommendedOrder}
-                      onChange={(e) =>
-                        setConfig((p) => ({
-                          ...p,
-                          respectRecommendedOrder: e.target.value as RecommendedOrderWeight,
-                        }))
-                      }
-                      className="px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
-                    >
-                      <option value="low">Fraca</option>
-                      <option value="medium">Média</option>
-                      <option value="high">Forte</option>
-                    </select>
-                  </label>
+                {/* Subsection B: Difficulty & Priorities */}
+                <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                    2. Dificuldade, horários e prioridades
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Difícil a partir de
+                      </label>
+                      <select
+                        value={String(config.hardCourseThreshold)}
+                        onChange={(e) =>
+                          setConfig((p) => ({
+                            ...p,
+                            hardCourseThreshold: Number(e.target.value),
+                          }))
+                        }
+                        className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      >
+                        <option value="3.5">3.5★+</option>
+                        <option value="4">4.0★+</option>
+                        <option value="4.5">4.5★+</option>
+                        <option value="5">5.0★</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Máx. difíceis juntas
+                      </label>
+                      <select
+                        value={
+                          config.maxHardCoursesPerSemester === null
+                            ? 'none'
+                            : String(config.maxHardCoursesPerSemester)
+                        }
+                        onChange={(e) =>
+                          setConfig((p) => ({
+                            ...p,
+                            maxHardCoursesPerSemester:
+                              e.target.value === 'none' ? null : Number(e.target.value),
+                          }))
+                        }
+                        className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      >
+                        <option value="1">Até 1</option>
+                        <option value="2">Até 2</option>
+                        <option value="3">Até 3</option>
+                        <option value="none">Sem limite</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Condensação de dias
+                      </label>
+                      <select
+                        value={config.dayCondensationBias}
+                        onChange={(e) =>
+                          setConfig((p) => ({
+                            ...p,
+                            dayCondensationBias: e.target.value as DayCondensationBias,
+                          }))
+                        }
+                        className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      >
+                        <option value="none">Desligada</option>
+                        <option value="moderate">Moderada</option>
+                        <option value="strong">Forte (menos dias)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Ordem recomendada{' '}
+                        {!gradPlan.coverage.hasPrerequisites && config.respectRecommendedOrder === 'medium' && (
+                          <span className="text-[10px] text-indigo-600 dark:text-indigo-400">(Auto: Forte)</span>
+                        )}
+                      </label>
+                      <select
+                        value={config.respectRecommendedOrder}
+                        onChange={(e) =>
+                          setConfig((p) => ({
+                            ...p,
+                            respectRecommendedOrder: e.target.value as RecommendedOrderWeight,
+                          }))
+                        }
+                        className="w-full px-2 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
+                      >
+                        <option value="low">Fraca</option>
+                        <option value="medium">Média</option>
+                        <option value="high">Forte</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-0.5 text-xs">
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.prioritizeCriticalPath}
+                        onChange={(e) =>
+                          setConfig((p) => ({ ...p, prioritizeCriticalPath: e.target.checked }))
+                        }
+                        className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                      />
+                      Priorizar Caminho Crítico
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950/60 text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={config.lowPriorityNoUnlock}
+                        onChange={(e) =>
+                          setConfig((p) => ({ ...p, lowPriorityNoUnlock: e.target.checked }))
+                        }
+                        className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                      />
+                      Baixa prioridade p/ Destrava 0
+                    </label>
+                  </div>
                 </div>
 
-                {/* Avoid pairs */}
-                <div className="pt-2 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
-                  <div className="text-[11px] font-medium text-zinc-600 dark:text-zinc-400 flex items-center gap-1">
+                {/* Subsection C: Avoid pairs */}
+                <div className="pt-2.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-2">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                     <Ban className="w-3 h-3 text-rose-500" />
-                    Pares que não quer cursar juntos:
+                    3. Pares que não quer cursar juntos
                   </div>
                   <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
                     <select
@@ -837,7 +1083,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                   )}
                 </div>
 
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex justify-end gap-2 pt-1 border-t border-zinc-200/70 dark:border-zinc-800">
                   <button
                     type="button"
                     onClick={handleResetDefaults}
@@ -884,7 +1130,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
 
             {finishedEarlierThanCap && (
               <div className="text-[11px] text-emerald-700 dark:text-emerald-300">
-                ✓ Conclui antes do seu teto ({config.targetGraduationTerm}) respeitando todas as regras!
+                ✓ Conclui antes do seu teto ({compareTargetTerm}) respeitando todas as regras!
               </div>
             )}
 
@@ -902,7 +1148,7 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
               <div className="flex items-start gap-1.5 text-[11px] text-amber-700 dark:text-amber-300">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 <span>
-                  Para cumprir o prazo máximo ({config.targetGraduationTerm ?? jubInfo.deadlineTermCode}),
+                  Para cumprir o prazo máximo ({compareTargetTerm ?? jubInfo.deadlineTermCode}),
                   flexibilizou: <strong>{livePreview.relaxedRules.join('; ')}</strong>.
                 </span>
               </div>
