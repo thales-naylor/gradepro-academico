@@ -183,9 +183,14 @@ function parseUffPdf(meta, pdfPath) {
     // Ignore footer (y < 75) and page title header (y > 570)
     const body = page.filter((it) => it.y >= 75 && it.y <= 570);
 
-    // Find period markers & section headers
+    // Find period markers & section headers (including "Não periodizada (...)"!)
     const markers = body
-      .filter((it) => it.x < 80 && (/^\d+º\s*per[íi]odo$/i.test(it.text) || /^Optativas|^Atividades|^Eletivas/i.test(it.text)))
+      .filter(
+        (it) =>
+          it.x < 80 &&
+          (/^\d+º\s*per[íi]odo$/i.test(it.text) ||
+            /^N[ãa]o\s+periodizada|^Optativas|^Atividades|^Eletivas/i.test(it.text))
+      )
       .sort((a, b) => b.y - a.y);
 
     // Find subject anchor rows: valid UFF discipline code at x < 70
@@ -198,26 +203,22 @@ function parseUffPdf(meta, pdfPath) {
       .filter((it) => it.x < 80 && /^Total de|^Código$/i.test(it.text))
       .map((it) => it.y);
 
-    // Update currentPeriod if a period marker appears above the first anchor on this page
-    for (const mk of markers) {
-      if (anchors.length === 0 || mk.y > anchors[0].y) {
-        const pm = mk.text.match(/^(\d+)º\s*per[íi]odo$/i);
-        if (pm) currentPeriod = parseInt(pm[1], 10);
-        else currentPeriod = 0;
-      }
-    }
+    // Process markers & anchors in strict top-to-bottom order (so a period header at the bottom
+    // of page N properly sets `currentPeriod` for the anchors at the top of page N+1!)
+    const timeline = [
+      ...markers.map((mk) => ({ kind: 'marker', y: mk.y, item: mk })),
+      ...anchors.map((anc, idx) => ({ kind: 'anchor', y: anc.y, item: anc, anchorIdx: idx })),
+    ].sort((a, b) => b.y - a.y || (a.kind === 'marker' ? -1 : 1));
 
-    for (let i = 0; i < anchors.length; i++) {
-      const anc = anchors[i];
-      // Check if any period marker sits between previous anchor and this anchor
-      for (const mk of markers) {
-        const prevY = i > 0 ? anchors[i - 1].y : 9999;
-        if (mk.y < prevY && mk.y > anc.y) {
-          const pm = mk.text.match(/^(\d+)º\s*per[íi]odo$/i);
-          if (pm) currentPeriod = parseInt(pm[1], 10);
-          else currentPeriod = 0;
-        }
+    for (const ev of timeline) {
+      if (ev.kind === 'marker') {
+        const pm = ev.item.text.match(/^(\d+)º\s*per[íi]odo$/i);
+        currentPeriod = pm ? parseInt(pm[1], 10) : 0;
+        continue;
       }
+
+      const i = ev.anchorIdx;
+      const anc = ev.item;
 
       // Vertical band (Voronoi 1D) around anc.y
       let yTop = i > 0 ? (anchors[i - 1].y + anc.y) / 2 : anc.y + 18;
