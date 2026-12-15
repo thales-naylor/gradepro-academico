@@ -173,7 +173,11 @@
       "recommendedPeriod": 4,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL301",
+        "EEL351"
+      ]
     },
     {
       "courseCode": "FIM240",
@@ -262,7 +266,10 @@
       "recommendedPeriod": 5,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL475"
+      ]
     },
     {
       "courseCode": "EEL515",
@@ -291,6 +298,10 @@
       ],
       "corequisites": [
         "EEL630"
+      ],
+      "equivalentCodes": [
+        "EEL411",
+        "EEL474"
       ]
     },
     {
@@ -316,7 +327,11 @@
       "prerequisites": [
         "EEL515"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL407",
+        "EEL481"
+      ]
     },
     {
       "courseCode": "EELX00",

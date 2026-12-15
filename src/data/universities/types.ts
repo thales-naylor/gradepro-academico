@@ -60,6 +60,8 @@ export interface CurriculumCourseRef {
   category: CourseCategory;
   prerequisites: string[];
   corequisites: string[];
+  /** Equivalent discipline codes (1-to-1) accepted by this specific curriculum */
+  equivalentCodes?: string[];
   minCreditsRequired?: number;
   isElectiveSlot?: boolean;
   /** Optional course-specific overrides over subjects.json */

@@ -136,7 +136,16 @@ function parseDistributionHtml(entry, html) {
   const mandatory = [];
   const electiveSlots = [];
   const optatives = [];
-  const equivMap = new Map(); // code -> Array<string[]> (each entry is a list of codes that together satisfy `code`)
+  const equivMap = new Map(); // code -> Array<string[]> (all equivalences for prereq resolution)
+  const curriculumEquiv1to1 = new Map(); // code -> Set<string> (strict 1-to-1 course-level equivalences for OR class pool)
+
+  function addCurriculumEquiv(target, replacementCode) {
+    const t = target.trim().toUpperCase();
+    const r = replacementCode.trim().toUpperCase();
+    if (!t || !r || t === r) return;
+    if (!curriculumEquiv1to1.has(t)) curriculumEquiv1to1.set(t, new Set());
+    curriculumEquiv1to1.get(t).add(r);
+  }
 
   function addEquiv(target, replacementCodes) {
     const t = target.trim().toUpperCase();
@@ -170,6 +179,9 @@ function parseDistributionHtml(entry, html) {
           if (leftCodeM) lastLeft = leftCodeM[1].toUpperCase();
           if (lastLeft && rightCodes.length > 0) {
             addEquiv(lastLeft, rightCodes);
+            if (rightCodes.length === 1) {
+              addCurriculumEquiv(lastLeft, rightCodes[0]);
+            }
           }
         }
       }
@@ -435,6 +447,7 @@ function parseDistributionHtml(entry, html) {
     mandatory: resolvedMandatory,
     electiveSlots,
     optatives: resolvedOptatives,
+    curriculumEquiv1to1,
     stats: {
       mandatoryCount: resolvedMandatory.length,
       electiveSlotCount: electiveSlots.length,
@@ -570,6 +583,10 @@ for (const c of validCourses) {
   }
 
   if (!PROTECTED_CURRICULA.has(id)) {
+    const eqFor = (code) => {
+      const set = c.curriculumEquiv1to1.get(code);
+      return set && set.size > 0 ? { equivalentCodes: [...set].sort() } : {};
+    };
     const curriculum = [
       ...c.mandatory.map((m) => ({
         courseCode: m.code,
@@ -577,6 +594,7 @@ for (const c of validCourses) {
         category: 'obrigatoria',
         prerequisites: m.prerequisites,
         corequisites: m.corequisites,
+        ...eqFor(m.code),
       })),
       ...c.electiveSlots.map((slot) => ({
         courseCode: slot.code,
@@ -594,6 +612,7 @@ for (const c of validCourses) {
         category: o.category,
         prerequisites: o.prerequisites,
         corequisites: o.corequisites,
+        ...eqFor(o.code),
       })),
     ];
     const def = {
@@ -610,6 +629,17 @@ for (const c of validCourses) {
     const text = JSON.stringify(def);
     curriculaBytes += Buffer.byteLength(text);
     fs.writeFileSync(path.join(CURR_OUT, `${id}.json`), text + '\n', 'utf8');
+  } else if (id === 'ufrj-eel') {
+    // Enrich curated ufrj-eel.json ONLY with official 1-to-1 equivalentCodes from SIGA (preserving all manual prereqs/slots)
+    const updatedEel = {
+      ...existingEel,
+      curriculum: existingEel.curriculum.map((ref) => {
+        const set = c.curriculumEquiv1to1.get(ref.courseCode);
+        if (!set || set.size === 0) return ref;
+        return { ...ref, equivalentCodes: [...set].sort() };
+      }),
+    };
+    fs.writeFileSync(path.join(CURR_OUT, 'ufrj-eel.json'), JSON.stringify(updatedEel, null, 2) + '\n', 'utf8');
   }
 
   const eelEntry = existingUniversity.courses.find((x) => x.id === 'ufrj-eel');

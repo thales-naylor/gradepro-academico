@@ -242,4 +242,45 @@ describe('normalized university data layer & resolveCurriculum', () => {
     // UFF has no fixed institutional 32-credit cap (0 = unlimited)
     expect(loaded?.defaultSettings?.maxCreditsLimit).toBe(0);
   });
+
+  it('pools class offers from 1-to-1 course-specific equivalentCodes as OR options', () => {
+    const uni = getUniversity('ufrj')!;
+    const subjects = getUniversitySubjects('ufrj');
+    const resolved = resolveCurriculumFromRawData(
+      uni,
+      subjects,
+      {
+        id: 'ufrj-equiv-demo',
+        name: 'Demo Equivalências',
+        totalPeriods: 8,
+        maxCreditsPerTerm: 32,
+        curriculum: [
+          {
+            courseCode: 'MAE125',
+            recommendedPeriod: 2,
+            category: 'obrigatoria',
+            prerequisites: [],
+            corequisites: [],
+            equivalentCodes: ['MAC125', 'MAA122'],
+          },
+        ],
+      },
+      [
+        { id: 'ufrj-2026-2-mae125-el1', courseCode: 'MAE125', name: 'EL1', schedule: 'SEG 10-12' },
+        { id: 'ufrj-2026-2-mac125-un1', courseCode: 'MAC125', name: 'UN1', schedule: 'TER 08-10', difficultyOverride: 2.5 },
+        { id: 'ufrj-2026-2-other-t1', courseCode: 'FIT112', name: 'T1', schedule: 'QUA 08-10' },
+      ],
+      '2026-2'
+    );
+
+    expect(resolved.courses[0].equivalentCodes).toEqual(['MAC125', 'MAA122']);
+    expect(resolved.classOffers).toHaveLength(2);
+    const equivOffer = resolved.classOffers.find((o) => o.sourceCourseCode === 'MAC125');
+    expect(equivOffer).toMatchObject({
+      courseCode: 'MAE125',
+      sourceCourseCode: 'MAC125',
+      name: 'UN1 (Equiv. MAC125)',
+      difficultyOverride: 2.5,
+    });
+  });
 });

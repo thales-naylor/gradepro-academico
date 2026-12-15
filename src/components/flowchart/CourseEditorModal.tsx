@@ -30,6 +30,9 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
   );
   const [prerequisites, setPrerequisites] = useState<string[]>(course?.prerequisites ?? []);
   const [corequisites, setCorequisites] = useState<string[]>(course?.corequisites ?? []);
+  const [equivalentCodesText, setEquivalentCodesText] = useState<string>(
+    (course?.equivalentCodes ?? []).join(', ')
+  );
   const [prereqSearch, setPrereqSearch] = useState('');
   const [error, setError] = useState('');
 
@@ -67,6 +70,14 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
       return;
     }
 
+    const parsedEquivs = Array.from(
+      new Set(
+        equivalentCodesText
+          .split(/[\s,;]+/)
+          .map((s) => s.trim().toUpperCase())
+          .filter((s) => s.length >= 3 && s !== cleanCode)
+      )
+    );
     const minCr = minCreditsRequired.trim() ? parseInt(minCreditsRequired, 10) : undefined;
     const payload: Course = {
       id: cleanCode,
@@ -81,6 +92,7 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
       category,
       prerequisites: prerequisites.filter((p) => p !== cleanCode),
       corequisites: corequisites.filter((co) => co !== cleanCode),
+      ...(parsedEquivs.length > 0 ? { equivalentCodes: parsedEquivs } : {}),
       minCreditsRequired: minCr && !Number.isNaN(minCr) && minCr > 0 ? minCr : undefined,
       status,
       difficulty,
@@ -237,6 +249,23 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
               </div>
             </div>
             <StarRating value={difficulty} onChange={setDifficulty} size="md" showLabel />
+          </div>
+
+          {/* Equivalent discipline codes (OR pool for class offers) */}
+          <div>
+            <label className="block text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+              Códigos equivalentes aceitos neste curso (opcional)
+            </label>
+            <input
+              type="text"
+              value={equivalentCodesText}
+              onChange={(e) => setEquivalentCodesText(e.target.value)}
+              placeholder="Ex: MAC125, MAA122 (separe por vírgula)"
+              className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-zinc-900 dark:text-zinc-100"
+            />
+            <p className="mt-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              Turmas ofertadas com estes códigos entram automaticamente como opção de horário (OU) para esta disciplina.
+            </p>
           </div>
 
           <div className="grid grid-cols-3 gap-3">

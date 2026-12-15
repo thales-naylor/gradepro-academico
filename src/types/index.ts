@@ -22,6 +22,8 @@ export interface Course {
   category: CourseCategory;
   prerequisites: string[];
   corequisites: string[];
+  /** Equivalent discipline codes accepted by this course (1-to-1 OR pool for class offers) */
+  equivalentCodes?: string[];
   minCreditsRequired?: number;
   status: CourseStatus;
   difficulty: DifficultyLevel;
@@ -46,6 +48,8 @@ export interface TimeSlot {
 export interface ClassOffer {
   id: string;
   courseCode: string;
+  /** When inherited via equivalentCodes, stores the original offered discipline code (e.g. "MAC125") */
+  sourceCourseCode?: string;
   name: string;
   professor?: string;
   notes?: string;

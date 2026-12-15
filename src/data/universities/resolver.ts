@@ -338,6 +338,9 @@ export function resolveCurriculumFromRawData(
       category: ref.category,
       prerequisites: [...ref.prerequisites],
       corequisites: [...ref.corequisites],
+      ...(ref.equivalentCodes && ref.equivalentCodes.length > 0
+        ? { equivalentCodes: [...ref.equivalentCodes] }
+        : {}),
       minCreditsRequired: ref.minCreditsRequired,
       status,
       difficulty,
@@ -346,40 +349,68 @@ export function resolveCurriculumFromRawData(
   });
 
   const courseCodeSet = new Set(courses.map((c) => c.code));
+  // Map equivalent discipline codes -> target course codes in this curriculum (1-to-1 OR pool)
+  const equivToTargets = new Map<string, string[]>();
+  for (const c of courses) {
+    if (!c.equivalentCodes || c.equivalentCodes.length === 0) continue;
+    for (const rawEq of c.equivalentCodes) {
+      const eq = rawEq.trim().toUpperCase();
+      if (!eq || eq === c.code) continue;
+      const list = equivToTargets.get(eq) ?? [];
+      if (!list.includes(c.code)) list.push(c.code);
+      equivToTargets.set(eq, list);
+    }
+  }
+
   const dedupedOffers = deduplicateOffers(rawOffers);
   const legacyOfferIdMap: Record<string, string> = {};
   const classOffers: ClassOffer[] = [];
+  const addedOfferIds = new Set<string>();
 
   for (const rec of dedupedOffers) {
     const code = rec.courseCode.trim().toUpperCase();
-    if (!courseCodeSet.has(code)) continue;
+    const isDirect = courseCodeSet.has(code);
+    const equivTargets = equivToTargets.get(code) ?? [];
+    if (!isDirect && equivTargets.length === 0) continue;
 
     const slots = resolveOfferSlots(rec);
     if (slots.length === 0) continue;
 
-    if (rec.legacyId) {
-      legacyOfferIdMap[rec.legacyId] = rec.id;
-    }
+    const pushOffer = (targetCode: string, isEquiv: boolean) => {
+      const offerId = isEquiv ? `${rec.id}--eq-${targetCode.toLowerCase()}` : rec.id;
+      if (addedOfferIds.has(offerId)) return;
+      addedOfferIds.add(offerId);
 
-    const offer: ClassOffer = {
-      id: rec.id,
-      courseCode: code,
-      name: rec.name.trim(),
-      active: rec.active !== false,
-      slots,
+      if (!isEquiv && rec.legacyId) {
+        legacyOfferIdMap[rec.legacyId] = rec.id;
+      }
+
+      const offer: ClassOffer = {
+        id: offerId,
+        courseCode: targetCode,
+        ...(isEquiv ? { sourceCourseCode: code } : {}),
+        name: isEquiv ? `${rec.name.trim()} (Equiv. ${code})` : rec.name.trim(),
+        active: rec.active !== false,
+        slots: slots.map((s, idx) => ({ ...s, id: `${offerId}-s${idx + 1}` })),
+      };
+
+      if (typeof rec.professor === 'string' && rec.professor.trim()) {
+        offer.professor = rec.professor.trim();
+      }
+      if (typeof rec.notes === 'string' && rec.notes.trim()) {
+        offer.notes = rec.notes.trim();
+      }
+      if (typeof rec.difficultyOverride === 'number' && Number.isFinite(rec.difficultyOverride)) {
+        offer.difficultyOverride = clampDifficultyRaw(rec.difficultyOverride);
+      }
+
+      classOffers.push(offer);
     };
 
-    if (typeof rec.professor === 'string' && rec.professor.trim()) {
-      offer.professor = rec.professor.trim();
+    if (isDirect) pushOffer(code, false);
+    for (const targetCode of equivTargets) {
+      pushOffer(targetCode, true);
     }
-    if (typeof rec.notes === 'string' && rec.notes.trim()) {
-      offer.notes = rec.notes.trim();
-    }
-    if (typeof rec.difficultyOverride === 'number' && Number.isFinite(rec.difficultyOverride)) {
-      offer.difficultyOverride = clampDifficultyRaw(rec.difficultyOverride);
-    }
-
-    classOffers.push(offer);
   }
 
   const computedTotalCredits = courses.reduce((sum, c) => sum + c.credits.total, 0);
