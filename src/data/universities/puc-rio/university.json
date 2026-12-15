@@ -1,0 +1,238 @@
+{
+  "id": "puc-rio",
+  "name": "Pontifícia Universidade Católica do Rio de Janeiro",
+  "shortName": "PUC-Rio",
+  "currentTerm": "2026-2",
+  "currentTermLabel": "2026.2",
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 26,
+  "availableTerms": [
+    "2026-2"
+  ],
+  "courses": [
+    {
+      "id": "puc-rio-administracao",
+      "name": "Administração",
+      "shortName": "Administração (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/puc-rio-administracao.json"
+    },
+    {
+      "id": "puc-rio-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo",
+      "shortName": "Arquitetura e Urbanismo (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/puc-rio-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "puc-rio-artes-cenicas",
+      "name": "Artes Cênicas",
+      "shortName": "Artes Cênicas (PUC-Rio)",
+      "totalPeriods": 6,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/puc-rio-artes-cenicas.json"
+    },
+    {
+      "id": "puc-rio-ciencia-da-computacao",
+      "name": "Ciência da Computação",
+      "shortName": "Ciência da Computação (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/puc-rio-ciencia-da-computacao.json"
+    },
+    {
+      "id": "puc-rio-ciencias-economicas-economia",
+      "name": "Ciências Econômicas (Economia)",
+      "shortName": "Ciências Econômicas (Economia) (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/puc-rio-ciencias-economicas-economia.json"
+    },
+    {
+      "id": "puc-rio-design",
+      "name": "Design",
+      "shortName": "Design (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 318,
+      "curriculumFile": "curricula/puc-rio-design.json"
+    },
+    {
+      "id": "puc-rio-direito",
+      "name": "Direito",
+      "shortName": "Direito (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 279,
+      "curriculumFile": "curricula/puc-rio-direito.json"
+    },
+    {
+      "id": "puc-rio-engenharia-ambiental",
+      "name": "Engenharia Ambiental",
+      "shortName": "Engenharia Ambiental (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4540,
+      "curriculumFile": "curricula/puc-rio-engenharia-ambiental.json"
+    },
+    {
+      "id": "puc-rio-engenharia-civil",
+      "name": "Engenharia Civil",
+      "shortName": "Engenharia Civil (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4553,
+      "curriculumFile": "curricula/puc-rio-engenharia-civil.json"
+    },
+    {
+      "id": "puc-rio-engenharia-de-computacao",
+      "name": "Engenharia de Computação",
+      "shortName": "Engenharia de Computação (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/puc-rio-engenharia-de-computacao.json"
+    },
+    {
+      "id": "puc-rio-engenharia-de-controle-e-automacao",
+      "name": "Engenharia de Controle e Automação",
+      "shortName": "Engenharia de Controle e Automação (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 238,
+      "curriculumFile": "curricula/puc-rio-engenharia-de-controle-e-automacao.json"
+    },
+    {
+      "id": "puc-rio-engenharia-de-materiais-e-nanotecnologia",
+      "name": "Engenharia de Materiais e Nanotecnologia",
+      "shortName": "Engenharia de Materiais e Nanotecnologia (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4628,
+      "curriculumFile": "curricula/puc-rio-engenharia-de-materiais-e-nanotecnologia.json"
+    },
+    {
+      "id": "puc-rio-engenharia-de-petroleo",
+      "name": "Engenharia de Petróleo",
+      "shortName": "Engenharia de Petróleo (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 238,
+      "curriculumFile": "curricula/puc-rio-engenharia-de-petroleo.json"
+    },
+    {
+      "id": "puc-rio-engenharia-de-producao",
+      "name": "Engenharia de Produção",
+      "shortName": "Engenharia de Produção (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4615,
+      "curriculumFile": "curricula/puc-rio-engenharia-de-producao.json"
+    },
+    {
+      "id": "puc-rio-engenharia-eletrica",
+      "name": "Engenharia Elétrica",
+      "shortName": "Engenharia Elétrica (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4540,
+      "curriculumFile": "curricula/puc-rio-engenharia-eletrica.json"
+    },
+    {
+      "id": "puc-rio-engenharia-mecanica",
+      "name": "Engenharia Mecânica",
+      "shortName": "Engenharia Mecânica (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4559,
+      "curriculumFile": "curricula/puc-rio-engenharia-mecanica.json"
+    },
+    {
+      "id": "puc-rio-engenharia-quimica",
+      "name": "Engenharia Química",
+      "shortName": "Engenharia Química (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 4544,
+      "curriculumFile": "curricula/puc-rio-engenharia-quimica.json"
+    },
+    {
+      "id": "puc-rio-fisica",
+      "name": "Física",
+      "shortName": "Física (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 179,
+      "curriculumFile": "curricula/puc-rio-fisica.json"
+    },
+    {
+      "id": "puc-rio-jornalismo",
+      "name": "Jornalismo",
+      "shortName": "Jornalismo (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/puc-rio-jornalismo.json"
+    },
+    {
+      "id": "puc-rio-matematica",
+      "name": "Matemática",
+      "shortName": "Matemática (PUC-Rio)",
+      "totalPeriods": 7,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/puc-rio-matematica.json"
+    },
+    {
+      "id": "puc-rio-neurociencias",
+      "name": "Neurociências",
+      "shortName": "Neurociências (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 225,
+      "curriculumFile": "curricula/puc-rio-neurociencias.json"
+    },
+    {
+      "id": "puc-rio-pedagogia",
+      "name": "Pedagogia",
+      "shortName": "Pedagogia (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/puc-rio-pedagogia.json"
+    },
+    {
+      "id": "puc-rio-psicologia",
+      "name": "Psicologia",
+      "shortName": "Psicologia (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/puc-rio-psicologia.json"
+    },
+    {
+      "id": "puc-rio-quimica",
+      "name": "Química",
+      "shortName": "Química (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/puc-rio-quimica.json"
+    },
+    {
+      "id": "puc-rio-relacoes-internacionais",
+      "name": "Relações Internacionais",
+      "shortName": "Relações Internacionais (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 212,
+      "curriculumFile": "curricula/puc-rio-relacoes-internacionais.json"
+    },
+    {
+      "id": "puc-rio-servico-social",
+      "name": "Serviço Social",
+      "shortName": "Serviço Social (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/puc-rio-servico-social.json"
+    },
+    {
+      "id": "puc-rio-sistemas-de-informacao",
+      "name": "Sistemas de Informação",
+      "shortName": "Sistemas de Informação (PUC-Rio)",
+      "totalPeriods": 8,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/puc-rio-sistemas-de-informacao.json"
+    },
+    {
+      "id": "puc-rio-teologia",
+      "name": "Teologia",
+      "shortName": "Teologia (PUC-Rio)",
+      "totalPeriods": 10,
+      "totalCredits": 232,
+      "curriculumFile": "curricula/puc-rio-teologia.json"
+    }
+  ]
+}

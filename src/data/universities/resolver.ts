@@ -29,7 +29,7 @@ const subjectShardLoaders = import.meta.glob<UniversitySubjectsMap>('./*/subject
 // Curriculos: apenas o curso padrao (ufrj-eel) e universidades pequenas entram no bundle inicial;
 // todos os demais sao baixados sob demanda (1 arquivo por curso, so quando alguem escolhe o curso).
 const eagerCurriculaModules = import.meta.glob<CurriculumDefinition>(
-  ['./*/curricula/*.json', '!./ufrj/curricula/*.json', '!./uff/curricula/*.json'],
+  ['./*/curricula/*.json', '!./ufrj/curricula/*.json', '!./uff/curricula/*.json', '!./puc-rio/curricula/*.json'],
   { eager: true, import: 'default' }
 );
 const lazyCurriculaLoaders = import.meta.glob<CurriculumDefinition>('./*/curricula/*.json', {

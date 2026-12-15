@@ -127,14 +127,17 @@ export const FlowchartTab: React.FC = () => {
   );
 
   const handleCardMouseLeave = useCallback(
-    (code: string) => {
+    (_code: string) => {
       if (hoverEnterTimerRef.current !== null) {
         window.clearTimeout(hoverEnterTimerRef.current);
         hoverEnterTimerRef.current = null;
       }
       if (pinnedCode) return;
+      if (hoverLeaveTimerRef.current !== null) {
+        window.clearTimeout(hoverLeaveTimerRef.current);
+      }
       hoverLeaveTimerRef.current = window.setTimeout(() => {
-        setHoveredCode((prev) => (prev === code ? null : prev));
+        setHoveredCode(null);
         hoverLeaveTimerRef.current = null;
       }, 120);
     },

@@ -283,4 +283,14 @@ describe('normalized university data layer & resolveCurriculum', () => {
       difficultyOverride: 2.5,
     });
   });
+
+  it('lazy-loads on-demand PUC-Rio curricula and subject shards', async () => {
+    const courseId = 'puc-rio-ciencia-da-computacao';
+    expect(isBuiltInCurriculumLoaded(courseId)).toBe(false);
+    const loaded = await loadBuiltInCurriculum(courseId);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.isStub).toBeFalsy();
+    expect((loaded?.courses.length ?? 0)).toBeGreaterThan(40);
+    expect(loaded?.defaultSettings?.maxCreditsLimit).toBe(0);
+  });
 });
