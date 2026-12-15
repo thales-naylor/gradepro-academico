@@ -9,6 +9,7 @@ import { createDefaultCourses, createDefaultState } from '../../data/defaultCurr
 import type { BlockedSlot, ClassOffer } from '../../types';
 import {
   generateAiDossierMarkdown,
+  generateBatchImportPrompt,
   generateDifficultyCalibrationPrompt,
   generateNewCourseAiPrompt,
   parseAiPlanImport,
@@ -1072,5 +1073,21 @@ describe('AI dossier export, AI plan import, batch SIGA import & auto-balancer',
     });
     expect(cap50OrMore.scenario.semesters).toHaveLength(1);
     expect(cap50OrMore.scenario.semesters[0].selectedCourses).toHaveLength(6);
+  });
+
+  it('generates instructive batch import prompt with active course codes and valid JSON example', () => {
+    const state = createDefaultState(false);
+    const catalog = getAllCatalogs()[0];
+    const prompt = generateBatchImportPrompt(state, catalog);
+    expect(prompt).toContain(catalog.name);
+    expect(prompt).toContain('EEL410');
+    expect(prompt).toContain('"classOffers"');
+
+    const parsedExample = parseBatchCatalogImport(prompt);
+    expect(parsedExample.ok).toBe(true);
+    if (parsedExample.ok) {
+      expect(parsedExample.data.courses.length).toBeGreaterThanOrEqual(1);
+      expect(parsedExample.data.classOffers.length).toBeGreaterThanOrEqual(1);
+    }
   });
 });

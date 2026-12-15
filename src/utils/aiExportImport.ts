@@ -929,3 +929,87 @@ export function generateNewCourseAiPrompt(params?: {
     `[COLE OU ANEXE AQUI SUAS FONTES — PDF, PRINT, HTML OU TEXTO]`,
   ].join('\n');
 }
+
+/**
+ * Generates an instructive prompt for AI (ChatGPT / Gemini / Claude / AGY)
+ * to convert schedule tables, PDFs, or screenshots into a { courses, classOffers }
+ * batch JSON ready to import into the active course.
+ */
+export function generateBatchImportPrompt(
+  state: AppState,
+  catalog?: CourseCatalog
+): string {
+  const courseName = catalog?.name || 'Curso Atual';
+  const inst = catalog?.institution || 'Universidade';
+  const periods = catalog?.totalPeriods && catalog.totalPeriods > 0 ? catalog.totalPeriods : 8;
+
+  const prioritized = [...state.courses].sort((a, b) => {
+    const statusWeight = (s: Course['status']) =>
+      s === 'pendente' ? 0 : s === 'cursando' ? 1 : 2;
+    const sw = statusWeight(a.status) - statusWeight(b.status);
+    if (sw !== 0) return sw;
+    const catWeight = (cat: CourseCategory) => (cat === 'obrigatoria' ? 0 : 1);
+    const cw = catWeight(a.category) - catWeight(b.category);
+    if (cw !== 0) return cw;
+    return a.recommendedPeriod - b.recommendedPeriod || a.code.localeCompare(b.code);
+  });
+
+  const shown = prioritized.slice(0, 100);
+  const codeLines = shown.map(
+    (c) => `- \`${c.code}\`: ${c.name} (${c.recommendedPeriod}º per., ${c.credits.total} cr)`
+  );
+  if (prioritized.length > shown.length) {
+    codeLines.push(
+      `- ... (+${prioritized.length - shown.length} outras disciplinas já cadastradas no curso)`
+    );
+  }
+
+  const exampleBatchJson = JSON.stringify(
+    {
+      courses: [
+        {
+          code: 'MAT999',
+          name: 'Disciplina Nova ou Atualizada (opcional)',
+          recommendedPeriod: 3,
+          credits: [4, 4, 0],
+          category: 'obrigatoria',
+          prerequisites: ['MAT101'],
+          difficulty: 3.5,
+        },
+      ],
+      classOffers: [
+        {
+          courseCode: shown[0]?.code ?? 'MAT101',
+          name: 'Turma A',
+          professor: 'Prof. Nome (opcional)',
+          difficultyOverride: null,
+          schedule: 'TER 10-12, QUI 10-12, SEX 13-15 (Lab)',
+        },
+      ],
+    },
+    null,
+    2
+  );
+
+  return [
+    `Você é um assistente que converte quadros de horários, ementas, prints ou PDFs universitários em JSON pronto para importar no GradePro.`,
+    ``,
+    `## Curso ativo no GradePro`,
+    `- **Curso:** ${courseName} (${inst} · ${periods} períodos)`,
+    `- **Códigos já existentes (use exatamente o mesmo \`courseCode\` ao gerar turmas):**`,
+    ...codeLines,
+    ``,
+    `## Como responder`,
+    `1. **Se eu enviei apenas horários/turmas de matérias que já existem acima:** deixe \`"courses": []\` e preencha apenas \`"classOffers"\`.`,
+    `2. **Se eu enviei matérias novas ou pré-requisitos atualizados:** preencha \`"courses"\` (com \`code\`, \`name\`, \`recommendedPeriod\`, \`credits: [total, teorica, pratica]\`, \`category: "obrigatoria" | "restrita" | "livre"\`, \`prerequisites\`, \`difficulty\`) e as respectivas turmas em \`"classOffers"\`.`,
+    `3. **Horários em \`schedule\`:** use texto simples no formato \`"SEG 08-10, QUA 08-10, SEX 13-15 (Lab)"\` com os dias \`SEG\`, \`TER\`, \`QUA\`, \`QUI\`, \`SEX\`, \`SAB\` e tipo opcional \`(Teórica)\`, \`(Prática)\` ou \`(Lab)\`.`,
+    `4. **Retorne APENAS um bloco \`\`\`json válido** exatamente neste modelo (sem texto cortado nem comentários):`,
+    ``,
+    '```json',
+    exampleBatchJson,
+    '```',
+    ``,
+    `---`,
+    `[COLE OU ANEXE AQUI O PDF, PRINT, HTML OU TEXTO DOS HORÁRIOS / MATÉRIAS]`,
+  ].join('\n');
+}

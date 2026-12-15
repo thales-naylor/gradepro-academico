@@ -25,6 +25,7 @@ import type {
 } from '../types';
 import {
   generateAiDossierMarkdown,
+  generateBatchImportPrompt,
   generateDifficultyCalibrationPrompt,
   parseAiPlanImport,
   parseBatchCatalogImport,
@@ -70,7 +71,7 @@ export interface LastPostponeImpact {
   courseCode: string;
 }
 
-export type AiHubInitialTab = 'dossier' | 'import_plan' | 'difficulties' | 'batch_import';
+export type AiHubInitialTab = 'import_plan' | 'batch_import' | 'difficulties';
 
 export type TutorialContext = 'flowchart' | 'plan' | 'schedule';
 
@@ -204,6 +205,8 @@ interface AppStateContextValue {
   copyAiDossierToClipboard: () => Promise<boolean>;
   getDifficultyPromptText: () => string;
   copyDifficultyPromptToClipboard: () => Promise<boolean>;
+  getBatchImportPromptText: () => string;
+  copyBatchImportPromptToClipboard: () => Promise<boolean>;
   importAiPlan: (jsonText: string) => { ok: boolean; error?: string; warnings?: string[] };
   importDifficulties: (
     jsonText: string
@@ -449,7 +452,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setSidebarOpen((prev) => !prev);
   }, []);
 
-  const openAiHub = useCallback((tab: AiHubInitialTab = 'dossier') => {
+  const openAiHub = useCallback((tab: AiHubInitialTab = 'import_plan') => {
     setAiHubTab(tab);
   }, []);
 
@@ -1519,6 +1522,29 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     }
   }, [state, activeCatalog, pushToast]);
 
+  const getBatchImportPromptText = useCallback(() => {
+    return generateBatchImportPrompt(state, activeCatalog);
+  }, [state, activeCatalog]);
+
+  const copyBatchImportPromptToClipboard = useCallback(async (): Promise<boolean> => {
+    const prompt = generateBatchImportPrompt(state, activeCatalog);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      pushToast({
+        title: 'Prompt de importação copiado',
+        description: 'Cole na IA junto com o PDF, print ou horários e traga o JSON retornado.',
+        tone: 'success',
+      });
+      return true;
+    } catch {
+      pushToast({
+        title: 'Não foi possível copiar automaticamente',
+        tone: 'warning',
+      });
+      return false;
+    }
+  }, [state, activeCatalog, pushToast]);
+
   const importDifficulties = useCallback(
     (jsonText: string) => {
       const parsed = parseDifficultiesImport(jsonText, state);
@@ -1829,6 +1855,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     copyAiDossierToClipboard,
     getDifficultyPromptText,
     copyDifficultyPromptToClipboard,
+    getBatchImportPromptText,
+    copyBatchImportPromptToClipboard,
     importAiPlan,
     importDifficulties,
     importBatchIntoCurrentCourse,

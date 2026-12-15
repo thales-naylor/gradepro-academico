@@ -1,11 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  ChevronDown,
+  ChevronRight,
   Clock,
   Compass,
   Download,
   FileJson,
-  FileText,
   Mail,
   Palette,
   PanelLeftClose,
@@ -17,6 +18,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { getThemeOption } from '../../utils/themes';
 import { ThemeSelector } from './ThemeSelector';
 
 /**
@@ -46,6 +48,14 @@ export const SideDrawer: React.FC = () => {
   } = useAppState();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [themesOpen, setThemesOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
+
+  const activeThemeMeta = getThemeOption(state.settings.themePalette);
+  const modeLabel = state.settings.theme === 'dark' ? 'Escuro' : 'Claro';
+  const creditCap = state.settings.maxCreditsLimit ?? 32;
+  const capLabel = creditCap > 0 ? `${creditCap} cr` : 'livre';
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -190,201 +200,318 @@ export const SideDrawer: React.FC = () => {
             </section>
 
             {/* 2. AI & Batch Tools */}
-            <section className="space-y-1">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1 mb-1">
-                IA &amp; Importação (AGY / Gemini / ChatGPT)
+            <section className="space-y-1.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
+                IA &amp; Importação
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  closeOnMobile();
-                  openAiHub('dossier');
-                }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer"
-              >
-                <FileText className="w-4 h-4 text-indigo-500 shrink-0" />
-                Exportar Dossiê p/ IA (.md)
-              </button>
               <button
                 type="button"
                 onClick={() => {
                   closeOnMobile();
                   openAiHub('import_plan');
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
               >
                 <Sparkles className="w-4 h-4 text-indigo-500 shrink-0" />
-                Importar Plano Gerado por IA
+                <div className="text-left min-w-0">
+                  <div className="text-xs font-medium leading-tight">Montar Plano com IA</div>
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                    Copiar situação + importar plano
+                  </div>
+                </div>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  closeOnMobile();
-                  openAiHub('difficulties');
-                }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer"
-              >
-                <Star className="w-4 h-4 text-amber-500 shrink-0" />
-                Estimar / Importar Dificuldades (★)
-              </button>
+
               <button
                 type="button"
                 onClick={() => {
                   closeOnMobile();
                   openAiHub('batch_import');
                 }}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
               >
                 <FileJson className="w-4 h-4 text-emerald-500 shrink-0" />
-                Importar Lote de Matérias (JSON / IA)
+                <div className="text-left min-w-0">
+                  <div className="text-xs font-medium leading-tight">Importar Matérias / Turmas</div>
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                    Prompt p/ converter horários/PDF
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  closeOnMobile();
+                  openAiHub('difficulties');
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-800 dark:text-zinc-200 cursor-pointer transition-colors"
+              >
+                <Star className="w-4 h-4 text-amber-500 shrink-0" />
+                <div className="text-left min-w-0">
+                  <div className="text-xs font-medium leading-tight">Estimar Dificuldades (★)</div>
+                  <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                    Calibrar estrelas com IA
+                  </div>
+                </div>
               </button>
             </section>
 
-            {/* 3. Appearance & Themes */}
-            <section className="space-y-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
-                <Palette className="w-3 h-3" />
-                Aparência & Temas
-              </div>
-              <ThemeSelector compact />
-            </section>
-
-            {/* 4. Academic Settings */}
-            <section className="space-y-2">
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
-                <Settings2 className="w-3 h-3" />
-                Configurações
-              </div>
-
-              <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 p-3 space-y-2.5">
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Período atual
-                    </label>
-                    <input
-                      type="number"
-                      min={1}
-                      max={16}
-                      value={state.settings.currentPeriod}
-                      onChange={(e) =>
-                        updateSettings({
-                          currentPeriod: Math.max(1, Math.min(16, Number(e.target.value) || 1)),
-                        })
-                      }
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Semestre atual
-                    </label>
-                    <input
-                      type="text"
-                      value={state.settings.currentSemesterLabel}
-                      onChange={(e) => updateSettings({ currentSemesterLabel: e.target.value })}
-                      placeholder="2026.2"
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Teto créditos (0 = livre)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      max={60}
-                      value={state.settings.maxCreditsLimit ?? 32}
-                      onChange={(e) => {
-                        const raw = Number(e.target.value);
-                        updateSettings({
-                          maxCreditsLimit: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
-                        });
-                      }}
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Alerta carga alta
-                    </label>
-                    <input
-                      type="number"
-                      min={10}
-                      max={50}
-                      value={state.settings.maxCreditsWarning}
-                      onChange={(e) =>
-                        updateSettings({
-                          maxCreditsWarning: Math.max(10, Number(e.target.value) || 26),
-                        })
-                      }
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-                    />
-                  </div>
-
-                  <div className="col-span-2">
-                    <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Teto de jubilamento (períodos · padrão {activeCatalog.totalPeriods * 2})
-                    </label>
-                    <input
-                      type="number"
-                      min={activeCatalog.totalPeriods}
-                      max={40}
-                      value={state.settings.maxCoursePeriods ?? activeCatalog.totalPeriods * 2}
-                      onChange={(e) =>
-                        updateSettings({
-                          maxCoursePeriods: Math.max(
-                            activeCatalog.totalPeriods,
-                            Number(e.target.value) || activeCatalog.totalPeriods * 2
-                          ),
-                        })
-                      }
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
-                    />
+            {/* 3. Appearance & Themes (Collapsible Accordion) */}
+            <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setThemesOpen((v) => !v)}
+                aria-expanded={themesOpen}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-50/70 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-left cursor-pointer transition-colors"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Palette className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-100 leading-tight">
+                      Aparência & Temas
+                    </div>
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {activeThemeMeta.name} · {modeLabel}
+                    </div>
                   </div>
                 </div>
-
-                <label className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={sidebarDefaultOpen}
-                    onChange={(e) => updateSettings({ sidebarDefaultOpen: e.target.checked })}
-                    className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
-                  />
-                  Manter barra lateral aberta ao iniciar
-                </label>
-              </div>
+                {themesOpen ? (
+                  <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                )}
+              </button>
+              {themesOpen && (
+                <div className="p-2.5 border-t border-zinc-200 dark:border-zinc-800">
+                  <ThemeSelector compact />
+                </div>
+              )}
             </section>
 
-            {/* 4. Backup & Maintenance */}
-            <section className="space-y-2">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400 px-1">
-                Backup & Manutenção
-              </div>
+            {/* 4. Academic Settings (Collapsible Accordion) */}
+            <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setSettingsOpen((v) => !v)}
+                aria-expanded={settingsOpen}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-50/70 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-left cursor-pointer transition-colors"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Settings2 className="w-4 h-4 text-indigo-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-100 leading-tight">
+                      Configurações
+                    </div>
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {state.settings.currentPeriod}º · {state.settings.currentSemesterLabel} · {capLabel}
+                    </div>
+                  </div>
+                </div>
+                {settingsOpen ? (
+                  <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                )}
+              </button>
 
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={exportBackup}
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 cursor-pointer"
-                >
-                  <Download className="w-3.5 h-3.5" />
-                  Exportar
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 cursor-pointer"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  Importar
-                </button>
-              </div>
+              {settingsOpen && (
+                <div className="p-3 space-y-2.5 border-t border-zinc-200 dark:border-zinc-800">
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Período atual
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={16}
+                        value={state.settings.currentPeriod}
+                        onChange={(e) =>
+                          updateSettings({
+                            currentPeriod: Math.max(1, Math.min(16, Number(e.target.value) || 1)),
+                          })
+                        }
+                        className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Semestre atual
+                      </label>
+                      <input
+                        type="text"
+                        value={state.settings.currentSemesterLabel}
+                        onChange={(e) => updateSettings({ currentSemesterLabel: e.target.value })}
+                        placeholder="2026.2"
+                        className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Teto créditos (0 = livre)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={60}
+                        value={state.settings.maxCreditsLimit ?? 32}
+                        onChange={(e) => {
+                          const raw = Number(e.target.value);
+                          updateSettings({
+                            maxCreditsLimit: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
+                          });
+                        }}
+                        className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Alerta carga alta
+                      </label>
+                      <input
+                        type="number"
+                        min={10}
+                        max={50}
+                        value={state.settings.maxCreditsWarning}
+                        onChange={(e) =>
+                          updateSettings({
+                            maxCreditsWarning: Math.max(10, Number(e.target.value) || 26),
+                          })
+                        }
+                        className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
+
+                    <div className="col-span-2">
+                      <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
+                        Teto de jubilamento (períodos · padrão {activeCatalog.totalPeriods * 2})
+                      </label>
+                      <input
+                        type="number"
+                        min={activeCatalog.totalPeriods}
+                        max={40}
+                        value={state.settings.maxCoursePeriods ?? activeCatalog.totalPeriods * 2}
+                        onChange={(e) =>
+                          updateSettings({
+                            maxCoursePeriods: Math.max(
+                              activeCatalog.totalPeriods,
+                              Number(e.target.value) || activeCatalog.totalPeriods * 2
+                            ),
+                          })
+                        }
+                        className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
+                      />
+                    </div>
+                  </div>
+
+                  <label className="flex items-center gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-800 text-[11px] text-zinc-700 dark:text-zinc-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={sidebarDefaultOpen}
+                      onChange={(e) => updateSettings({ sidebarDefaultOpen: e.target.checked })}
+                      className="rounded border-zinc-300 dark:border-zinc-700 text-indigo-600"
+                    />
+                    Manter barra lateral aberta ao iniciar
+                  </label>
+                </div>
+              )}
+            </section>
+
+            {/* 5. Backup & Maintenance (Collapsible Accordion) */}
+            <section className="rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setBackupOpen((v) => !v)}
+                aria-expanded={backupOpen}
+                className="w-full flex items-center justify-between gap-2 px-3 py-2.5 bg-zinc-50/70 dark:bg-zinc-900/50 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-left cursor-pointer transition-colors"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <Download className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-100 leading-tight">
+                      Backup & Manutenção
+                    </div>
+                    <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">
+                      Exportar · Importar · Resetar
+                    </div>
+                  </div>
+                </div>
+                {backupOpen ? (
+                  <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
+                ) : (
+                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                )}
+              </button>
+
+              {backupOpen && (
+                <div className="p-2.5 space-y-2 border-t border-zinc-200 dark:border-zinc-800">
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={exportBackup}
+                      className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      Exportar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Importar
+                    </button>
+                  </div>
+
+                  <div className="space-y-1 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        refreshCatalogKeepingUser();
+                        closeOnMobile();
+                      }}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-indigo-600 dark:text-indigo-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      Sincronizar Catálogo Padrão
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetProgressOnly();
+                        closeOnMobile();
+                      }}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Zerar Apenas Progresso
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            'Tem certeza? Isso apagará seus cenários, estrelas e progresso atual para restaurar o padrão de fábrica.'
+                          )
+                        ) {
+                          resetToDefault(false);
+                          closeOnMobile();
+                        }
+                      }}
+                      className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Restaurar Padrão de Fábrica
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <input
                 ref={fileInputRef}
                 type="file"
@@ -392,60 +519,20 @@ export const SideDrawer: React.FC = () => {
                 onChange={handleImportFile}
                 className="hidden"
               />
-
-              <div className="space-y-1 pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    openContactModal('suggestion');
-                    closeOnMobile();
-                  }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
-                >
-                  <Mail className="w-3.5 h-3.5" />
-                  Sugestão ou Pedir Curso
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    refreshCatalogKeepingUser();
-                    closeOnMobile();
-                  }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-indigo-600 dark:text-indigo-400 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
-                >
-                  <RefreshCw className="w-3.5 h-3.5" />
-                  Sincronizar Catálogo Padrão
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetProgressOnly();
-                    closeOnMobile();
-                  }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Zerar Apenas Progresso
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        'Tem certeza? Isso apagará seus cenários, estrelas e progresso atual para restaurar o padrão de fábrica.'
-                      )
-                    ) {
-                      resetToDefault(false);
-                      closeOnMobile();
-                    }
-                  }}
-                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Restaurar Padrão de Fábrica
-                </button>
-              </div>
             </section>
+
+            {/* 6. Suggestions / Course Request (always easy to reach) */}
+            <button
+              type="button"
+              onClick={() => {
+                openContactModal('suggestion');
+                closeOnMobile();
+              }}
+              className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/8 hover:bg-emerald-500/15 text-xs font-medium text-emerald-700 dark:text-emerald-400 cursor-pointer transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              Sugestão ou Pedir Curso
+            </button>
           </div>
         </div>
       </aside>

@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileJson,
-  FileText,
   Sparkles,
   Star,
   Upload,
@@ -12,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 
-export type AiHubTab = 'dossier' | 'import_plan' | 'difficulties' | 'batch_import';
+export type AiHubTab = 'import_plan' | 'batch_import' | 'difficulties';
 
 interface AiHubModalProps {
   onClose: () => void;
@@ -56,7 +57,7 @@ const DIFFICULTIES_EXAMPLE = `{
 
 export const AiHubModal: React.FC<AiHubModalProps> = ({
   onClose,
-  initialTab = 'dossier',
+  initialTab = 'import_plan',
 }) => {
   const {
     getAiDossierText,
@@ -64,6 +65,8 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
     copyAiDossierToClipboard,
     getDifficultyPromptText,
     copyDifficultyPromptToClipboard,
+    getBatchImportPromptText,
+    copyBatchImportPromptToClipboard,
     importAiPlan,
     importDifficulties,
     importBatchIntoCurrentCourse,
@@ -71,7 +74,11 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
 
   const [tab, setTab] = useState<AiHubTab>(initialTab);
   const [copied, setCopied] = useState(false);
+  const [copiedBatchPrompt, setCopiedBatchPrompt] = useState(false);
   const [copiedDiffPrompt, setCopiedDiffPrompt] = useState(false);
+  const [showDossierPreview, setShowDossierPreview] = useState(false);
+  const [showBatchPromptPreview, setShowBatchPromptPreview] = useState(false);
+  const [showDiffPromptPreview, setShowDiffPromptPreview] = useState(false);
   const [planJson, setPlanJson] = useState('');
   const [diffJson, setDiffJson] = useState('');
   const [batchJson, setBatchJson] = useState('');
@@ -83,10 +90,19 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const dossierText = useMemo(() => getAiDossierText(), [getAiDossierText]);
+  const batchPromptText = useMemo(() => getBatchImportPromptText(), [getBatchImportPromptText]);
   const difficultyPromptText = useMemo(
     () => getDifficultyPromptText(),
     [getDifficultyPromptText]
   );
+
+  const dossierSizeKb = Math.max(1, Math.round(dossierText.length / 1024));
+  const isLargeDossier = dossierText.length > 22000;
+
+  useEffect(() => {
+    setTab(initialTab);
+    setFeedback(null);
+  }, [initialTab]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -101,6 +117,14 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
     if (ok) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleCopyBatchPrompt = async () => {
+    const ok = await copyBatchImportPromptToClipboard();
+    if (ok) {
+      setCopiedBatchPrompt(true);
+      window.setTimeout(() => setCopiedBatchPrompt(false), 2000);
     }
   };
 
@@ -186,10 +210,10 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
             <Sparkles className="w-4.5 h-4.5 text-indigo-500" />
             <div>
               <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                Central de IA & Importação em Lote
+                Assistente de IA & Importação
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Exporte dossiê para AGY/Gemini, importe grades, calibre dificuldades ★ ou importe matérias/turmas em lote.
+                Fluxos guiados em 2 passos para montar planos, converter horários/matérias e calibrar ★ com qualquer IA.
               </p>
             </div>
           </div>
@@ -202,23 +226,8 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
           </button>
         </div>
 
-        {/* Sub-tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('dossier');
-              setFeedback(null);
-            }}
-            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-              tab === 'dossier'
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
-                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            Dossiê (.md)
-          </button>
+        {/* Sub-tabs (3 clear workflows) */}
+        <div className="grid grid-cols-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60">
           <button
             type="button"
             onClick={() => {
@@ -232,22 +241,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
-            Plano IA
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTab('difficulties');
-              setFeedback(null);
-            }}
-            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
-              tab === 'difficulties'
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
-                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-            }`}
-          >
-            <Star className="w-3.5 h-3.5" />
-            Dificuldades ★
+            Plano com IA
           </button>
           <button
             type="button"
@@ -257,12 +251,27 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
             }}
             className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
               tab === 'batch_import'
-                ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400 bg-white dark:bg-zinc-900'
+                ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-white dark:bg-zinc-900'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
             }`}
           >
             <FileJson className="w-3.5 h-3.5" />
-            Importar em Lote
+            Matérias &amp; Turmas
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('difficulties');
+              setFeedback(null);
+            }}
+            className={`py-2.5 px-2 text-xs font-medium border-b-2 flex items-center justify-center gap-1.5 cursor-pointer ${
+              tab === 'difficulties'
+                ? 'border-amber-500 text-amber-600 dark:text-amber-400 bg-white dark:bg-zinc-900'
+                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
+            }`}
+          >
+            <Star className="w-3.5 h-3.5" />
+            Dificuldades ★
           </button>
         </div>
 
@@ -295,74 +304,224 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
             </div>
           )}
 
-          {/* TAB 1: EXPORT DOSSIER */}
-          {tab === 'dossier' && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Inclui concluídas, cursando, pendentes (com pré-requisitos e ★), turmas/professores, bloqueios e o formato JSON para a IA responder.
-                </p>
-                <div className="flex items-center gap-2">
+          {/* TAB 1: PLANO COM IA (2-STEP FLOW WITH INTEGRATED DOSSIER PROMPT) */}
+          {tab === 'import_plan' && (
+            <div className="space-y-4">
+              {/* Step 1: Copy/Download full academic dossier + prompt */}
+              <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/5 p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-indigo-800 dark:text-indigo-300">
+                      Passo 1: Envie sua situação para o ChatGPT, Gemini, Claude ou AGY
+                    </div>
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      O botão já envia suas matérias concluídas, cursando, pendentes, pré-requisitos, ★ de dificuldade, turmas, bloqueios e o pedido de JSON pronto. Você pode acrescentar preferências extras no chat (ex.: <em>"quero sexta livre"</em>).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    {isLargeDossier ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={exportAiDossierFile}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Baixar .md (~{dossierSizeKb} KB)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleCopyDossier}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/10 cursor-pointer"
+                        >
+                          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copied ? 'Copiado!' : 'Copiar mesmo assim'}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleCopyDossier}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+                        >
+                          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copied ? 'Copiado!' : `Copiar Prompt + Dossiê (~${dossierSizeKb} KB)`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={exportAiDossierFile}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          Baixar .md
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                {isLargeDossier && (
+                  <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-200">
+                    Seu dossiê tem <strong>~{dossierSizeKb} KB</strong> (muitas matérias/turmas). Se o chat cortar ao colar, clique em <strong>Baixar .md</strong> e anexe o arquivo na conversa com a IA.
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setShowDossierPreview((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  {showDossierPreview ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  {showDossierPreview ? 'Ocultar prévia do dossiê' : 'Pré-visualizar prompt/dossiê'}
+                </button>
+
+                {showDossierPreview && (
+                  <pre className="max-h-56 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                    {dossierText}
+                  </pre>
+                )}
+              </div>
+
+              {/* Step 2: Paste AI JSON response */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      Passo 2: Cole ou carregue a resposta da IA
+                    </div>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Pode colar a resposta inteira ou só o bloco <code className="font-mono">```json</code>. Ele cria um <strong>novo cenário</strong> sem apagar os atuais.
+                    </p>
+                  </div>
                   <button
                     type="button"
-                    onClick={handleCopyDossier}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    {copied ? 'Copiado!' : 'Copiar para IA'}
+                    <Upload className="w-3.5 h-3.5" />
+                    Carregar .json
                   </button>
+                </div>
+
+                <textarea
+                  rows={8}
+                  value={planJson}
+                  onChange={(e) => setPlanJson(e.target.value)}
+                  placeholder='{ "format": "gradepro-ai-plan", "scenarioName": "Plano Gemini", "semesters": [...] }'
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                />
+
+                <div className="flex justify-end">
                   <button
                     type="button"
-                    onClick={exportAiDossierFile}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    disabled={!planJson.trim()}
+                    onClick={handleImportPlanSubmit}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    Baixar .md
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Importar como Novo Cenário
                   </button>
                 </div>
               </div>
-
-              <pre className="max-h-96 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 p-3.5 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
-                {dossierText}
-              </pre>
             </div>
           )}
 
-          {/* TAB 2: IMPORT AI PLAN */}
-          {tab === 'import_plan' && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Cole o bloco JSON gerado pelo AGY/Gemini (pode incluir <code className="font-mono">```json</code>). Ele vira um <strong>novo cenário</strong> sem apagar os atuais.
-                </p>
+          {/* TAB 2: IMPORTAR MATÉRIAS & TURMAS (2-STEP GUIDED FLOW) */}
+          {tab === 'batch_import' && (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/5 p-3.5 space-y-2.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="space-y-1 min-w-0 flex-1">
+                    <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                      Passo 1: Peça para a IA transformar horários/PDF/prints em JSON
+                    </div>
+                    <p className="text-[11px] text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                      Copie o prompt abaixo (ele já leva os códigos das matérias deste curso), cole no ChatGPT, Gemini, Claude ou AGY junto com o PDF, print ou texto dos horários da sua faculdade, e traga o JSON retornado.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyBatchPrompt}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shrink-0"
+                  >
+                    {copiedBatchPrompt ? (
+                      <Check className="w-3.5 h-3.5" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                    {copiedBatchPrompt ? 'Prompt Copiado!' : 'Copiar Prompt p/ IA'}
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                  onClick={() => setShowBatchPromptPreview((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
-                  <Upload className="w-3.5 h-3.5" />
-                  Carregar .json
+                  {showBatchPromptPreview ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                  {showBatchPromptPreview ? 'Ocultar prévia do prompt' : 'Pré-visualizar prompt'}
                 </button>
+
+                {showBatchPromptPreview && (
+                  <pre className="max-h-52 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                    {batchPromptText}
+                  </pre>
+                )}
               </div>
 
-              <textarea
-                rows={11}
-                value={planJson}
-                onChange={(e) => setPlanJson(e.target.value)}
-                placeholder='{ "format": "gradepro-ai-plan", "scenarioName": "Plano Gemini", "semesters": [...] }'
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-              />
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
+                      Passo 2: Cole ou carregue o JSON retornado
+                    </div>
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Atualiza ou cria disciplinas e turmas com horários em texto (<code className="font-mono">"TER 10-12, QUI 10-12"</code>).
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setBatchJson(BATCH_TEMPLATE_EXAMPLE)}
+                      className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      Ver Exemplo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      Carregar .json
+                    </button>
+                  </div>
+                </div>
 
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={!planJson.trim()}
-                  onClick={handleImportPlanSubmit}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  Importar como Novo Cenário
-                </button>
+                <textarea
+                  rows={8}
+                  value={batchJson}
+                  onChange={(e) => setBatchJson(e.target.value)}
+                  placeholder={BATCH_TEMPLATE_EXAMPLE}
+                  className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
+                />
+
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={!batchJson.trim()}
+                    onClick={handleBatchImportSubmit}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    Importar no Curso Atual
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -370,7 +529,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
           {/* TAB 3: CALIBRATE / IMPORT DIFFICULTIES VIA AI */}
           {tab === 'difficulties' && (
             <div className="space-y-3.5">
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
                     Passo 1: Peça para o AGY ou Gemini estimar as dificuldades (0.5 a 5.0 ★)
@@ -391,6 +550,25 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
                 <p className="text-[11px] text-zinc-600 dark:text-zinc-400">
                   Você pode colar junto comentários de veteranos ou avaliações de professores — o prompt já envia todas as {difficultyPromptText.split('\n').filter((l) => l.startsWith('- `')).length} entradas do seu curso e pede o JSON pronto abaixo.
                 </p>
+
+                <button
+                  type="button"
+                  onClick={() => setShowDiffPromptPreview((v) => !v)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                >
+                  {showDiffPromptPreview ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
+                  {showDiffPromptPreview ? 'Ocultar prévia do prompt' : 'Pré-visualizar prompt'}
+                </button>
+
+                {showDiffPromptPreview && (
+                  <pre className="max-h-52 overflow-auto rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 text-[11px] font-mono text-zinc-800 dark:text-zinc-200 whitespace-pre-wrap leading-relaxed">
+                    {difficultyPromptText}
+                  </pre>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -436,54 +614,6 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
                     Aplicar Dificuldades ★
                   </button>
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 4: BATCH IMPORT COURSES & OFFERS */}
-          {tab === 'batch_import' && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Adicione ou atualize várias disciplinas e turmas de uma vez no curso ativo. Aceita horários em texto simples (<code className="font-mono">"schedule": "TER 10-12, QUI 10-12"</code>).
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setBatchJson(BATCH_TEMPLATE_EXAMPLE)}
-                    className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
-                  >
-                    Ver Exemplo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    Carregar .json
-                  </button>
-                </div>
-              </div>
-
-              <textarea
-                rows={11}
-                value={batchJson}
-                onChange={(e) => setBatchJson(e.target.value)}
-                placeholder={BATCH_TEMPLATE_EXAMPLE}
-                className="w-full px-3 py-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-xs font-mono text-zinc-900 dark:text-zinc-100"
-              />
-
-              <div className="flex justify-end">
-                <button
-                  type="button"
-                  disabled={!batchJson.trim()}
-                  onClick={handleBatchImportSubmit}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white cursor-pointer"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  Importar no Curso Atual
-                </button>
               </div>
             </div>
           )}
