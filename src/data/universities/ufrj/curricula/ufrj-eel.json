@@ -22,21 +22,41 @@
       "recommendedPeriod": 1,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "MAC113",
+        "MAC114",
+        "MAE111",
+        "MAW111",
+        "MAW121",
+        "MCG115"
+      ]
     },
     {
       "courseCode": "FIT112",
       "recommendedPeriod": 1,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEW110",
+        "FIS112",
+        "FIT111",
+        "FIT113",
+        "FIT123",
+        "FIW121",
+        "FIW125"
+      ]
     },
     {
       "courseCode": "FIS111",
       "recommendedPeriod": 1,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "IFE115"
+      ]
     },
     {
       "courseCode": "IQG111",
@@ -69,7 +89,16 @@
       "prerequisites": [
         "MAC118"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "MAC123",
+        "MAC124",
+        "MAE121",
+        "MAE123",
+        "MAE992",
+        "MAW231",
+        "MCG234"
+      ]
     },
     {
       "courseCode": "FIT122",
@@ -89,28 +118,46 @@
         "FIS111",
         "FIT112"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEW121",
+        "EQE111",
+        "EQE112",
+        "EQW111",
+        "IFE125"
+      ]
     },
     {
       "courseCode": "EEL280",
       "recommendedPeriod": 2,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL355",
+        "EEL406"
+      ]
     },
     {
       "courseCode": "MAE125",
       "recommendedPeriod": 2,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "MAA122",
+        "MAC125"
+      ]
     },
     {
       "courseCode": "EEH210",
       "recommendedPeriod": 2,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEC210"
+      ]
     },
     {
       "courseCode": "MAC238",
@@ -119,7 +166,12 @@
       "prerequisites": [
         "MAC128"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "MAC233",
+        "MAC234",
+        "MAE231"
+      ]
     },
     {
       "courseCode": "FIM230",
@@ -129,7 +181,13 @@
         "MAC128",
         "FIT122"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL330",
+        "EEW230",
+        "FIM231",
+        "FIW241"
+      ]
     },
     {
       "courseCode": "FIN231",
@@ -139,7 +197,12 @@
         "FIT122",
         "FIS121"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL330",
+        "EEW231",
+        "IFE235"
+      ]
     },
     {
       "courseCode": "EEL350",
@@ -149,7 +212,12 @@
         "MAC128",
         "MAE125"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "COE350",
+        "EEL304",
+        "EEL353"
+      ]
     },
     {
       "courseCode": "EEL356",
@@ -159,14 +227,21 @@
         "MAC128",
         "MAE125"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "MAC243",
+        "MAC248"
+      ]
     },
     {
       "courseCode": "EEG105",
       "recommendedPeriod": 3,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEG110"
+      ]
     },
     {
       "courseCode": "EEL315",
@@ -186,7 +261,11 @@
       "prerequisites": [
         "FIM230"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEU240",
+        "EEW240"
+      ]
     },
     {
       "courseCode": "FIN241",
@@ -196,7 +275,10 @@
         "FIM230",
         "FIN231"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "IFE245"
+      ]
     },
     {
       "courseCode": "EEL420",
@@ -205,7 +287,10 @@
       "prerequisites": [
         "EEL350"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL352"
+      ]
     },
     {
       "courseCode": "EEL480",
@@ -214,7 +299,12 @@
       "prerequisites": [
         "EEL280"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL365",
+        "EEL416",
+        "EEL501"
+      ]
     },
     {
       "courseCode": "EEL470",
@@ -231,7 +321,10 @@
         "EEL315",
         "EEL420"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL361"
+      ]
     },
     {
       "courseCode": "EEL535",
@@ -241,7 +334,10 @@
         "FIM230",
         "FIM240"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL364"
+      ]
     },
     {
       "courseCode": "EEL525",
@@ -250,7 +346,10 @@
       "prerequisites": [
         "EEL420"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL362"
+      ]
     },
     {
       "courseCode": "EEL555",
@@ -259,7 +358,10 @@
       "prerequisites": [
         "EEL350"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL483"
+      ]
     },
     {
       "courseCode": "EEL580",
@@ -268,7 +370,8 @@
       "prerequisites": [],
       "corequisites": [],
       "equivalentCodes": [
-        "EEL475"
+        "EEL475",
+        "EEL530"
       ]
     },
     {
@@ -278,7 +381,10 @@
       "prerequisites": [
         "EEL410"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL471"
+      ]
     },
     {
       "courseCode": "EEL660",
@@ -287,7 +393,14 @@
       "prerequisites": [
         "EEL555"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "COE360",
+        "COE470",
+        "EEL310",
+        "EEL363",
+        "EEL506"
+      ]
     },
     {
       "courseCode": "EEL640",
@@ -311,7 +424,11 @@
       "prerequisites": [
         "EEL356"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "COE241",
+        "MAD201"
+      ]
     },
     {
       "courseCode": "EEL670",
@@ -347,7 +464,12 @@
       "prerequisites": [
         "EEL660"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "COE360",
+        "EEL473",
+        "EEL483"
+      ]
     },
     {
       "courseCode": "EEL740",
@@ -356,7 +478,10 @@
       "prerequisites": [
         "EEL640"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL484"
+      ]
     },
     {
       "courseCode": "EEL711",
@@ -365,7 +490,10 @@
       "prerequisites": [
         "EEL555"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL602"
+      ]
     },
     {
       "courseCode": "EEL770",
@@ -381,7 +509,11 @@
       "prerequisites": [
         "EEL615"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEL413",
+        "EEL482"
+      ]
     },
     {
       "courseCode": "EEE387",
@@ -390,14 +522,21 @@
       "prerequisites": [
         "EEL525"
       ],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EEE390",
+        "EEE391"
+      ]
     },
     {
       "courseCode": "EEWX00",
       "recommendedPeriod": 8,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EELX01"
+      ]
     },
     {
       "courseCode": "OPT-COND-8",
@@ -451,7 +590,10 @@
       "recommendedPeriod": 10,
       "category": "obrigatoria",
       "prerequisites": [],
-      "corequisites": []
+      "corequisites": [],
+      "equivalentCodes": [
+        "EELU01"
+      ]
     },
     {
       "courseCode": "EEI321",

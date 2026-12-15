@@ -174,9 +174,12 @@ function parseDistributionHtml(entry, html) {
       while ((trM = trRe.exec(blk)) !== null) {
         const tds = [...trM[1].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((x) => decodeHtml(x[1]));
         if (tds.length === 4 && tds[2] === '=') {
-          const leftCodeM = tds[1].match(/^([A-Z]{2,4}[A-Z0-9]{2,4})\b/i);
-          const rightCodes = [...tds[3].matchAll(/\b([A-Z]{2,4}[A-Z0-9]{2,4})\b/gi)].map((x) => x[1].toUpperCase());
-          if (leftCodeM) lastLeft = leftCodeM[1].toUpperCase();
+          // Strip "( Discipline Name )" before matching codes so words like "Algebra" or "Linear" never match!
+          const leftClean = tds[1].replace(/\([^)]*\)/g, ' ');
+          const rightClean = tds[3].replace(/\([^)]*\)/g, ' ');
+          const leftCodeM = leftClean.match(/\b([A-Z]{2,4}[A-Z0-9]*\d[A-Z0-9]*)\b/);
+          const rightCodes = [...rightClean.matchAll(/\b([A-Z]{2,4}[A-Z0-9]*\d[A-Z0-9]*)\b/g)].map((x) => x[1]);
+          if (leftCodeM) lastLeft = leftCodeM[1];
           if (lastLeft && rightCodes.length > 0) {
             addEquiv(lastLeft, rightCodes);
             if (rightCodes.length === 1) {
@@ -279,13 +282,18 @@ function parseDistributionHtml(entry, html) {
         else rawCoreqs.push(rCode);
       }
 
-      // Inline equivalences like "MAC118 = MAE111" or "EEL330 = FIM230 + FIN231"
+      // Inline equivalences like "MAC118 = MAE111", "EEL356 = MAC248", or "EEL330 = FIM230 + FIN231"
       for (let i = 1; i < reqParts.length; i++) {
         const eqLine = decodeHtml(reqParts[i]);
-        const eqM = eqLine.match(/^([A-Z0-9]{4,10})\s*=\s*(.+)$/i);
+        const eqM = eqLine.match(/^([A-Z]{2,4}[A-Z0-9]*\d[A-Z0-9]*)\s*=\s*(.+)$/);
         if (eqM) {
-          const rhsCodes = [...eqM[2].matchAll(/\b([A-Z]{2,4}[A-Z0-9]{2,4})\b/gi)].map((x) => x[1].toUpperCase());
-          if (rhsCodes.length > 0) addEquiv(eqM[1], rhsCodes);
+          const rhsCodes = [...eqM[2].matchAll(/\b([A-Z]{2,4}[A-Z0-9]*\d[A-Z0-9]*)\b/g)].map((x) => x[1]);
+          if (rhsCodes.length > 0) {
+            addEquiv(eqM[1], rhsCodes);
+            if (rhsCodes.length === 1) {
+              addCurriculumEquiv(eqM[1], rhsCodes[0]);
+            }
+          }
         }
       }
 
