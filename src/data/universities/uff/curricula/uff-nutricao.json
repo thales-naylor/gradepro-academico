@@ -4,7 +4,7 @@
   "shortName": "Nutrição (UFF)",
   "totalPeriods": 10,
   "totalCredits": 246,
-  "maxCreditsPerTerm": 32,
+  "maxCreditsPerTerm": null,
   "defaultCurrentPeriod": 1,
   "description": "Matriz curricular de Nutrição (UFF) com 59 disciplinas obrigatórias e 85 optativas no catálogo.",
   "curriculum": [

@@ -45,12 +45,12 @@ const BATCH_TEMPLATE_EXAMPLE = `{
 const DIFFICULTIES_EXAMPLE = `{
   "format": "gradepro-difficulties",
   "difficulties": {
-    "EEL410": 4.5,
-    "EEL580": 3.0,
-    "EEL535": 5.0
+    "MAT101": 4.5,
+    "EST201": 3.0,
+    "FIS102": 5.0
   },
   "offerDifficulties": {
-    "ufrj-2026-2-eel410-el1": 4.0
+    "turma-mat101-t1": 4.0
   }
 }`;
 
@@ -189,7 +189,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
                 Central de IA & Importação em Lote
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Exporte dossiê para AGY/Gemini, importe grades, calibre dificuldades ★ ou importe matérias do SIGA.
+                Exporte dossiê para AGY/Gemini, importe grades, calibre dificuldades ★ ou importe matérias/turmas em lote.
               </p>
             </div>
           </div>
@@ -262,7 +262,7 @@ export const AiHubModal: React.FC<AiHubModalProps> = ({
             }`}
           >
             <FileJson className="w-3.5 h-3.5" />
-            Lote (SIGA)
+            Importar em Lote
           </button>
         </div>
 

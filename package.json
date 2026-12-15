@@ -9,6 +9,12 @@
     "build": "tsc -b && vite build",
     "build:portable": "node scripts/build-portable.mjs",
     "register-course": "node scripts/register-course.mjs",
+    "sync:ufrj:fetch": "node scripts/fetch-ufrj-siga.mjs",
+    "sync:ufrj:build": "node scripts/build-ufrj-data.mjs",
+    "sync:ufrj": "node scripts/fetch-ufrj-siga.mjs && node scripts/build-ufrj-data.mjs",
+    "sync:uff:fetch": "node scripts/fetch-uff.mjs",
+    "sync:uff:build": "node scripts/build-uff-data.mjs",
+    "sync:uff": "node scripts/fetch-uff.mjs && node scripts/build-uff-data.mjs",
     "test": "vitest run",
     "preview": "vite preview"
   },

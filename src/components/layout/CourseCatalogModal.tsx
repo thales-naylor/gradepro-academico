@@ -40,6 +40,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
   const {
     state,
     catalogs,
+    loadingCatalogId,
     activeCatalog,
     switchCatalog,
     createCourseCatalog,
@@ -377,11 +378,12 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
                       <div className="p-3.5 flex items-center justify-between gap-3">
                         <button
                           type="button"
-                          onClick={() => {
-                            if (!isSelected) switchCatalog(cat.id);
+                          disabled={loadingCatalogId !== null}
+                          onClick={async () => {
+                            if (!isSelected) await switchCatalog(cat.id);
                             onClose();
                           }}
-                          className="flex-1 text-left cursor-pointer min-w-0"
+                          className="flex-1 text-left cursor-pointer disabled:cursor-wait min-w-0"
                         >
                           <div className="flex items-center gap-2">
                             <BookOpen className="w-4 h-4 text-indigo-500 shrink-0" />
@@ -393,9 +395,11 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
                             </span>
                           </div>
                           <div className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-                            {cat.totalPeriods} períodos · {courseCountDisplay} disciplina(s) ·{' '}
-                            {offersCountDisplay} turma(s)
-                            {cat.isBuiltIn ? ' · Oficial (no site)' : ' · Salvo só neste navegador'}
+                            {loadingCatalogId === cat.id
+                              ? 'Baixando grade curricular…'
+                              : cat.isStub
+                                ? `${cat.totalPeriods} períodos${cat.totalCredits ? ` · ${cat.totalCredits} créd.` : ''} · Oficial (carrega ao abrir)`
+                                : `${cat.totalPeriods} períodos · ${courseCountDisplay} disciplina(s) · ${offersCountDisplay} turma(s)${cat.isBuiltIn ? ' · Oficial (no site)' : ' · Salvo só neste navegador'}`}
                           </div>
                         </button>
 
@@ -406,6 +410,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
                               Ativo
                             </span>
                           )}
+                          {!cat.isStub && (
                           <button
                             type="button"
                             onClick={() =>
@@ -429,6 +434,7 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
                               {cat.isBuiltIn ? 'Atualizar no GitHub' : 'Publicar no GitHub'}
                             </span>
                           </button>
+                          )}
                           {!cat.isBuiltIn && (
                             <button
                               type="button"

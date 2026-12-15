@@ -125,7 +125,7 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
               <div>
                 <strong>Concretizar Optativa:</strong> substitua o código genérico (ex:{' '}
                 <code className="font-mono">{course.code}</code>) pelo código oficial da matéria
-                escolhida (ex: <code className="font-mono">EEL891</code>) e o nome real. Todas as
+                escolhida (ex: <code className="font-mono">MAT201</code>) e o nome real. Todas as
                 referências na linha do tempo e turmas serão atualizadas automaticamente.
               </div>
             </div>
@@ -146,7 +146,7 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
                 type="text"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                placeholder="ex: EEL891"
+                placeholder="ex: MAT201"
                 className="w-full px-3 py-2 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-sm font-mono text-zinc-900 dark:text-zinc-100"
               />
             </div>

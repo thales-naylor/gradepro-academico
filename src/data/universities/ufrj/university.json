@@ -11,6 +11,717 @@
   ],
   "courses": [
     {
+      "id": "ufrj-administracao",
+      "name": "Administração",
+      "shortName": "Administração (UFRJ)",
+      "sigaOid": "A65A15FE-92A4-F79C-3ACF-54A4BCD73349",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/ufrj-administracao.json"
+    },
+    {
+      "id": "ufrj-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo",
+      "shortName": "Arquitetura e Urbanismo (UFRJ)",
+      "sigaOid": "9D6B2D1D-0A2A-2188-3BCB-55C5873D38B5",
+      "totalPeriods": 10,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/ufrj-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "ufrj-artes-cenicas",
+      "name": "Artes Cênicas",
+      "shortName": "Artes Cênicas (UFRJ)",
+      "sigaOid": "80F6083E-92A4-F79C-7BF7-911BCDFCC746",
+      "totalPeriods": 8,
+      "totalCredits": 53,
+      "curriculumFile": "curricula/ufrj-artes-cenicas.json"
+    },
+    {
+      "id": "ufrj-artes-cenicas-cenografia",
+      "name": "Artes Cênicas - Cenografia",
+      "shortName": "Artes Cênicas - Cenografia (UFRJ)",
+      "sigaOid": "810B1869-92A4-F79A-7EF3-0FCE4A954AC1",
+      "totalPeriods": 8,
+      "totalCredits": 110,
+      "curriculumFile": "curricula/ufrj-artes-cenicas-cenografia.json"
+    },
+    {
+      "id": "ufrj-artes-cenicas-direcao-teatral",
+      "name": "Artes Cênicas - Direção Teatral",
+      "shortName": "Artes Cênicas - Direção Teatral (UFRJ)",
+      "sigaOid": "73D45500-0A2A-061F-6164-BBE508C39BF6",
+      "totalPeriods": 8,
+      "totalCredits": 131,
+      "curriculumFile": "curricula/ufrj-artes-cenicas-direcao-teatral.json"
+    },
+    {
+      "id": "ufrj-artes-cenicas-indumentaria",
+      "name": "Artes Cênicas - Indumentária",
+      "shortName": "Artes Cênicas - Indumentária (UFRJ)",
+      "sigaOid": "81045C0A-92A4-F79C-7BF7-911B399907CD",
+      "totalPeriods": 8,
+      "totalCredits": 108,
+      "curriculumFile": "curricula/ufrj-artes-cenicas-indumentaria.json"
+    },
+    {
+      "id": "ufrj-artes-visuais-escultura",
+      "name": "Artes Visuais - Escultura",
+      "shortName": "Artes Visuais - Escultura (UFRJ)",
+      "sigaOid": "7B525EBE-92A4-F79C-159B-B32A57D05FD2",
+      "totalPeriods": 8,
+      "totalCredits": 120,
+      "curriculumFile": "curricula/ufrj-artes-visuais-escultura.json"
+    },
+    {
+      "id": "ufrj-artes-visuais-gravura",
+      "name": "Artes Visuais - Gravura",
+      "shortName": "Artes Visuais - Gravura (UFRJ)",
+      "sigaOid": "94031F33-92A4-F799-77BD-9CA93F36BBA8",
+      "totalPeriods": 8,
+      "totalCredits": 88,
+      "curriculumFile": "curricula/ufrj-artes-visuais-gravura.json"
+    },
+    {
+      "id": "ufrj-astronomia",
+      "name": "Astronomia",
+      "shortName": "Astronomia (UFRJ)",
+      "sigaOid": "757E21B0-92A4-F799-41C2-11B35155AE05",
+      "totalPeriods": 8,
+      "totalCredits": 125,
+      "curriculumFile": "curricula/ufrj-astronomia.json"
+    },
+    {
+      "id": "ufrj-astronomia-astrofisica",
+      "name": "Astronomia - Astrofísica",
+      "shortName": "Astronomia - Astrofísica (UFRJ)",
+      "sigaOid": "7613365E-92A4-F79F-6268-CA7155B029B5",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-astronomia-astrofisica.json"
+    },
+    {
+      "id": "ufrj-astronomia-astronomia-computacional",
+      "name": "Astronomia - Astronomia Computacional",
+      "shortName": "Astronomia - Astronomia Computacional (UFRJ)",
+      "sigaOid": "761658BA-92A4-F79F-6268-CA716A32D813",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-astronomia-astronomia-computacional.json"
+    },
+    {
+      "id": "ufrj-astronomia-astronomia-instrumental",
+      "name": "Astronomia - Astronomia Instrumental",
+      "shortName": "Astronomia - Astronomia Instrumental (UFRJ)",
+      "sigaOid": "7AC10A59-92A4-F79B-1E8E-D192798C6B4B",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-astronomia-astronomia-instrumental.json"
+    },
+    {
+      "id": "ufrj-astronomia-astronomia-matematica",
+      "name": "Astronomia - Astronomia Matemática",
+      "shortName": "Astronomia - Astronomia Matemática (UFRJ)",
+      "sigaOid": "7A99D464-92A4-F79C-4BFC-2F8C1F81AE86",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-astronomia-astronomia-matematica.json"
+    },
+    {
+      "id": "ufrj-astronomia-difusao-da-astronomia",
+      "name": "Astronomia - Difusão da Astronomia",
+      "shortName": "Astronomia - Difusão da Astronomia (UFRJ)",
+      "sigaOid": "7AA1894A-92A4-F79C-4BFC-2F8C433EF3D5",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-astronomia-difusao-da-astronomia.json"
+    },
+    {
+      "id": "ufrj-biblioteconomia-e-gestao-de-unid-informacao",
+      "name": "Biblioteconomia e Gestão de Unid Informação",
+      "shortName": "Biblioteconomia e Gestão de Unid Informação (UFRJ)",
+      "sigaOid": "7A489A2B-92A4-F79C-3594-C4F7D370E210",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-biblioteconomia-e-gestao-de-unid-informacao.json"
+    },
+    {
+      "id": "ufrj-biblioteconomia-gestao-unid-inform-cidade-universitaria",
+      "name": "Biblioteconomia Gestão Unid Inform (Cidade Universitária)",
+      "shortName": "Biblioteconomia Gestão Unid Inform (Cidade Universitária) (UFRJ)",
+      "sigaOid": "897083C7-92A4-F79C-6E92-B19AED94E711",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-biblioteconomia-gestao-unid-inform-cidade-universitaria.json"
+    },
+    {
+      "id": "ufrj-biomedicina-macae",
+      "name": "Biomedicina (Macaé)",
+      "shortName": "Biomedicina (Macaé) (UFRJ)",
+      "sigaOid": "E1F14548-0A2A-060E-67BC-4C372957087E",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/ufrj-biomedicina-macae.json"
+    },
+    {
+      "id": "ufrj-cb-modalidade-medica-enf-biociencia-legal",
+      "name": "CB- Modalidade Médica - Ênf: Biociência Legal",
+      "shortName": "CB- Modalidade Médica - Ênf: Biociência Legal (UFRJ)",
+      "sigaOid": "ACA151C8-0A2A-0810-6568-5E97BA1D1D39",
+      "totalPeriods": 8,
+      "totalCredits": 173,
+      "curriculumFile": "curricula/ufrj-cb-modalidade-medica-enf-biociencia-legal.json"
+    },
+    {
+      "id": "ufrj-cb-modalidade-medica-enf-ciencia-e-tecnol",
+      "name": "CB- Modalidade Médica - Ênf: Ciência e Tecnol",
+      "shortName": "CB- Modalidade Médica - Ênf: Ciência e Tecnol (UFRJ)",
+      "sigaOid": "ACDBC172-0A2A-0810-6568-5E975AD3529D",
+      "totalPeriods": 8,
+      "totalCredits": 158,
+      "curriculumFile": "curricula/ufrj-cb-modalidade-medica-enf-ciencia-e-tecnol.json"
+    },
+    {
+      "id": "ufrj-cb-modalidade-medica-enf-analises-clinicas",
+      "name": "CB- Modalidade Médica- Ênf: Análises Clínicas",
+      "shortName": "CB- Modalidade Médica- Ênf: Análises Clínicas (UFRJ)",
+      "sigaOid": "AC85B43E-0A2A-0810-6568-5E9797677619",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/ufrj-cb-modalidade-medica-enf-analises-clinicas.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biof-mol-e-bioinformat",
+      "name": "Ciênc Biol: Biofísica- Biof Mol e Bioinformat",
+      "shortName": "Ciênc Biol: Biofísica- Biof Mol e Bioinformat (UFRJ)",
+      "sigaOid": "B411C01F-92A4-F79C-0323-49D819CE78C7",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biof-mol-e-bioinformat.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biof-sistemas-e-biotec",
+      "name": "Ciênc Biol: Biofísica- Biof Sistemas e Biotec",
+      "shortName": "Ciênc Biol: Biofísica- Biof Sistemas e Biotec (UFRJ)",
+      "sigaOid": "B4AAA402-92A4-F79C-0323-49D80A9B9A04",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biof-sistemas-e-biotec.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biofisica-ambiental",
+      "name": "Ciênc Biol: Biofísica- Biofísica Ambiental",
+      "shortName": "Ciênc Biol: Biofísica- Biofísica Ambiental (UFRJ)",
+      "sigaOid": "B402202B-92A4-F79C-0323-49D85BDCD8E8",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biofisica-ambiental.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-bioinformatica",
+      "name": "Ciênc Biol: Biofísica- Bioinformática",
+      "shortName": "Ciênc Biol: Biofísica- Bioinformática (UFRJ)",
+      "sigaOid": "9A6B9AC3-92A4-F79C-1B6D-99798A098F87",
+      "totalPeriods": 8,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-bioinformatica.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biologia-de-sistemas",
+      "name": "Ciênc Biol: Biofísica- Biologia de Sistemas",
+      "shortName": "Ciênc Biol: Biofísica- Biologia de Sistemas (UFRJ)",
+      "sigaOid": "9A6DE585-92A4-F79C-1B6D-997950B59887",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biologia-de-sistemas.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biologia-estrutural",
+      "name": "Ciênc Biol: Biofísica- Biologia Estrutural",
+      "shortName": "Ciênc Biol: Biofísica- Biologia Estrutural (UFRJ)",
+      "sigaOid": "9A7016CB-92A4-F79C-1B6D-9979E9532242",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biologia-estrutural.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-biotecnologia",
+      "name": "Ciênc Biol: Biofísica- Biotecnologia",
+      "shortName": "Ciênc Biol: Biofísica- Biotecnologia (UFRJ)",
+      "sigaOid": "9A71F22D-92A4-F79C-1B6D-9979CF2C4C78",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-biotecnologia.json"
+    },
+    {
+      "id": "ufrj-cienc-biol-biofisica-toxicologia-ambiental",
+      "name": "Ciênc Biol: Biofísica- Toxicologia Ambiental",
+      "shortName": "Ciênc Biol: Biofísica- Toxicologia Ambiental (UFRJ)",
+      "sigaOid": "9A74373B-92A4-F79C-1B6D-9979FA50FC46",
+      "totalPeriods": 8,
+      "totalCredits": 212,
+      "curriculumFile": "curricula/ufrj-cienc-biol-biofisica-toxicologia-ambiental.json"
+    },
+    {
+      "id": "ufrj-cienc-contabeis-enf-contab-financeira",
+      "name": "Ciênc Contábeis - Ênf Contab Financeira",
+      "shortName": "Ciênc Contábeis - Ênf Contab Financeira (UFRJ)",
+      "sigaOid": "F7034E0B-92A4-F799-3F3E-B56C9318DDD5",
+      "totalPeriods": 9,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufrj-cienc-contabeis-enf-contab-financeira.json"
+    },
+    {
+      "id": "ufrj-cienc-contabeis-enf-contab-gestao-negocios",
+      "name": "Ciênc Contábeis - Ênf: Contab Gestão Negócios",
+      "shortName": "Ciênc Contábeis - Ênf: Contab Gestão Negócios (UFRJ)",
+      "sigaOid": "F6FD47AA-92A4-F799-3F3E-B56C0ABE90CD",
+      "totalPeriods": 9,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufrj-cienc-contabeis-enf-contab-gestao-negocios.json"
+    },
+    {
+      "id": "ufrj-ciencia-da-computacao",
+      "name": "Ciência da Computação",
+      "shortName": "Ciência da Computação (UFRJ)",
+      "sigaOid": "402FED54-92A4-F79C-3ACF-54A4EA89ED35",
+      "totalPeriods": 9,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/ufrj-ciencia-da-computacao.json"
+    },
+    {
+      "id": "ufrj-ciencias-atuariais",
+      "name": "Ciências Atuariais",
+      "shortName": "Ciências Atuariais (UFRJ)",
+      "sigaOid": "677889C2-0A2A-06D5-1D77-98459E67A327",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/ufrj-ciencias-atuariais.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-biologia-marinha",
+      "name": "Ciências Biológicas - Biologia Marinha",
+      "shortName": "Ciências Biológicas - Biologia Marinha (UFRJ)",
+      "sigaOid": "13491F7F-92A4-F79B-7AE6-B24F9246803C",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-biologia-marinha.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-biologia-vegetal",
+      "name": "Ciências Biológicas - Biologia Vegetal",
+      "shortName": "Ciências Biológicas - Biologia Vegetal (UFRJ)",
+      "sigaOid": "5B79C9FD-92A4-F799-1E95-6567BBC64689",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-biologia-vegetal.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-biotecnologia-macae",
+      "name": "Ciências Biológicas - Biotecnologia (Macaé)",
+      "shortName": "Ciências Biológicas - Biotecnologia (Macaé) (UFRJ)",
+      "sigaOid": "C2034E56-0A2A-0617-70AA-EDF259CE3558",
+      "totalPeriods": 8,
+      "totalCredits": 163,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-biotecnologia-macae.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-ecologia",
+      "name": "Ciências Biológicas - Ecologia",
+      "shortName": "Ciências Biológicas - Ecologia (UFRJ)",
+      "sigaOid": "12A64E2B-92A4-F79B-7AE6-B24F92ECCC7E",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-ecologia.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-genetica",
+      "name": "Ciências Biológicas - Genética",
+      "shortName": "Ciências Biológicas - Genética (UFRJ)",
+      "sigaOid": "1780842F-92A4-F79A-2835-61B96D248CE9",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-genetica.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-meio-ambiente-macae",
+      "name": "Ciências Biológicas - Meio Ambiente (Macaé)",
+      "shortName": "Ciências Biológicas - Meio Ambiente (Macaé) (UFRJ)",
+      "sigaOid": "C1FA2B4B-0A2A-0617-70AA-EDF210F70F6C",
+      "totalPeriods": 8,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-meio-ambiente-macae.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-saude-macae",
+      "name": "Ciências Biológicas - Saúde (Macaé)",
+      "shortName": "Ciências Biológicas - Saúde (Macaé) (UFRJ)",
+      "sigaOid": "C207690E-0A2A-0617-70AA-EDF2328D9D75",
+      "totalPeriods": 8,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-saude-macae.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-zoologia",
+      "name": "Ciências Biológicas - Zoologia",
+      "shortName": "Ciências Biológicas - Zoologia (UFRJ)",
+      "sigaOid": "5A9DE4AC-92A4-F79C-0833-4CEE41834AE1",
+      "totalPeriods": 8,
+      "totalCredits": 171,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-zoologia.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-macae",
+      "name": "Ciências Biológicas (Macaé)",
+      "shortName": "Ciências Biológicas (Macaé) (UFRJ)",
+      "sigaOid": "BFC5B50B-0A2A-0617-70AA-EDF2771FE3AB",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-macae.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-biofisica-duque-de-caxias",
+      "name": "Ciências Biológicas: Biofísica (Duque de Caxias)",
+      "shortName": "Ciências Biológicas: Biofísica (Duque de Caxias) (UFRJ)",
+      "sigaOid": "99ED6AEE-92A4-F79C-1B6D-9979D427A7EB",
+      "totalPeriods": 8,
+      "totalCredits": 179,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-biofisica-duque-de-caxias.json"
+    },
+    {
+      "id": "ufrj-ciencias-biologicas-microbiol-e-imunologia",
+      "name": "Ciências Biológicas: Microbiol e Imunologia",
+      "shortName": "Ciências Biológicas: Microbiol e Imunologia (UFRJ)",
+      "sigaOid": "7B0FB779-92A4-F79C-7BF7-911B04551099",
+      "totalPeriods": 8,
+      "totalCredits": 141,
+      "curriculumFile": "curricula/ufrj-ciencias-biologicas-microbiol-e-imunologia.json"
+    },
+    {
+      "id": "ufrj-ciencias-contabeis",
+      "name": "Ciências Contábeis",
+      "shortName": "Ciências Contábeis (UFRJ)",
+      "sigaOid": "680C676F-92A4-F799-25C3-0F7EE98FBFC5",
+      "totalPeriods": 9,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/ufrj-ciencias-contabeis.json"
+    },
+    {
+      "id": "ufrj-ciencias-contabeis-ead",
+      "name": "Ciências Contábeis - EAD",
+      "shortName": "Ciências Contábeis - EAD (UFRJ)",
+      "sigaOid": "A9C88CEF-92A4-F79C-4946-D5313195204E",
+      "totalPeriods": 9,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/ufrj-ciencias-contabeis-ead.json"
+    },
+    {
+      "id": "ufrj-ciencias-contabeis-cidade-universitaria",
+      "name": "Ciências Contábeis (Cidade Universitária)",
+      "shortName": "Ciências Contábeis (Cidade Universitária) (UFRJ)",
+      "sigaOid": "16F3B26A-92A4-F79D-3FE1-7EF5D2B16FC1",
+      "totalPeriods": 9,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/ufrj-ciencias-contabeis-cidade-universitaria.json"
+    },
+    {
+      "id": "ufrj-ciencias-economicas",
+      "name": "Ciências Econômicas",
+      "shortName": "Ciências Econômicas (UFRJ)",
+      "sigaOid": "844E8FAC-92A4-F79C-3594-C4F72B3158C5",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/ufrj-ciencias-economicas.json"
+    },
+    {
+      "id": "ufrj-ciencias-matematicas-e-da-terra",
+      "name": "Ciências Matemáticas e da Terra",
+      "shortName": "Ciências Matemáticas e da Terra (UFRJ)",
+      "sigaOid": "90A84A8B-0A2A-1E16-7AFB-56A87553B02D",
+      "totalPeriods": 6,
+      "totalCredits": 87,
+      "curriculumFile": "curricula/ufrj-ciencias-matematicas-e-da-terra.json"
+    },
+    {
+      "id": "ufrj-ciencias-sociais",
+      "name": "Ciências Sociais",
+      "shortName": "Ciências Sociais (UFRJ)",
+      "sigaOid": "B5D52D9F-92A4-F79C-1590-9F7ED65E62F4",
+      "totalPeriods": 8,
+      "totalCredits": 140,
+      "curriculumFile": "curricula/ufrj-ciencias-sociais.json"
+    },
+    {
+      "id": "ufrj-cmt-analise-de-dados",
+      "name": "CMT - Análise de Dados",
+      "shortName": "CMT - Análise de Dados (UFRJ)",
+      "sigaOid": "90EBDFDE-0A2A-1E16-7AFB-56A8C06071F3",
+      "totalPeriods": 8,
+      "totalCredits": 126,
+      "curriculumFile": "curricula/ufrj-cmt-analise-de-dados.json"
+    },
+    {
+      "id": "ufrj-cmt-patrimonio-natural",
+      "name": "CMT - Patrimônio Natural",
+      "shortName": "CMT - Patrimônio Natural (UFRJ)",
+      "sigaOid": "9104B7B9-0A2A-1E16-7AFB-56A845D51877",
+      "totalPeriods": 8,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/ufrj-cmt-patrimonio-natural.json"
+    },
+    {
+      "id": "ufrj-cmt-puro",
+      "name": "CMT - Puro",
+      "shortName": "CMT - Puro (UFRJ)",
+      "sigaOid": "90AED42F-0A2A-1E16-7AFB-56A8BD067DE2",
+      "totalPeriods": 8,
+      "totalCredits": 116,
+      "curriculumFile": "curricula/ufrj-cmt-puro.json"
+    },
+    {
+      "id": "ufrj-cmt-sensoriamento-remoto-e-geoprocessamento",
+      "name": "CMT - Sensoriamento Remoto e Geoprocessamento",
+      "shortName": "CMT - Sensoriamento Remoto e Geoprocessamento (UFRJ)",
+      "sigaOid": "90B3861A-0A2A-1E16-7AFB-56A85CD31EEF",
+      "totalPeriods": 8,
+      "totalCredits": 123,
+      "curriculumFile": "curricula/ufrj-cmt-sensoriamento-remoto-e-geoprocessamento.json"
+    },
+    {
+      "id": "ufrj-comunicacao-social-producao-editorial",
+      "name": "Comunicação Social - Produção Editorial",
+      "shortName": "Comunicação Social - Produção Editorial (UFRJ)",
+      "sigaOid": "51B87CDD-92A4-F799-31BD-13B6F2CD257B",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/ufrj-comunicacao-social-producao-editorial.json"
+    },
+    {
+      "id": "ufrj-comunicacao-social-public-e-propaganda",
+      "name": "Comunicação Social - Public e Propaganda",
+      "shortName": "Comunicação Social - Public e Propaganda (UFRJ)",
+      "sigaOid": "4D7C67C8-92A4-F799-31BD-13B6606F700E",
+      "totalPeriods": 8,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/ufrj-comunicacao-social-public-e-propaganda.json"
+    },
+    {
+      "id": "ufrj-comunicacao-social-radialismo",
+      "name": "Comunicação Social - Radialismo",
+      "shortName": "Comunicação Social - Radialismo (UFRJ)",
+      "sigaOid": "4D704101-92A4-F79C-1099-99F135270E63",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/ufrj-comunicacao-social-radialismo.json"
+    },
+    {
+      "id": "ufrj-comunicacao-visual-design",
+      "name": "Comunicação Visual Design",
+      "shortName": "Comunicação Visual Design (UFRJ)",
+      "sigaOid": "C79A46F2-0A2A-08D8-7EFE-8E7A96F3E58E",
+      "totalPeriods": 8,
+      "totalCredits": 107,
+      "curriculumFile": "curricula/ufrj-comunicacao-visual-design.json"
+    },
+    {
+      "id": "ufrj-conservacao-e-restauracao",
+      "name": "Conservação e Restauração",
+      "shortName": "Conservação e Restauração (UFRJ)",
+      "sigaOid": "E763726D-92A4-F799-4F11-241E18418366",
+      "totalPeriods": 8,
+      "totalCredits": 113,
+      "curriculumFile": "curricula/ufrj-conservacao-e-restauracao.json"
+    },
+    {
+      "id": "ufrj-danca",
+      "name": "Dança",
+      "shortName": "Dança (UFRJ)",
+      "sigaOid": "077F6CA7-92A4-F79C-1590-9F7E27216A91",
+      "totalPeriods": 9,
+      "totalCredits": 130,
+      "curriculumFile": "curricula/ufrj-danca.json"
+    },
+    {
+      "id": "ufrj-defesa-e-gestao-estrategica-internacional",
+      "name": "Defesa e Gestão Estratégica Internacional",
+      "shortName": "Defesa e Gestão Estratégica Internacional (UFRJ)",
+      "sigaOid": "72CE9F3A-0A2A-0656-4C9F-C626A1FD667A",
+      "totalPeriods": 8,
+      "totalCredits": 158,
+      "curriculumFile": "curricula/ufrj-defesa-e-gestao-estrategica-internacional.json"
+    },
+    {
+      "id": "ufrj-design-de-interiores",
+      "name": "Design de Interiores",
+      "shortName": "Design de Interiores (UFRJ)",
+      "sigaOid": "AF53DE5C-92A4-F79C-44B8-F5A09D3A3F95",
+      "totalPeriods": 8,
+      "totalCredits": 130,
+      "curriculumFile": "curricula/ufrj-design-de-interiores.json"
+    },
+    {
+      "id": "ufrj-design-industrial",
+      "name": "Design Industrial",
+      "shortName": "Design Industrial (UFRJ)",
+      "sigaOid": "0196E9C9-0A2A-1A54-3985-2AFC34D0F919",
+      "totalPeriods": 8,
+      "totalCredits": 118,
+      "curriculumFile": "curricula/ufrj-design-industrial.json"
+    },
+    {
+      "id": "ufrj-direito",
+      "name": "Direito",
+      "shortName": "Direito (UFRJ)",
+      "sigaOid": "A38E0507-92A4-F79B-1703-64F2F1BC8943",
+      "totalPeriods": 10,
+      "totalCredits": 231,
+      "curriculumFile": "curricula/ufrj-direito.json"
+    },
+    {
+      "id": "ufrj-educacao-fisica",
+      "name": "Educação Física",
+      "shortName": "Educação Física (UFRJ)",
+      "sigaOid": "7727FFF5-92A4-F79C-4CB8-3248821A206E",
+      "totalPeriods": 9,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/ufrj-educacao-fisica.json"
+    },
+    {
+      "id": "ufrj-enfermagem",
+      "name": "Enfermagem",
+      "shortName": "Enfermagem (UFRJ)",
+      "sigaOid": "4EE6EC7E-0A2A-0354-5CFF-ACB25D772251",
+      "totalPeriods": 10,
+      "totalCredits": 158,
+      "curriculumFile": "curricula/ufrj-enfermagem.json"
+    },
+    {
+      "id": "ufrj-enfermagem-macae",
+      "name": "Enfermagem (Macaé)",
+      "shortName": "Enfermagem (Macaé) (UFRJ)",
+      "sigaOid": "B1D4CE52-92A4-F79C-44B8-F5A09A8C8613",
+      "totalPeriods": 10,
+      "totalCredits": 221,
+      "curriculumFile": "curricula/ufrj-enfermagem-macae.json"
+    },
+    {
+      "id": "ufrj-engenharia-macae",
+      "name": "Engenharia (Macaé)",
+      "shortName": "Engenharia (Macaé) (UFRJ)",
+      "sigaOid": "647BE4D0-92A4-F79A-617E-32C7B80EDEFC",
+      "totalPeriods": 8,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/ufrj-engenharia-macae.json"
+    },
+    {
+      "id": "ufrj-engenharia-ambiental",
+      "name": "Engenharia Ambiental",
+      "shortName": "Engenharia Ambiental (UFRJ)",
+      "sigaOid": "C32301EF-92A4-FAFE-00E7-DF90826388FA",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/ufrj-engenharia-ambiental.json"
+    },
+    {
+      "id": "ufrj-engenharia-civil",
+      "name": "Engenharia Civil",
+      "shortName": "Engenharia Civil (UFRJ)",
+      "sigaOid": "EB1804EA-92A4-F79D-5F51-DA5503AB533D",
+      "totalPeriods": 10,
+      "totalCredits": 194,
+      "curriculumFile": "curricula/ufrj-engenharia-civil.json"
+    },
+    {
+      "id": "ufrj-engenharia-civil-macae",
+      "name": "Engenharia Civil (Macaé)",
+      "shortName": "Engenharia Civil (Macaé) (UFRJ)",
+      "sigaOid": "202484D8-0A2A-1E11-649E-BBFD3CB37FD9",
+      "totalPeriods": 10,
+      "totalCredits": 237,
+      "curriculumFile": "curricula/ufrj-engenharia-civil-macae.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-alimentos",
+      "name": "Engenharia de Alimentos",
+      "shortName": "Engenharia de Alimentos (UFRJ)",
+      "sigaOid": "FBC99A67-92A4-F79C-3C97-368AD0BAB3F2",
+      "totalPeriods": 10,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/ufrj-engenharia-de-alimentos.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-bioprocessos",
+      "name": "Engenharia de Bioprocessos",
+      "shortName": "Engenharia de Bioprocessos (UFRJ)",
+      "sigaOid": "3586E61E-0A2A-0354-5CFF-ACB263E9CA36",
+      "totalPeriods": 10,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/ufrj-engenharia-de-bioprocessos.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-computacao-e-informacao",
+      "name": "Engenharia de Computação e Informação",
+      "shortName": "Engenharia de Computação e Informação (UFRJ)",
+      "sigaOid": "A46B41C8-92A4-F79C-7383-BE627D84214E",
+      "totalPeriods": 10,
+      "totalCredits": 226,
+      "curriculumFile": "curricula/ufrj-engenharia-de-computacao-e-informacao.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-controle-e-automacao",
+      "name": "Engenharia de Controle e Automação",
+      "shortName": "Engenharia de Controle e Automação (UFRJ)",
+      "sigaOid": "DA307421-92A4-F799-6747-B5C24C9E41F2",
+      "totalPeriods": 10,
+      "totalCredits": 227,
+      "curriculumFile": "curricula/ufrj-engenharia-de-controle-e-automacao.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-materiais",
+      "name": "Engenharia de Materiais",
+      "shortName": "Engenharia de Materiais (UFRJ)",
+      "sigaOid": "3E100A5A-92A4-F79C-051F-6C994AA25736",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/ufrj-engenharia-de-materiais.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-petroleo",
+      "name": "Engenharia de Petróleo",
+      "shortName": "Engenharia de Petróleo (UFRJ)",
+      "sigaOid": "24C6A6A4-92A4-F79C-4038-E6D8B161E716",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/ufrj-engenharia-de-petroleo.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-producao",
+      "name": "Engenharia de Produção",
+      "shortName": "Engenharia de Produção (UFRJ)",
+      "sigaOid": "333C3B46-92A4-F799-3D93-3783890745AC",
+      "totalPeriods": 10,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/ufrj-engenharia-de-producao.json"
+    },
+    {
+      "id": "ufrj-engenharia-de-producao-macae",
+      "name": "Engenharia de Produção (Macaé)",
+      "shortName": "Engenharia de Produção (Macaé) (UFRJ)",
+      "sigaOid": "207017F7-0A2A-1E11-649E-BBFDE6BB349B",
+      "totalPeriods": 10,
+      "totalCredits": 222,
+      "curriculumFile": "curricula/ufrj-engenharia-de-producao-macae.json"
+    },
+    {
+      "id": "ufrj-engenharia-eletrica",
+      "name": "Engenharia Elétrica",
+      "shortName": "Engenharia Elétrica (UFRJ)",
+      "sigaOid": "F5F60FF8-92A4-F79C-2256-5EE81016A543",
+      "totalPeriods": 10,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/ufrj-engenharia-eletrica.json"
+    },
+    {
       "id": "ufrj-eel",
       "name": "Engenharia Eletrônica e de Computação",
       "shortName": "Eng. Eletrônica (UFRJ)",
@@ -18,6 +729,987 @@
       "totalPeriods": 10,
       "totalCredits": 237,
       "curriculumFile": "curricula/ufrj-eel.json"
+    },
+    {
+      "id": "ufrj-engenharia-matematica",
+      "name": "Engenharia Matemática",
+      "shortName": "Engenharia Matemática (UFRJ)",
+      "sigaOid": "14BA7CE6-92A4-F799-1F31-15AB6442F8A8",
+      "totalPeriods": 10,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/ufrj-engenharia-matematica.json"
+    },
+    {
+      "id": "ufrj-engenharia-mecanica",
+      "name": "Engenharia Mecânica",
+      "shortName": "Engenharia Mecânica (UFRJ)",
+      "sigaOid": "C4C63E6F-92A4-F79B-5BD7-89E4D53BE14A",
+      "totalPeriods": 10,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/ufrj-engenharia-mecanica.json"
+    },
+    {
+      "id": "ufrj-engenharia-mecanica-macae",
+      "name": "Engenharia Mecânica (Macaé)",
+      "shortName": "Engenharia Mecânica (Macaé) (UFRJ)",
+      "sigaOid": "1B0B80D8-0A2A-1E11-649E-BBFDF7255DD5",
+      "totalPeriods": 10,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufrj-engenharia-mecanica-macae.json"
+    },
+    {
+      "id": "ufrj-engenharia-metalurgica",
+      "name": "Engenharia Metalúrgica",
+      "shortName": "Engenharia Metalúrgica (UFRJ)",
+      "sigaOid": "3E231718-92A4-F79B-1A27-5A2E5FF58D69",
+      "totalPeriods": 10,
+      "totalCredits": 235,
+      "curriculumFile": "curricula/ufrj-engenharia-metalurgica.json"
+    },
+    {
+      "id": "ufrj-engenharia-naval-e-oceanica",
+      "name": "Engenharia Naval e Oceânica",
+      "shortName": "Engenharia Naval e Oceânica (UFRJ)",
+      "sigaOid": "D431D60F-92A4-F79D-78B9-9F12584902F9",
+      "totalPeriods": 10,
+      "totalCredits": 237,
+      "curriculumFile": "curricula/ufrj-engenharia-naval-e-oceanica.json"
+    },
+    {
+      "id": "ufrj-engenharia-nuclear",
+      "name": "Engenharia Nuclear",
+      "shortName": "Engenharia Nuclear (UFRJ)",
+      "sigaOid": "BFAED97A-92A4-F79C-30D1-28262E56DB1B",
+      "totalPeriods": 10,
+      "totalCredits": 224,
+      "curriculumFile": "curricula/ufrj-engenharia-nuclear.json"
+    },
+    {
+      "id": "ufrj-engenharia-quimica",
+      "name": "Engenharia Química",
+      "shortName": "Engenharia Química (UFRJ)",
+      "sigaOid": "158DBD47-92A4-F799-0F21-2168C111D3CC",
+      "totalPeriods": 10,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/ufrj-engenharia-quimica.json"
+    },
+    {
+      "id": "ufrj-estatistica",
+      "name": "Estatística",
+      "shortName": "Estatística (UFRJ)",
+      "sigaOid": "243658D9-92A4-F79A-27F6-39968D2F8BF5",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/ufrj-estatistica.json"
+    },
+    {
+      "id": "ufrj-farmacia",
+      "name": "Farmácia",
+      "shortName": "Farmácia (UFRJ)",
+      "sigaOid": "BCD84D54-0A2A-0610-3937-6B96AAF84E6C",
+      "totalPeriods": 10,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/ufrj-farmacia.json"
+    },
+    {
+      "id": "ufrj-farmacia-macae",
+      "name": "Farmácia (Macaé)",
+      "shortName": "Farmácia (Macaé) (UFRJ)",
+      "sigaOid": "D8D58E48-92A4-F79C-0323-49D84014AF3D",
+      "totalPeriods": 10,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/ufrj-farmacia-macae.json"
+    },
+    {
+      "id": "ufrj-filosofia",
+      "name": "Filosofia",
+      "shortName": "Filosofia (UFRJ)",
+      "sigaOid": "381EE8D4-0A2A-0637-0860-4E2E55C9208D",
+      "totalPeriods": 8,
+      "totalCredits": 158,
+      "curriculumFile": "curricula/ufrj-filosofia.json"
+    },
+    {
+      "id": "ufrj-fisica",
+      "name": "Física",
+      "shortName": "Física (UFRJ)",
+      "sigaOid": "1BB12920-92A4-F799-32E7-93CEA3D09843",
+      "totalPeriods": 8,
+      "totalCredits": 131,
+      "curriculumFile": "curricula/ufrj-fisica.json"
+    },
+    {
+      "id": "ufrj-fisica-medica",
+      "name": "Física Médica",
+      "shortName": "Física Médica (UFRJ)",
+      "sigaOid": "6684EB75-92A4-F799-6FA2-7E7CBE506055",
+      "totalPeriods": 8,
+      "totalCredits": 130,
+      "curriculumFile": "curricula/ufrj-fisica-medica.json"
+    },
+    {
+      "id": "ufrj-fisioterapia",
+      "name": "Fisioterapia",
+      "shortName": "Fisioterapia (UFRJ)",
+      "sigaOid": "1EB6309B-0A2A-0665-0B30-E9F8CC1A01D4",
+      "totalPeriods": 10,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-fisioterapia.json"
+    },
+    {
+      "id": "ufrj-fonoaudiologia",
+      "name": "Fonoaudiologia",
+      "shortName": "Fonoaudiologia (UFRJ)",
+      "sigaOid": "D52F762B-0A2A-1B03-4033-D6F10D544835",
+      "totalPeriods": 10,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/ufrj-fonoaudiologia.json"
+    },
+    {
+      "id": "ufrj-gastronomia",
+      "name": "Gastronomia",
+      "shortName": "Gastronomia (UFRJ)",
+      "sigaOid": "2C5BE082-0A2A-0828-07F7-9E0657CCBF36",
+      "totalPeriods": 8,
+      "totalCredits": 141,
+      "curriculumFile": "curricula/ufrj-gastronomia.json"
+    },
+    {
+      "id": "ufrj-geografia",
+      "name": "Geografia",
+      "shortName": "Geografia (UFRJ)",
+      "sigaOid": "83755484-92A4-F79C-1590-9F7EEAF1299D",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/ufrj-geografia.json"
+    },
+    {
+      "id": "ufrj-geologia",
+      "name": "Geologia",
+      "shortName": "Geologia (UFRJ)",
+      "sigaOid": "654C42EA-92A4-F79C-39AE-9171EC4971ED",
+      "totalPeriods": 10,
+      "totalCredits": 173,
+      "curriculumFile": "curricula/ufrj-geologia.json"
+    },
+    {
+      "id": "ufrj-gestao-publica-desenv-economico-e-social",
+      "name": "Gestão Pública Desenv Econômico e Social",
+      "shortName": "Gestão Pública Desenv Econômico e Social (UFRJ)",
+      "sigaOid": "A45A94C2-92A4-F79C-4946-D5319837452E",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/ufrj-gestao-publica-desenv-economico-e-social.json"
+    },
+    {
+      "id": "ufrj-gpdes-gestao-do-setor-publico",
+      "name": "GPDES: Gestão do Setor Público",
+      "shortName": "GPDES: Gestão do Setor Público (UFRJ)",
+      "sigaOid": "434BF53D-92A4-F79C-4946-D531C61A2F56",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufrj-gpdes-gestao-do-setor-publico.json"
+    },
+    {
+      "id": "ufrj-gpdes-gestao-do-terceiro-setor",
+      "name": "GPDES: Gestão do Terceiro Setor",
+      "shortName": "GPDES: Gestão do Terceiro Setor (UFRJ)",
+      "sigaOid": "438608A5-92A4-F79C-4946-D5312B6FFB12",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufrj-gpdes-gestao-do-terceiro-setor.json"
+    },
+    {
+      "id": "ufrj-historia",
+      "name": "História",
+      "shortName": "História (UFRJ)",
+      "sigaOid": "0B764D67-92A4-F799-6879-596F0AB056E2",
+      "totalPeriods": 7,
+      "totalCredits": 130,
+      "curriculumFile": "curricula/ufrj-historia.json"
+    },
+    {
+      "id": "ufrj-historia-da-arte",
+      "name": "História da Arte",
+      "shortName": "História da Arte (UFRJ)",
+      "sigaOid": "B3EAFFE1-92A4-F799-77BD-9CA99B5C020E",
+      "totalPeriods": 8,
+      "totalCredits": 134,
+      "curriculumFile": "curricula/ufrj-historia-da-arte.json"
+    },
+    {
+      "id": "ufrj-jornalismo",
+      "name": "Jornalismo",
+      "shortName": "Jornalismo (UFRJ)",
+      "sigaOid": "88F04D12-92A4-F79C-19B3-A8DB13A5E152",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/ufrj-jornalismo.json"
+    },
+    {
+      "id": "ufrj-letras-libras",
+      "name": "Letras - Libras",
+      "shortName": "Letras - Libras (UFRJ)",
+      "sigaOid": "339529FB-92A4-F79A-204D-193CB23CF977",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-letras-libras.json"
+    },
+    {
+      "id": "ufrj-letras-libras-bacharelado",
+      "name": "Letras - Libras (Bacharelado)",
+      "shortName": "Letras - Libras (Bacharelado) (UFRJ)",
+      "sigaOid": "6C5E1BC5-92A4-F79C-7BF7-911B6569D542",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/ufrj-letras-libras-bacharelado.json"
+    },
+    {
+      "id": "ufrj-letras-portugues-espanhol",
+      "name": "Letras: Português-Espanhol",
+      "shortName": "Letras: Português-Espanhol (UFRJ)",
+      "sigaOid": "28A430DE-92A4-F79B-7092-FB41AA9A0FBA",
+      "totalPeriods": 8,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/ufrj-letras-portugues-espanhol.json"
+    },
+    {
+      "id": "ufrj-letras-portugues-ingles",
+      "name": "Letras: Português-Inglês",
+      "shortName": "Letras: Português-Inglês (UFRJ)",
+      "sigaOid": "2DBD5820-92A4-F79B-7092-FB4152BCA404",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/ufrj-letras-portugues-ingles.json"
+    },
+    {
+      "id": "ufrj-letras-portugues-latim",
+      "name": "Letras: Português-Latim",
+      "shortName": "Letras: Português-Latim (UFRJ)",
+      "sigaOid": "DEB6F758-92A4-F79B-609E-E01B427AAC22",
+      "totalPeriods": 8,
+      "totalCredits": 150,
+      "curriculumFile": "curricula/ufrj-letras-portugues-latim.json"
+    },
+    {
+      "id": "ufrj-letras-portugues-literaturas",
+      "name": "Letras: Português-Literaturas",
+      "shortName": "Letras: Português-Literaturas (UFRJ)",
+      "sigaOid": "BA1844EC-92A4-F799-3C43-14FE21D23DC7",
+      "totalPeriods": 8,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/ufrj-letras-portugues-literaturas.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-artes-visuais",
+      "name": "Licenciatura em Artes Visuais",
+      "shortName": "Licenciatura em Artes Visuais (UFRJ)",
+      "sigaOid": "B68FD74A-92A4-F79C-3ACF-54A414176E28",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-artes-visuais.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-ciencias-biologicas",
+      "name": "Licenciatura em Ciências Biológicas",
+      "shortName": "Licenciatura em Ciências Biológicas (UFRJ)",
+      "sigaOid": "12693EEA-92A4-F79B-7AE6-B24FCD32B0C8",
+      "totalPeriods": 8,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-ciencias-biologicas-ead",
+      "name": "Licenciatura em Ciências Biológicas - EAD",
+      "shortName": "Licenciatura em Ciências Biológicas - EAD (UFRJ)",
+      "sigaOid": "341E6A42-0A2A-065C-728D-7E43744EF504",
+      "totalPeriods": 10,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-ciencias-biologicas-ead.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-ciencias-biologicas-macae",
+      "name": "Licenciatura em Ciências Biológicas (Macaé)",
+      "shortName": "Licenciatura em Ciências Biológicas (Macaé) (UFRJ)",
+      "sigaOid": "E9FFA581-0A2A-0637-0860-4E2E46D080FF",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-ciencias-biologicas-macae.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-ciencias-sociais",
+      "name": "Licenciatura em Ciências Sociais",
+      "shortName": "Licenciatura em Ciências Sociais (UFRJ)",
+      "sigaOid": "3190BE84-0A2A-1B03-4033-D6F1B454B491",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-ciencias-sociais.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-danca",
+      "name": "Licenciatura em Dança",
+      "shortName": "Licenciatura em Dança (UFRJ)",
+      "sigaOid": "1707B642-92A4-F79C-1590-9F7E08C23BB4",
+      "totalPeriods": 8,
+      "totalCredits": 130,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-danca.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-educacao-fisica",
+      "name": "Licenciatura em Educação Física",
+      "shortName": "Licenciatura em Educação Física (UFRJ)",
+      "sigaOid": "7939DD8B-92A4-F79C-4CB8-3248002F296A",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-educacao-fisica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-expressao-grafica",
+      "name": "Licenciatura em Expressão Gráfica",
+      "shortName": "Licenciatura em Expressão Gráfica (UFRJ)",
+      "sigaOid": "C6B3EA38-92A4-F79C-3ACF-54A408E7A3A2",
+      "totalPeriods": 8,
+      "totalCredits": 135,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-expressao-grafica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-filosofia",
+      "name": "Licenciatura em Filosofia",
+      "shortName": "Licenciatura em Filosofia (UFRJ)",
+      "sigaOid": "376D2F06-0A2A-0637-0860-4E2E3C191F9B",
+      "totalPeriods": 8,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-filosofia.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-fisica",
+      "name": "Licenciatura em Física",
+      "shortName": "Licenciatura em Física (UFRJ)",
+      "sigaOid": "217BEC2D-0A2A-0606-5FFA-6E43B9E41060",
+      "totalPeriods": 9,
+      "totalCredits": 141,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-fisica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-fisica-ead",
+      "name": "Licenciatura em Física - EAD",
+      "shortName": "Licenciatura em Física - EAD (UFRJ)",
+      "sigaOid": "30D457B2-0A2A-065C-728D-7E4383FDDD13",
+      "totalPeriods": 9,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-fisica-ead.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-geografia",
+      "name": "Licenciatura em Geografia",
+      "shortName": "Licenciatura em Geografia (UFRJ)",
+      "sigaOid": "D818410C-0A2A-0642-67A7-D65397298A6B",
+      "totalPeriods": 9,
+      "totalCredits": 149,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-geografia.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-historia",
+      "name": "Licenciatura em História",
+      "shortName": "Licenciatura em História (UFRJ)",
+      "sigaOid": "0E5D68A6-92A4-F79C-6405-6248E296AD71",
+      "totalPeriods": 8,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-historia.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-letras-libras",
+      "name": "Licenciatura em Letras - Libras",
+      "shortName": "Licenciatura em Letras - Libras (UFRJ)",
+      "sigaOid": "717D6B88-92A4-F79B-3A19-6232A8F2D31C",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-letras-libras.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-matematica",
+      "name": "Licenciatura em Matemática",
+      "shortName": "Licenciatura em Matemática (UFRJ)",
+      "sigaOid": "A28E3C7D-92A4-F799-2D72-BC2413894D9C",
+      "totalPeriods": 8,
+      "totalCredits": 140,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-matematica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-musica",
+      "name": "Licenciatura em Música",
+      "shortName": "Licenciatura em Música (UFRJ)",
+      "sigaOid": "8AD52198-92A4-F79D-342B-E5BC7B0A7BC5",
+      "totalPeriods": 8,
+      "totalCredits": 145,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-musica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-psicologia",
+      "name": "Licenciatura em Psicologia",
+      "shortName": "Licenciatura em Psicologia (UFRJ)",
+      "sigaOid": "B73FAFB6-05A5-4BFF-91D8-4AA0C1E29B12",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-psicologia.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-quimica",
+      "name": "Licenciatura em Química",
+      "shortName": "Licenciatura em Química (UFRJ)",
+      "sigaOid": "FF8246D5-0A2A-01F7-7C38-15478E761104",
+      "totalPeriods": 10,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-quimica.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-quimica-ead",
+      "name": "Licenciatura em Química - EAD",
+      "shortName": "Licenciatura em Química - EAD (UFRJ)",
+      "sigaOid": "3095BB72-0A2A-065C-728D-7E434B134416",
+      "totalPeriods": 9,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-quimica-ead.json"
+    },
+    {
+      "id": "ufrj-licenciatura-em-quimica-macae",
+      "name": "Licenciatura em Química (Macaé)",
+      "shortName": "Licenciatura em Química (Macaé) (UFRJ)",
+      "sigaOid": "A3C377B6-0A2A-0610-3937-6B969ADEF1CB",
+      "totalPeriods": 10,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/ufrj-licenciatura-em-quimica-macae.json"
+    },
+    {
+      "id": "ufrj-mat-aplicada-computacao-cientifica",
+      "name": "Mat Aplicada - Computação Científica",
+      "shortName": "Mat Aplicada - Computação Científica (UFRJ)",
+      "sigaOid": "337F8BBC-DEE7-48E1-83C1-4040FE8A4EC4",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufrj-mat-aplicada-computacao-cientifica.json"
+    },
+    {
+      "id": "ufrj-mat-aplicada-matematica-ciencias-biologicas",
+      "name": "Mat Aplicada - Matemática Ciências Biológicas",
+      "shortName": "Mat Aplicada - Matemática Ciências Biológicas (UFRJ)",
+      "sigaOid": "355A1D76-244E-482B-A35C-7C23E8D99080",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufrj-mat-aplicada-matematica-ciencias-biologicas.json"
+    },
+    {
+      "id": "ufrj-mat-aplicada-matematica-de-negocios",
+      "name": "Mat Aplicada - Matemática de Negócios",
+      "shortName": "Mat Aplicada - Matemática de Negócios (UFRJ)",
+      "sigaOid": "66FE8FFE-756C-40F6-854A-A9129BBD948E",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufrj-mat-aplicada-matematica-de-negocios.json"
+    },
+    {
+      "id": "ufrj-matematica",
+      "name": "Matemática",
+      "shortName": "Matemática (UFRJ)",
+      "sigaOid": "086810F2-0A2A-0606-5FFA-6E43AA7EFFF7",
+      "totalPeriods": 6,
+      "totalCredits": 101,
+      "curriculumFile": "curricula/ufrj-matematica.json"
+    },
+    {
+      "id": "ufrj-matematica-enfase-matematica-computacional",
+      "name": "Matemática - Ênfase: Matemática Computacional",
+      "shortName": "Matemática - Ênfase: Matemática Computacional (UFRJ)",
+      "sigaOid": "086E0759-0A2A-0606-5FFA-6E43057B0A68",
+      "totalPeriods": 8,
+      "totalCredits": 125,
+      "curriculumFile": "curricula/ufrj-matematica-enfase-matematica-computacional.json"
+    },
+    {
+      "id": "ufrj-matematica-enfase-matematica-estatistica",
+      "name": "Matemática - Ênfase: Matemática Estatística",
+      "shortName": "Matemática - Ênfase: Matemática Estatística (UFRJ)",
+      "sigaOid": "0B499437-0A2A-0606-5FFA-6E43D9A36F28",
+      "totalPeriods": 8,
+      "totalCredits": 125,
+      "curriculumFile": "curricula/ufrj-matematica-enfase-matematica-estatistica.json"
+    },
+    {
+      "id": "ufrj-matematica-enfase-matematica-pura",
+      "name": "Matemática - Ênfase: Matemática Pura",
+      "shortName": "Matemática - Ênfase: Matemática Pura (UFRJ)",
+      "sigaOid": "0894E9CF-0A2A-0606-5FFA-6E43FD16B005",
+      "totalPeriods": 8,
+      "totalCredits": 121,
+      "curriculumFile": "curricula/ufrj-matematica-enfase-matematica-pura.json"
+    },
+    {
+      "id": "ufrj-matematica-aplicada",
+      "name": "Matemática Aplicada",
+      "shortName": "Matemática Aplicada (UFRJ)",
+      "sigaOid": "A34B9C78-0A2A-0610-3937-6B9606438132",
+      "totalPeriods": 8,
+      "totalCredits": 121,
+      "curriculumFile": "curricula/ufrj-matematica-aplicada.json"
+    },
+    {
+      "id": "ufrj-medicina",
+      "name": "Medicina",
+      "shortName": "Medicina (UFRJ)",
+      "sigaOid": "4CE43D18-92A4-F79C-20CA-3F2DEE9B9C2C",
+      "totalPeriods": 12,
+      "totalCredits": 311,
+      "curriculumFile": "curricula/ufrj-medicina.json"
+    },
+    {
+      "id": "ufrj-medicina-macae",
+      "name": "Medicina (Macaé)",
+      "shortName": "Medicina (Macaé) (UFRJ)",
+      "sigaOid": "FF1077A8-0A2A-0665-0B30-E9F87B2FB3B6",
+      "totalPeriods": 12,
+      "totalCredits": 287,
+      "curriculumFile": "curricula/ufrj-medicina-macae.json"
+    },
+    {
+      "id": "ufrj-meteorologia",
+      "name": "Meteorologia",
+      "shortName": "Meteorologia (UFRJ)",
+      "sigaOid": "E6669524-0A2A-08D8-7EFE-8E7ADC75A76C",
+      "totalPeriods": 8,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/ufrj-meteorologia.json"
+    },
+    {
+      "id": "ufrj-musica-bandolim",
+      "name": "Música - Bandolim",
+      "shortName": "Música - Bandolim (UFRJ)",
+      "sigaOid": "21F4E8DE-92A4-F79C-1590-9F7E50DBBDD2",
+      "totalPeriods": 8,
+      "totalCredits": 103,
+      "curriculumFile": "curricula/ufrj-musica-bandolim.json"
+    },
+    {
+      "id": "ufrj-musica-canto",
+      "name": "Música - Canto",
+      "shortName": "Música - Canto (UFRJ)",
+      "sigaOid": "4F14C611-92A4-F79C-1590-9F7E5461A6AD",
+      "totalPeriods": 8,
+      "totalCredits": 110,
+      "curriculumFile": "curricula/ufrj-musica-canto.json"
+    },
+    {
+      "id": "ufrj-musica-cavaquinho",
+      "name": "Música - Cavaquinho",
+      "shortName": "Música - Cavaquinho (UFRJ)",
+      "sigaOid": "2B584E3E-92A4-F79C-1590-9F7E4F1F2E01",
+      "totalPeriods": 8,
+      "totalCredits": 103,
+      "curriculumFile": "curricula/ufrj-musica-cavaquinho.json"
+    },
+    {
+      "id": "ufrj-musica-clarineta",
+      "name": "Música - Clarineta",
+      "shortName": "Música - Clarineta (UFRJ)",
+      "sigaOid": "3AC053D0-92A4-F79C-1590-9F7E7D5D80C2",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-clarineta.json"
+    },
+    {
+      "id": "ufrj-musica-composicao",
+      "name": "Música - Composição",
+      "shortName": "Música - Composição (UFRJ)",
+      "sigaOid": "2B0E518B-92A4-F79C-1590-9F7EEC937185",
+      "totalPeriods": 10,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/ufrj-musica-composicao.json"
+    },
+    {
+      "id": "ufrj-musica-contrabaixo",
+      "name": "Música - Contrabaixo",
+      "shortName": "Música - Contrabaixo (UFRJ)",
+      "sigaOid": "3B20792F-92A4-F79C-1590-9F7EB84A30F3",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-contrabaixo.json"
+    },
+    {
+      "id": "ufrj-musica-cravo",
+      "name": "Música - Cravo",
+      "shortName": "Música - Cravo (UFRJ)",
+      "sigaOid": "3B7A5AAA-92A4-F79C-1590-9F7EEFD05A19",
+      "totalPeriods": 8,
+      "totalCredits": 99,
+      "curriculumFile": "curricula/ufrj-musica-cravo.json"
+    },
+    {
+      "id": "ufrj-musica-fagote",
+      "name": "Música - Fagote",
+      "shortName": "Música - Fagote (UFRJ)",
+      "sigaOid": "3BBC585D-92A4-F79C-1590-9F7ECD7BB761",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-fagote.json"
+    },
+    {
+      "id": "ufrj-musica-flauta",
+      "name": "Música - Flauta",
+      "shortName": "Música - Flauta (UFRJ)",
+      "sigaOid": "3ECEEFE9-92A4-F79C-1590-9F7ED3228D90",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-flauta.json"
+    },
+    {
+      "id": "ufrj-musica-harpa",
+      "name": "Música - Harpa",
+      "shortName": "Música - Harpa (UFRJ)",
+      "sigaOid": "3F2874A0-92A4-F79C-1590-9F7E1DCC9283",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-harpa.json"
+    },
+    {
+      "id": "ufrj-musica-oboe",
+      "name": "Música - Oboé",
+      "shortName": "Música - Oboé (UFRJ)",
+      "sigaOid": "3F97131B-92A4-F79C-1590-9F7E1A532E50",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-oboe.json"
+    },
+    {
+      "id": "ufrj-musica-orgao",
+      "name": "Música - Órgão",
+      "shortName": "Música - Órgão (UFRJ)",
+      "sigaOid": "409D6A54-92A4-F79C-1590-9F7E11A396AA",
+      "totalPeriods": 8,
+      "totalCredits": 99,
+      "curriculumFile": "curricula/ufrj-musica-orgao.json"
+    },
+    {
+      "id": "ufrj-musica-percussao",
+      "name": "Música - Percussão",
+      "shortName": "Música - Percussão (UFRJ)",
+      "sigaOid": "40B1B03D-92A4-F79C-1590-9F7E7D1BA405",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-percussao.json"
+    },
+    {
+      "id": "ufrj-musica-piano",
+      "name": "Música - Piano",
+      "shortName": "Música - Piano (UFRJ)",
+      "sigaOid": "3F125E51-92A4-F79C-1590-9F7E5641E54D",
+      "totalPeriods": 8,
+      "totalCredits": 101,
+      "curriculumFile": "curricula/ufrj-musica-piano.json"
+    },
+    {
+      "id": "ufrj-musica-regencia-coral",
+      "name": "Música - Regência Coral",
+      "shortName": "Música - Regência Coral (UFRJ)",
+      "sigaOid": "2B1C6434-92A4-F79C-1590-9F7EFD3DAA88",
+      "totalPeriods": 10,
+      "totalCredits": 110,
+      "curriculumFile": "curricula/ufrj-musica-regencia-coral.json"
+    },
+    {
+      "id": "ufrj-musica-regencia-de-banda",
+      "name": "Música - Regência de Banda",
+      "shortName": "Música - Regência de Banda (UFRJ)",
+      "sigaOid": "2B168B69-92A4-F79C-1590-9F7E17DF41AD",
+      "totalPeriods": 8,
+      "totalCredits": 109,
+      "curriculumFile": "curricula/ufrj-musica-regencia-de-banda.json"
+    },
+    {
+      "id": "ufrj-musica-regencia-orquestral",
+      "name": "Música - Regência Orquestral",
+      "shortName": "Música - Regência Orquestral (UFRJ)",
+      "sigaOid": "2B201496-92A4-F79C-1590-9F7EA216AFF3",
+      "totalPeriods": 10,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-regencia-orquestral.json"
+    },
+    {
+      "id": "ufrj-musica-saxofone",
+      "name": "Música - Saxofone",
+      "shortName": "Música - Saxofone (UFRJ)",
+      "sigaOid": "3136823A-92A4-F79C-1590-9F7E4FBA8110",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-saxofone.json"
+    },
+    {
+      "id": "ufrj-musica-trombone",
+      "name": "Música - Trombone",
+      "shortName": "Música - Trombone (UFRJ)",
+      "sigaOid": "3137BA8E-92A4-F79C-1590-9F7E29E0647D",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-trombone.json"
+    },
+    {
+      "id": "ufrj-musica-trompa",
+      "name": "Música - Trompa",
+      "shortName": "Música - Trompa (UFRJ)",
+      "sigaOid": "3138EF9E-92A4-F79C-1590-9F7EF24D469E",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-trompa.json"
+    },
+    {
+      "id": "ufrj-musica-trompete",
+      "name": "Música - Trompete",
+      "shortName": "Música - Trompete (UFRJ)",
+      "sigaOid": "313A0743-92A4-F79C-1590-9F7E92C60537",
+      "totalPeriods": 8,
+      "totalCredits": 104,
+      "curriculumFile": "curricula/ufrj-musica-trompete.json"
+    },
+    {
+      "id": "ufrj-musica-tuba",
+      "name": "Música - Tuba",
+      "shortName": "Música - Tuba (UFRJ)",
+      "sigaOid": "313B1B0B-92A4-F79C-1590-9F7E70C50F64",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-tuba.json"
+    },
+    {
+      "id": "ufrj-musica-viola",
+      "name": "Música - Viola",
+      "shortName": "Música - Viola (UFRJ)",
+      "sigaOid": "313BF8AE-92A4-F79C-1590-9F7E6909AC72",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-viola.json"
+    },
+    {
+      "id": "ufrj-musica-violao",
+      "name": "Música - Violão",
+      "shortName": "Música - Violão (UFRJ)",
+      "sigaOid": "313CF90E-92A4-F79C-1590-9F7ECDC3D2D5",
+      "totalPeriods": 8,
+      "totalCredits": 103,
+      "curriculumFile": "curricula/ufrj-musica-violao.json"
+    },
+    {
+      "id": "ufrj-musica-violino",
+      "name": "Música - Violino",
+      "shortName": "Música - Violino (UFRJ)",
+      "sigaOid": "2AFE56AF-92A4-F79C-1590-9F7EA3802AFC",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-violino.json"
+    },
+    {
+      "id": "ufrj-musica-violoncelo",
+      "name": "Música - Violoncelo",
+      "shortName": "Música - Violoncelo (UFRJ)",
+      "sigaOid": "2B084F00-92A4-F79C-1590-9F7EEC46CBA9",
+      "totalPeriods": 8,
+      "totalCredits": 105,
+      "curriculumFile": "curricula/ufrj-musica-violoncelo.json"
+    },
+    {
+      "id": "ufrj-musicoterapia",
+      "name": "Musicoterapia",
+      "shortName": "Musicoterapia (UFRJ)",
+      "sigaOid": "EF67C44E-92A4-F799-241D-5EFCD06246B6",
+      "totalPeriods": 8,
+      "totalCredits": 126,
+      "curriculumFile": "curricula/ufrj-musicoterapia.json"
+    },
+    {
+      "id": "ufrj-nanotecnologia-bionanotecnologia-cidade-universitaria",
+      "name": "Nanotecnologia - Bionanotecnologia (Cidade Universitária)",
+      "shortName": "Nanotecnologia - Bionanotecnologia (Cidade Universitária) (UFRJ)",
+      "sigaOid": "244A2D82-0A2A-1DA7-61DD-9771363C173E",
+      "totalPeriods": 8,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/ufrj-nanotecnologia-bionanotecnologia-cidade-universitaria.json"
+    },
+    {
+      "id": "ufrj-nanotecnologia-bionanotecnologia-duque-de-caxias",
+      "name": "Nanotecnologia - Bionanotecnologia (Duque de Caxias)",
+      "shortName": "Nanotecnologia - Bionanotecnologia (Duque de Caxias) (UFRJ)",
+      "sigaOid": "5600F818-0A2A-0383-580D-DF89953E792B",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/ufrj-nanotecnologia-bionanotecnologia-duque-de-caxias.json"
+    },
+    {
+      "id": "ufrj-nanotecnologia-fisica-cidade-universitaria",
+      "name": "Nanotecnologia - Física (Cidade Universitária)",
+      "shortName": "Nanotecnologia - Física (Cidade Universitária) (UFRJ)",
+      "sigaOid": "24693AB8-0A2A-1DA7-61DD-97719C031110",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/ufrj-nanotecnologia-fisica-cidade-universitaria.json"
+    },
+    {
+      "id": "ufrj-nanotecnologia-fisica-duque-de-caxias",
+      "name": "Nanotecnologia - Física (Duque de Caxias)",
+      "shortName": "Nanotecnologia - Física (Duque de Caxias) (UFRJ)",
+      "sigaOid": "56089352-0A2A-0383-580D-DF89409FA2CF",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/ufrj-nanotecnologia-fisica-duque-de-caxias.json"
+    },
+    {
+      "id": "ufrj-nanotecnologia-materiais",
+      "name": "Nanotecnologia - Materiais",
+      "shortName": "Nanotecnologia - Materiais (UFRJ)",
+      "sigaOid": "24D1155D-0A2A-1DA7-61DD-97711A82B4AF",
+      "totalPeriods": 8,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/ufrj-nanotecnologia-materiais.json"
+    },
+    {
+      "id": "ufrj-nutricao",
+      "name": "Nutrição",
+      "shortName": "Nutrição (UFRJ)",
+      "sigaOid": "91F5737F-0A2A-1805-3DA1-A36614DEF7BC",
+      "totalPeriods": 9,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/ufrj-nutricao.json"
+    },
+    {
+      "id": "ufrj-nutricao-macae",
+      "name": "Nutrição (Macaé)",
+      "shortName": "Nutrição (Macaé) (UFRJ)",
+      "sigaOid": "FCE436FD-92A4-F79C-2107-2F13E9B10AF6",
+      "totalPeriods": 9,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/ufrj-nutricao-macae.json"
+    },
+    {
+      "id": "ufrj-odontologia",
+      "name": "Odontologia",
+      "shortName": "Odontologia (UFRJ)",
+      "sigaOid": "01D3A5D0-0A2A-0617-7C92-B2E960D6DC1C",
+      "totalPeriods": 10,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufrj-odontologia.json"
+    },
+    {
+      "id": "ufrj-paisagismo",
+      "name": "Paisagismo",
+      "shortName": "Paisagismo (UFRJ)",
+      "sigaOid": "AF6F875F-92A4-F79C-7203-E3B50910CAF4",
+      "totalPeriods": 8,
+      "totalCredits": 103,
+      "curriculumFile": "curricula/ufrj-paisagismo.json"
+    },
+    {
+      "id": "ufrj-pedagogia",
+      "name": "Pedagogia",
+      "shortName": "Pedagogia (UFRJ)",
+      "sigaOid": "8C523598-92A4-F79A-553D-FD57B5965FB8",
+      "totalPeriods": 10,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/ufrj-pedagogia.json"
+    },
+    {
+      "id": "ufrj-pintura",
+      "name": "Pintura",
+      "shortName": "Pintura (UFRJ)",
+      "sigaOid": "14373839-92A4-F79C-1CA2-4FE7964814AF",
+      "totalPeriods": 8,
+      "totalCredits": 109,
+      "curriculumFile": "curricula/ufrj-pintura.json"
+    },
+    {
+      "id": "ufrj-psicologia",
+      "name": "Psicologia",
+      "shortName": "Psicologia (UFRJ)",
+      "sigaOid": "832E2E20-92A4-F799-466E-6CB70777042B",
+      "totalPeriods": 10,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/ufrj-psicologia.json"
+    },
+    {
+      "id": "ufrj-quimica",
+      "name": "Química",
+      "shortName": "Química (UFRJ)",
+      "sigaOid": "E51AFF6B-92A4-F79C-6405-62480D0495CD",
+      "totalPeriods": 8,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/ufrj-quimica.json"
+    },
+    {
+      "id": "ufrj-quimica-atribuicoes-tecnologicas",
+      "name": "Química - Atribuições Tecnológicas",
+      "shortName": "Química - Atribuições Tecnológicas (UFRJ)",
+      "sigaOid": "2D75E4B0-92A4-F79C-6405-62485F9051FB",
+      "totalPeriods": 10,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/ufrj-quimica-atribuicoes-tecnologicas.json"
+    },
+    {
+      "id": "ufrj-quimica-macae",
+      "name": "Química (Macaé)",
+      "shortName": "Química (Macaé) (UFRJ)",
+      "sigaOid": "FC0DC803-92A4-F799-167B-C91453328264",
+      "totalPeriods": 8,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/ufrj-quimica-macae.json"
+    },
+    {
+      "id": "ufrj-quimica-industrial",
+      "name": "Química Industrial",
+      "shortName": "Química Industrial (UFRJ)",
+      "sigaOid": "E37AFEEB-0A2A-0606-5FFA-6E43B6BA6E9E",
+      "totalPeriods": 10,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/ufrj-quimica-industrial.json"
+    },
+    {
+      "id": "ufrj-relacoes-internacionais",
+      "name": "Relações Internacionais",
+      "shortName": "Relações Internacionais (UFRJ)",
+      "sigaOid": "11C1D715-0A2A-0354-5CFF-ACB2C6DE2C91",
+      "totalPeriods": 8,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/ufrj-relacoes-internacionais.json"
+    },
+    {
+      "id": "ufrj-saude-coletiva",
+      "name": "Saúde Coletiva",
+      "shortName": "Saúde Coletiva (UFRJ)",
+      "sigaOid": "1B930E7F-92A4-F79A-7B59-836E600DA03E",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/ufrj-saude-coletiva.json"
+    },
+    {
+      "id": "ufrj-servico-social",
+      "name": "Serviço Social",
+      "shortName": "Serviço Social (UFRJ)",
+      "sigaOid": "D7E0A446-92A4-F79C-0323-49D8A03CC72A",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/ufrj-servico-social.json"
+    },
+    {
+      "id": "ufrj-teoria-da-danca",
+      "name": "Teoria da Dança",
+      "shortName": "Teoria da Dança (UFRJ)",
+      "sigaOid": "FEBEC192-92A4-F79C-1590-9F7E2B1EE58B",
+      "totalPeriods": 8,
+      "totalCredits": 129,
+      "curriculumFile": "curricula/ufrj-teoria-da-danca.json"
+    },
+    {
+      "id": "ufrj-terapia-ocupacional",
+      "name": "Terapia Ocupacional",
+      "shortName": "Terapia Ocupacional (UFRJ)",
+      "sigaOid": "FEA0A477-92A4-F799-54BC-9CB57821A4F0",
+      "totalPeriods": 8,
+      "totalCredits": 153,
+      "curriculumFile": "curricula/ufrj-terapia-ocupacional.json"
     }
   ]
 }

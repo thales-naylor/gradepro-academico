@@ -22,7 +22,7 @@ export interface UniversityMetadata {
   shortName: string;
   currentTerm: string;
   currentTermLabel?: string;
-  maxCreditsPerTerm?: number;
+  maxCreditsPerTerm?: number | null;
   defaultCreditsWarning?: number;
   availableTerms?: string[];
   courses: UniversityCourseIndexEntry[];
@@ -64,6 +64,8 @@ export interface CurriculumCourseRef {
   isElectiveSlot?: boolean;
   /** Optional course-specific overrides over subjects.json */
   creditsOverride?: [number, number, number];
+  /** Nome especifico deste curso (ex.: slots de optativa com grupo proprio) */
+  nameOverride?: string;
   defaultDifficultyOverride?: DifficultyLevel;
 }
 
@@ -76,7 +78,7 @@ export interface CurriculumDefinition {
   shortName?: string;
   totalPeriods: number;
   totalCredits?: number;
-  maxCreditsPerTerm?: number;
+  maxCreditsPerTerm?: number | null;
   defaultCurrentPeriod?: number;
   description?: string;
   curriculum: CurriculumCourseRef[];

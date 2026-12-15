@@ -649,15 +649,16 @@ export const AutoBalanceModal: React.FC<AutoBalanceModalProps> = ({ onClose }) =
                     </label>
                     <input
                       type="number"
-                      min={8}
+                      min={0}
                       max={60}
                       value={config.maxCreditsPerSemester}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
                         setConfig((p) => ({
                           ...p,
-                          maxCreditsPerSemester: Math.max(8, Number(e.target.value) || 32),
-                        }))
-                      }
+                          maxCreditsPerSemester: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
+                        }));
+                      }}
                       className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs"
                     />
                   </div>

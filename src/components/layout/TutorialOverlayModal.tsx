@@ -81,7 +81,7 @@ const AnimFlowchartDemo: React.FC = () => {
             </span>
           )}
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] font-bold">EEL350</span>
+            <span className="font-mono text-[11px] font-bold">MAT101</span>
             <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
               <Star className="w-2.5 h-2.5 fill-current" /> 4.0
             </span>
@@ -114,8 +114,8 @@ const AnimFlowchartDemo: React.FC = () => {
             Desbloqueia
           </span>
         )}
-        <div className="font-mono text-[10px] font-bold">EEL410</div>
-        <div className="text-[11px] font-medium truncate">Eletrônica I</div>
+        <div className="font-mono text-[10px] font-bold">EST201</div>
+        <div className="text-[11px] font-medium truncate">Estatística I</div>
         <div className="mt-1.5 text-[10px] text-zinc-500">○ Próximo per.</div>
       </div>
     </div>
@@ -252,20 +252,20 @@ const AnimDragPinDemo: React.FC = () => (
 
       <div className="rounded-lg border border-indigo-500/60 bg-white dark:bg-zinc-900 p-2 text-[10px]">
         <div className="flex items-center justify-between">
-          <span className="font-mono font-bold">EEL410</span>
+          <span className="font-mono font-bold">EST201</span>
           <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-indigo-600 text-white text-[9px]">
             <Pin className="w-2.5 h-2.5" />
           </span>
         </div>
-        <div className="text-zinc-500 truncate">Eletrônica I · Prof. X</div>
+        <div className="text-zinc-500 truncate">Estatística I · Prof. X</div>
       </div>
 
       <div className="gp-anim-drag relative z-20 rounded-lg border border-indigo-400 bg-white dark:bg-zinc-900 p-2 text-[10px]">
         <div className="flex items-center gap-1">
           <GripVertical className="w-3 h-3 text-indigo-500" />
-          <span className="font-mono font-bold">EEL580</span>
+          <span className="font-mono font-bold">MET204</span>
         </div>
-        <div className="text-zinc-500 truncate pl-4">Sinais e Sistemas</div>
+        <div className="text-zinc-500 truncate pl-4">Metodologia Científica</div>
       </div>
     </div>
 
@@ -277,8 +277,8 @@ const AnimDragPinDemo: React.FC = () => (
         </span>
       </div>
       <div className="rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-2 text-[10px]">
-        <div className="font-mono font-bold">EEL670</div>
-        <div className="text-zinc-500 truncate">Sistemas Digitais</div>
+        <div className="font-mono font-bold">TCC301</div>
+        <div className="text-zinc-500 truncate">Seminário de Pesquisa</div>
       </div>
       <div className="h-[44px] rounded-lg border border-dashed border-indigo-400/60 bg-indigo-500/5 flex items-center justify-center text-[9px] text-indigo-500 font-medium">
         Solte aqui
@@ -351,7 +351,7 @@ const AnimScheduleDemo: React.FC = () => (
       <div className="space-y-1.5">
         <div className="text-[9px] text-center font-semibold text-zinc-400">SEG</div>
         <div className="gp-anim-pop rounded-md bg-indigo-500/20 border border-indigo-500/50 p-1 text-[9px] font-mono font-bold text-indigo-700 dark:text-indigo-200">
-          EEL410
+          EST201
         </div>
         <div className="rounded-md bg-emerald-500/20 border border-emerald-500/50 p-1 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-200">
           MAC238
@@ -360,13 +360,13 @@ const AnimScheduleDemo: React.FC = () => (
       <div className="space-y-1.5">
         <div className="text-[9px] text-center font-semibold text-zinc-400">TER</div>
         <div className="rounded-md bg-sky-500/20 border border-sky-500/50 p-1 text-[9px] font-mono font-bold text-sky-700 dark:text-sky-200 mt-4">
-          EEL580
+          MET204
         </div>
       </div>
       <div className="space-y-1.5">
         <div className="text-[9px] text-center font-semibold text-zinc-400">QUA</div>
         <div className="gp-anim-pop rounded-md bg-indigo-500/20 border border-indigo-500/50 p-1 text-[9px] font-mono font-bold text-indigo-700 dark:text-indigo-200">
-          EEL410
+          EST201
         </div>
         <div className="rounded-md bg-emerald-500/20 border border-emerald-500/50 p-1 text-[9px] font-mono font-bold text-emerald-700 dark:text-emerald-200">
           MAC238
@@ -375,7 +375,7 @@ const AnimScheduleDemo: React.FC = () => (
       <div className="space-y-1.5">
         <div className="text-[9px] text-center font-semibold text-zinc-400">QUI</div>
         <div className="rounded-md bg-sky-500/20 border border-sky-500/50 p-1 text-[9px] font-mono font-bold text-sky-700 dark:text-sky-200 mt-4">
-          EEL580
+          MET204
         </div>
       </div>
       <div className="space-y-1.5">

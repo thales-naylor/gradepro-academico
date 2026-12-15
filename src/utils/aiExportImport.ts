@@ -69,7 +69,7 @@ export function generateAiDossierMarkdown(
   lines.push(`- **Curso:** ${courseTitle}`);
   lines.push(`- **Situação atual:** ${state.settings.currentPeriod}º Período (${state.settings.currentSemesterLabel})`);
   lines.push(
-    `- **Teto real de créditos/semestre:** ${state.settings.maxCreditsLimit ?? 32} cr (alerta de carga alta acima de ${state.settings.maxCreditsWarning} cr)`
+    `- **Teto real de créditos/semestre:** ${(state.settings.maxCreditsLimit ?? 32) > 0 ? `${state.settings.maxCreditsLimit ?? 32} cr` : 'Sem teto institucional fixo'} (alerta de carga alta acima de ${state.settings.maxCreditsWarning} cr)`
   );
   lines.push(
     `- **Progresso:** ${creditSummary.overall.completed}/${creditSummary.overall.total} cr concluídos · ${creditSummary.overall.inProgress} cr cursando`

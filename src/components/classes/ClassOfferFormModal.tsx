@@ -746,7 +746,7 @@ export const ClassOfferFormModal: React.FC<ClassOfferFormModalProps> = ({
               >
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-                  Colar texto rápido (SIGA) ou ajustar minutos manualmente
+                  Colar horário em texto ou ajustar minutos manualmente
                 </span>
                 {showManualTools ? (
                   <ChevronUp className="w-4 h-4 text-zinc-400" />

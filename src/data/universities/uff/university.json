@@ -4,12 +4,660 @@
   "shortName": "UFF",
   "currentTerm": "2026-2",
   "currentTermLabel": "2026.2",
-  "maxCreditsPerTerm": 32,
-  "defaultCreditsWarning": 26,
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 30,
   "availableTerms": [
     "2026-2"
   ],
   "courses": [
+    {
+      "id": "uff-administracao",
+      "name": "Administração",
+      "shortName": "Administração (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-administracao.json"
+    },
+    {
+      "id": "uff-administracao-macae",
+      "name": "Administração (Macaé)",
+      "shortName": "Administração (Macaé) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-administracao-macae.json"
+    },
+    {
+      "id": "uff-administracao-volta-redonda",
+      "name": "Administração (Volta Redonda)",
+      "shortName": "Administração (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-administracao-volta-redonda.json"
+    },
+    {
+      "id": "uff-administracao-publica-cod-86",
+      "name": "Administração Pública (Cód. 86)",
+      "shortName": "Administração Pública (Cód. 86) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/uff-administracao-publica-cod-86.json"
+    },
+    {
+      "id": "uff-administracao-publica-integral",
+      "name": "Administração Pública (Integral)",
+      "shortName": "Administração Pública (Integral) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/uff-administracao-publica-integral.json"
+    },
+    {
+      "id": "uff-administracao-publica-volta-redonda",
+      "name": "Administração Pública (Volta Redonda)",
+      "shortName": "Administração Pública (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-administracao-publica-volta-redonda.json"
+    },
+    {
+      "id": "uff-antropologia",
+      "name": "Antropologia",
+      "shortName": "Antropologia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/uff-antropologia.json"
+    },
+    {
+      "id": "uff-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo",
+      "shortName": "Arquitetura e Urbanismo (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 287,
+      "curriculumFile": "curricula/uff-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "uff-arquivologia",
+      "name": "Arquivologia",
+      "shortName": "Arquivologia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 171,
+      "curriculumFile": "curricula/uff-arquivologia.json"
+    },
+    {
+      "id": "uff-artes",
+      "name": "Artes",
+      "shortName": "Artes (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 151,
+      "curriculumFile": "curricula/uff-artes.json"
+    },
+    {
+      "id": "uff-biblioteconomia",
+      "name": "Biblioteconomia",
+      "shortName": "Biblioteconomia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 193,
+      "curriculumFile": "curricula/uff-biblioteconomia.json"
+    },
+    {
+      "id": "uff-biblioteconomia-e-documentacao",
+      "name": "Biblioteconomia e Documentação",
+      "shortName": "Biblioteconomia e Documentação (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/uff-biblioteconomia-e-documentacao.json"
+    },
+    {
+      "id": "uff-biomedicina",
+      "name": "Biomedicina",
+      "shortName": "Biomedicina (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 253,
+      "curriculumFile": "curricula/uff-biomedicina.json"
+    },
+    {
+      "id": "uff-biomedicina-nova-friburgo",
+      "name": "Biomedicina (Nova Friburgo)",
+      "shortName": "Biomedicina (Nova Friburgo) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/uff-biomedicina-nova-friburgo.json"
+    },
+    {
+      "id": "uff-ciencia-ambiental",
+      "name": "Ciência Ambiental",
+      "shortName": "Ciência Ambiental (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-ciencia-ambiental.json"
+    },
+    {
+      "id": "uff-ciencia-da-computacao",
+      "name": "Ciência da Computação",
+      "shortName": "Ciência da Computação (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-ciencia-da-computacao.json"
+    },
+    {
+      "id": "uff-ciencia-da-computacao-rio-das-ostras",
+      "name": "Ciência da Computação (Rio das Ostras)",
+      "shortName": "Ciência da Computação (Rio das Ostras) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/uff-ciencia-da-computacao-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-ciencias-atuariais",
+      "name": "Ciências Atuariais",
+      "shortName": "Ciências Atuariais (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/uff-ciencias-atuariais.json"
+    },
+    {
+      "id": "uff-ciencias-biologicas",
+      "name": "Ciências Biológicas",
+      "shortName": "Ciências Biológicas (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/uff-ciencias-biologicas.json"
+    },
+    {
+      "id": "uff-ciencias-contabeis-integral",
+      "name": "Ciências Contábeis (Integral)",
+      "shortName": "Ciências Contábeis (Integral) (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-contabeis-integral.json"
+    },
+    {
+      "id": "uff-ciencias-contabeis-macae",
+      "name": "Ciências Contábeis (Macaé)",
+      "shortName": "Ciências Contábeis (Macaé) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-contabeis-macae.json"
+    },
+    {
+      "id": "uff-ciencias-contabeis-noturno",
+      "name": "Ciências Contábeis (Noturno)",
+      "shortName": "Ciências Contábeis (Noturno) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-contabeis-noturno.json"
+    },
+    {
+      "id": "uff-ciencias-contabeis-volta-redonda",
+      "name": "Ciências Contábeis (Volta Redonda)",
+      "shortName": "Ciências Contábeis (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-contabeis-volta-redonda.json"
+    },
+    {
+      "id": "uff-ciencias-economicas",
+      "name": "Ciências Econômicas",
+      "shortName": "Ciências Econômicas (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-economicas.json"
+    },
+    {
+      "id": "uff-ciencias-economicas-campos",
+      "name": "Ciências Econômicas (Campos)",
+      "shortName": "Ciências Econômicas (Campos) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-ciencias-economicas-campos.json"
+    },
+    {
+      "id": "uff-ciencias-naturais-padua",
+      "name": "Ciências Naturais (Pádua)",
+      "shortName": "Ciências Naturais (Pádua) (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/uff-ciencias-naturais-padua.json"
+    },
+    {
+      "id": "uff-ciencias-sociais",
+      "name": "Ciências Sociais",
+      "shortName": "Ciências Sociais (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-ciencias-sociais.json"
+    },
+    {
+      "id": "uff-ciencias-sociais-campos",
+      "name": "Ciências Sociais (Campos)",
+      "shortName": "Ciências Sociais (Campos) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-ciencias-sociais-campos.json"
+    },
+    {
+      "id": "uff-cinema-e-audiovisual",
+      "name": "Cinema e Audiovisual",
+      "shortName": "Cinema e Audiovisual (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-cinema-e-audiovisual.json"
+    },
+    {
+      "id": "uff-computacao-padua",
+      "name": "Computação (Pádua)",
+      "shortName": "Computação (Pádua) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/uff-computacao-padua.json"
+    },
+    {
+      "id": "uff-comunicacao-social",
+      "name": "Comunicação Social",
+      "shortName": "Comunicação Social (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/uff-comunicacao-social.json"
+    },
+    {
+      "id": "uff-desenho-industrial",
+      "name": "Desenho Industrial",
+      "shortName": "Desenho Industrial (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/uff-desenho-industrial.json"
+    },
+    {
+      "id": "uff-direito",
+      "name": "Direito",
+      "shortName": "Direito (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 247,
+      "curriculumFile": "curricula/uff-direito.json"
+    },
+    {
+      "id": "uff-direito-macae",
+      "name": "Direito (Macaé)",
+      "shortName": "Direito (Macaé) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 247,
+      "curriculumFile": "curricula/uff-direito-macae.json"
+    },
+    {
+      "id": "uff-direito-volta-redonda",
+      "name": "Direito (Volta Redonda)",
+      "shortName": "Direito (Volta Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 249,
+      "curriculumFile": "curricula/uff-direito-volta-redonda.json"
+    },
+    {
+      "id": "uff-educacao-bilingue-de-surdos",
+      "name": "Educação Bilíngue de Surdos",
+      "shortName": "Educação Bilíngue de Surdos (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-educacao-bilingue-de-surdos.json"
+    },
+    {
+      "id": "uff-educacao-fisica",
+      "name": "Educação Física",
+      "shortName": "Educação Física (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/uff-educacao-fisica.json"
+    },
+    {
+      "id": "uff-enfermagem",
+      "name": "Enfermagem",
+      "shortName": "Enfermagem (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 293,
+      "curriculumFile": "curricula/uff-enfermagem.json"
+    },
+    {
+      "id": "uff-enfermagem-rio-das-ostras",
+      "name": "Enfermagem (Rio das Ostras)",
+      "shortName": "Enfermagem (Rio das Ostras) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 318,
+      "curriculumFile": "curricula/uff-enfermagem-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-eng-de-recursos-hidricos-e-meio-ambiente",
+      "name": "Eng. de Recursos Hídricos e Meio Ambiente",
+      "shortName": "Eng. de Recursos Hídricos e Meio Ambiente (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 266,
+      "curriculumFile": "curricula/uff-eng-de-recursos-hidricos-e-meio-ambiente.json"
+    },
+    {
+      "id": "uff-engenharia-agricola-e-ambiental",
+      "name": "Engenharia Agrícola e Ambiental",
+      "shortName": "Engenharia Agrícola e Ambiental (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 249,
+      "curriculumFile": "curricula/uff-engenharia-agricola-e-ambiental.json"
+    },
+    {
+      "id": "uff-engenharia-civil",
+      "name": "Engenharia Civil",
+      "shortName": "Engenharia Civil (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/uff-engenharia-civil.json"
+    },
+    {
+      "id": "uff-engenharia-de-agronegocios-volta-redonda",
+      "name": "Engenharia de Agronegócios (Volta Redonda)",
+      "shortName": "Engenharia de Agronegócios (Volta Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 251,
+      "curriculumFile": "curricula/uff-engenharia-de-agronegocios-volta-redonda.json"
+    },
+    {
+      "id": "uff-engenharia-de-materiais",
+      "name": "Engenharia de Materiais",
+      "shortName": "Engenharia de Materiais (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/uff-engenharia-de-materiais.json"
+    },
+    {
+      "id": "uff-engenharia-de-petroleo",
+      "name": "Engenharia de Petróleo",
+      "shortName": "Engenharia de Petróleo (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 256,
+      "curriculumFile": "curricula/uff-engenharia-de-petroleo.json"
+    },
+    {
+      "id": "uff-engenharia-de-producao-cod-113",
+      "name": "Engenharia de Produção (Cód. 113)",
+      "shortName": "Engenharia de Produção (Cód. 113) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 269,
+      "curriculumFile": "curricula/uff-engenharia-de-producao-cod-113.json"
+    },
+    {
+      "id": "uff-engenharia-de-producao-integral",
+      "name": "Engenharia de Produção (Integral)",
+      "shortName": "Engenharia de Produção (Integral) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/uff-engenharia-de-producao-integral.json"
+    },
+    {
+      "id": "uff-engenharia-de-producao-petropolis",
+      "name": "Engenharia de Produção (Petrópolis)",
+      "shortName": "Engenharia de Produção (Petrópolis) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 243,
+      "curriculumFile": "curricula/uff-engenharia-de-producao-petropolis.json"
+    },
+    {
+      "id": "uff-engenharia-de-producao-rio-das-ostras",
+      "name": "Engenharia de Produção (Rio das Ostras)",
+      "shortName": "Engenharia de Produção (Rio das Ostras) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 245,
+      "curriculumFile": "curricula/uff-engenharia-de-producao-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-engenharia-de-producao-v-redonda",
+      "name": "Engenharia de Produção (V Redonda)",
+      "shortName": "Engenharia de Produção (V Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 243,
+      "curriculumFile": "curricula/uff-engenharia-de-producao-v-redonda.json"
+    },
+    {
+      "id": "uff-engenharia-de-telecomunicacoes",
+      "name": "Engenharia de Telecomunicações",
+      "shortName": "Engenharia de Telecomunicações (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 264,
+      "curriculumFile": "curricula/uff-engenharia-de-telecomunicacoes.json"
+    },
+    {
+      "id": "uff-engenharia-eletrica",
+      "name": "Engenharia Elétrica",
+      "shortName": "Engenharia Elétrica (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 265,
+      "curriculumFile": "curricula/uff-engenharia-eletrica.json"
+    },
+    {
+      "id": "uff-engenharia-mecanica",
+      "name": "Engenharia Mecânica",
+      "shortName": "Engenharia Mecânica (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 247,
+      "curriculumFile": "curricula/uff-engenharia-mecanica.json"
+    },
+    {
+      "id": "uff-engenharia-mecanica-v-redonda",
+      "name": "Engenharia Mecânica (V Redonda)",
+      "shortName": "Engenharia Mecânica (V Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 274,
+      "curriculumFile": "curricula/uff-engenharia-mecanica-v-redonda.json"
+    },
+    {
+      "id": "uff-engenharia-metalurgica-volta-redonda",
+      "name": "Engenharia Metalúrgica (Volta Redonda)",
+      "shortName": "Engenharia Metalúrgica (Volta Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/uff-engenharia-metalurgica-volta-redonda.json"
+    },
+    {
+      "id": "uff-engenharia-quimica",
+      "name": "Engenharia Química",
+      "shortName": "Engenharia Química (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 258,
+      "curriculumFile": "curricula/uff-engenharia-quimica.json"
+    },
+    {
+      "id": "uff-estatistica",
+      "name": "Estatística",
+      "shortName": "Estatística (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-estatistica.json"
+    },
+    {
+      "id": "uff-estudos-de-midia",
+      "name": "Estudos de Mídia",
+      "shortName": "Estudos de Mídia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/uff-estudos-de-midia.json"
+    },
+    {
+      "id": "uff-farmacia",
+      "name": "Farmácia",
+      "shortName": "Farmácia (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 295,
+      "curriculumFile": "curricula/uff-farmacia.json"
+    },
+    {
+      "id": "uff-filosofia",
+      "name": "Filosofia",
+      "shortName": "Filosofia (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-filosofia.json"
+    },
+    {
+      "id": "uff-fisica",
+      "name": "Física",
+      "shortName": "Física (UFF)",
+      "totalPeriods": 12,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-fisica.json"
+    },
+    {
+      "id": "uff-fisica-padua",
+      "name": "Física (Pádua)",
+      "shortName": "Física (Pádua) (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/uff-fisica-padua.json"
+    },
+    {
+      "id": "uff-fisica-volta-redonda",
+      "name": "Física (Volta Redonda)",
+      "shortName": "Física (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/uff-fisica-volta-redonda.json"
+    },
+    {
+      "id": "uff-fonoaudiologia-nova-friburgo",
+      "name": "Fonoaudiologia (Nova Friburgo)",
+      "shortName": "Fonoaudiologia (Nova Friburgo) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/uff-fonoaudiologia-nova-friburgo.json"
+    },
+    {
+      "id": "uff-geofisica",
+      "name": "Geofísica",
+      "shortName": "Geofísica (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/uff-geofisica.json"
+    },
+    {
+      "id": "uff-geografia",
+      "name": "Geografia",
+      "shortName": "Geografia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/uff-geografia.json"
+    },
+    {
+      "id": "uff-geografia-angra-dos-reis",
+      "name": "Geografia (Angra dos Reis)",
+      "shortName": "Geografia (Angra dos Reis) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-geografia-angra-dos-reis.json"
+    },
+    {
+      "id": "uff-geografia-campos",
+      "name": "Geografia (Campos)",
+      "shortName": "Geografia (Campos) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 217,
+      "curriculumFile": "curricula/uff-geografia-campos.json"
+    },
+    {
+      "id": "uff-graduacao-tecnologica-em-processos-gerenciais",
+      "name": "Graduação Tecnológica em Processos Gerenciais",
+      "shortName": "Graduação Tecnológica em Processos Gerenciais (UFF)",
+      "totalPeriods": 6,
+      "totalCredits": 118,
+      "curriculumFile": "curricula/uff-graduacao-tecnologica-em-processos-gerenciais.json"
+    },
+    {
+      "id": "uff-historia",
+      "name": "História",
+      "shortName": "História (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 223,
+      "curriculumFile": "curricula/uff-historia.json"
+    },
+    {
+      "id": "uff-historia-campos",
+      "name": "História (Campos)",
+      "shortName": "História (Campos) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-historia-campos.json"
+    },
+    {
+      "id": "uff-inteligencia-artificial-e-ciencia-de-dados",
+      "name": "Inteligência Artificial e Ciência de Dados",
+      "shortName": "Inteligência Artificial e Ciência de Dados (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-inteligencia-artificial-e-ciencia-de-dados.json"
+    },
+    {
+      "id": "uff-jornalismo",
+      "name": "Jornalismo",
+      "shortName": "Jornalismo (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/uff-jornalismo.json"
+    },
+    {
+      "id": "uff-letras-cod-87",
+      "name": "Letras (Cód. 87)",
+      "shortName": "Letras (Cód. 87) (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/uff-letras-cod-87.json"
+    },
+    {
+      "id": "uff-letras-integral-matutino-noturno",
+      "name": "Letras (Integral / Matutino / Noturno)",
+      "shortName": "Letras (Integral / Matutino / Noturno) (UFF)",
+      "totalPeriods": 7,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/uff-letras-integral-matutino-noturno.json"
+    },
+    {
+      "id": "uff-licenc-interdisc-educacao-do-campo-padua",
+      "name": "Licenc. Interdisc. Educação do Campo (Padua)",
+      "shortName": "Licenc. Interdisc. Educação do Campo (Padua) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/uff-licenc-interdisc-educacao-do-campo-padua.json"
+    },
+    {
+      "id": "uff-matematica",
+      "name": "Matemática",
+      "shortName": "Matemática (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/uff-matematica.json"
+    },
+    {
+      "id": "uff-matematica-padua",
+      "name": "Matemática -Pádua",
+      "shortName": "Matemática -Pádua (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/uff-matematica-padua.json"
+    },
+    {
+      "id": "uff-matematica-volta-redonda",
+      "name": "Matemática (Volta Redonda)",
+      "shortName": "Matemática (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 163,
+      "curriculumFile": "curricula/uff-matematica-volta-redonda.json"
+    },
+    {
+      "id": "uff-medicina",
+      "name": "Medicina",
+      "shortName": "Medicina (UFF)",
+      "totalPeriods": 12,
+      "totalCredits": 506,
+      "curriculumFile": "curricula/uff-medicina.json"
+    },
+    {
+      "id": "uff-medicina-veterinaria",
+      "name": "Medicina Veterinária",
+      "shortName": "Medicina Veterinária (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 371,
+      "curriculumFile": "curricula/uff-medicina-veterinaria.json"
+    },
     {
       "id": "uff-nutricao",
       "name": "Nutrição",
@@ -17,6 +665,214 @@
       "totalPeriods": 10,
       "totalCredits": 246,
       "curriculumFile": "curricula/uff-nutricao.json"
+    },
+    {
+      "id": "uff-odontologia",
+      "name": "Odontologia",
+      "shortName": "Odontologia (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 281,
+      "curriculumFile": "curricula/uff-odontologia.json"
+    },
+    {
+      "id": "uff-odontologia-nova-friburgo",
+      "name": "Odontologia (Nova Friburgo)",
+      "shortName": "Odontologia (Nova Friburgo) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 291,
+      "curriculumFile": "curricula/uff-odontologia-nova-friburgo.json"
+    },
+    {
+      "id": "uff-pedagogia",
+      "name": "Pedagogia",
+      "shortName": "Pedagogia (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/uff-pedagogia.json"
+    },
+    {
+      "id": "uff-pedagogia-angra-dos-reis",
+      "name": "Pedagogia (Angra dos Reis)",
+      "shortName": "Pedagogia (Angra dos Reis) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-pedagogia-angra-dos-reis.json"
+    },
+    {
+      "id": "uff-pedagogia-padua",
+      "name": "Pedagogia (Pádua)",
+      "shortName": "Pedagogia (Pádua) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/uff-pedagogia-padua.json"
+    },
+    {
+      "id": "uff-politicas-publicas-angra-dos-reis",
+      "name": "Políticas Públicas (Angra dos Reis)",
+      "shortName": "Políticas Públicas (Angra dos Reis) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/uff-politicas-publicas-angra-dos-reis.json"
+    },
+    {
+      "id": "uff-producao-cultural",
+      "name": "Produção Cultural",
+      "shortName": "Produção Cultural (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/uff-producao-cultural.json"
+    },
+    {
+      "id": "uff-producao-cultural-rio-das-ostras",
+      "name": "Produção Cultural (Rio das Ostras)",
+      "shortName": "Produção Cultural (Rio das Ostras) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/uff-producao-cultural-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-psicologia",
+      "name": "Psicologia",
+      "shortName": "Psicologia (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 281,
+      "curriculumFile": "curricula/uff-psicologia.json"
+    },
+    {
+      "id": "uff-psicologia-campos",
+      "name": "Psicologia (Campos)",
+      "shortName": "Psicologia (Campos) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/uff-psicologia-campos.json"
+    },
+    {
+      "id": "uff-psicologia-rio-das-ostras",
+      "name": "Psicologia (Rio das Ostras)",
+      "shortName": "Psicologia (Rio das Ostras) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/uff-psicologia-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-psicologia-volta-redonda",
+      "name": "Psicologia (Volta Redonda)",
+      "shortName": "Psicologia (Volta Redonda) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 272,
+      "curriculumFile": "curricula/uff-psicologia-volta-redonda.json"
+    },
+    {
+      "id": "uff-quimica",
+      "name": "Química",
+      "shortName": "Química (UFF)",
+      "totalPeriods": 12,
+      "totalCredits": 221,
+      "curriculumFile": "curricula/uff-quimica.json"
+    },
+    {
+      "id": "uff-quimica-volta-redonda",
+      "name": "Química (Volta Redonda)",
+      "shortName": "Química (Volta Redonda) (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/uff-quimica-volta-redonda.json"
+    },
+    {
+      "id": "uff-quimica-industrial",
+      "name": "Química Industrial",
+      "shortName": "Química Industrial (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 197,
+      "curriculumFile": "curricula/uff-quimica-industrial.json"
+    },
+    {
+      "id": "uff-relacoes-internacionais",
+      "name": "Relações Internacionais",
+      "shortName": "Relações Internacionais (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/uff-relacoes-internacionais.json"
+    },
+    {
+      "id": "uff-seguranca-publica",
+      "name": "Segurança Pública",
+      "shortName": "Segurança Pública (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/uff-seguranca-publica.json"
+    },
+    {
+      "id": "uff-servico-social",
+      "name": "Serviço Social",
+      "shortName": "Serviço Social (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-servico-social.json"
+    },
+    {
+      "id": "uff-servico-social-campos",
+      "name": "Serviço Social (Campos)",
+      "shortName": "Serviço Social (Campos) (UFF)",
+      "totalPeriods": 10,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/uff-servico-social-campos.json"
+    },
+    {
+      "id": "uff-servico-social-rio-das-ostras",
+      "name": "Serviço Social (Rio das Ostras)",
+      "shortName": "Serviço Social (Rio das Ostras) (UFF)",
+      "totalPeriods": 9,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/uff-servico-social-rio-das-ostras.json"
+    },
+    {
+      "id": "uff-sistemas-de-informacao",
+      "name": "Sistemas de Informação",
+      "shortName": "Sistemas de Informação (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/uff-sistemas-de-informacao.json"
+    },
+    {
+      "id": "uff-sociologia",
+      "name": "Sociologia",
+      "shortName": "Sociologia (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/uff-sociologia.json"
+    },
+    {
+      "id": "uff-superior-de-tecnol-em-sistemas-de-computacao",
+      "name": "Superior de Tecnol. em Sistemas de Computação",
+      "shortName": "Superior de Tecnol. em Sistemas de Computação (UFF)",
+      "totalPeriods": 6,
+      "totalCredits": 141,
+      "curriculumFile": "curricula/uff-superior-de-tecnol-em-sistemas-de-computacao.json"
+    },
+    {
+      "id": "uff-superior-de-tecnologia-em-hotelaria",
+      "name": "Superior de Tecnologia em Hotelaria",
+      "shortName": "Superior de Tecnologia em Hotelaria (UFF)",
+      "totalPeriods": 5,
+      "totalCredits": 124,
+      "curriculumFile": "curricula/uff-superior-de-tecnologia-em-hotelaria.json"
+    },
+    {
+      "id": "uff-superior-de-tecnologia-em-seguranca-publica",
+      "name": "Superior de Tecnologia em Segurança Pública",
+      "shortName": "Superior de Tecnologia em Segurança Pública (UFF)",
+      "totalPeriods": 5,
+      "totalCredits": 107,
+      "curriculumFile": "curricula/uff-superior-de-tecnologia-em-seguranca-publica.json"
+    },
+    {
+      "id": "uff-turismo",
+      "name": "Turismo",
+      "shortName": "Turismo (UFF)",
+      "totalPeriods": 8,
+      "totalCredits": 199,
+      "curriculumFile": "curricula/uff-turismo.json"
     }
   ]
 }

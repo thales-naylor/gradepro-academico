@@ -2,6 +2,8 @@ import type { AppState, Course, CourseCatalog, PlannedSemester, Scenario } from 
 import { nextTermCode } from '../../utils/semesterUtils';
 import {
   findBuiltInCurriculumById,
+  isBuiltInCurriculumLoaded,
+  loadBuiltInCurriculum,
   resolveAllBuiltInCatalogs,
 } from '../universities/resolver';
 import {
@@ -33,6 +35,27 @@ export function isDefaultCatalogId(catalogId?: string): boolean {
 
 export function getBuiltInCatalogs(): CourseCatalog[] {
   return resolveAllBuiltInCatalogs();
+}
+
+/**
+ * Garante que a grade completa do curso oficial esteja em memoria (baixa 1 vez, sob demanda).
+ * Cursos custom e o curso padrao resolvem imediatamente.
+ */
+export async function ensureCatalogLoaded(catalogId?: string): Promise<void> {
+  if (!catalogId) return;
+  const normalized = normalizeCatalogId(catalogId);
+  if (isBuiltInCurriculumLoaded(normalized)) return;
+  await loadBuiltInCurriculum(normalized);
+}
+
+/** Chamado antes de montar o app: carrega o curso que o usuario estava usando (se ainda nao estiver no bundle). */
+export async function preloadActiveCatalog(): Promise<void> {
+  try {
+    const saved = localStorage.getItem(ACTIVE_CATALOG_KEY);
+    if (saved) await ensureCatalogLoaded(saved);
+  } catch {
+    // Falha de rede/armazenamento: o app abre no curso padrao
+  }
 }
 
 export function loadCustomCatalogs(): CourseCatalog[] {
@@ -83,7 +106,8 @@ export function getActiveCatalogId(): string {
     if (saved) {
       const normalized = normalizeCatalogId(saved);
       const all = getAllCatalogs();
-      if (all.some((c) => c.id === normalized)) return normalized;
+      // Curso oficial ainda nao baixado (ex.: falha de rede no preload) -> volta ao curso padrao
+      if (all.some((c) => c.id === normalized && !c.isStub)) return normalized;
     }
   } catch {
     // Ignore storage access error

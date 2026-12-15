@@ -1,9 +1,11 @@
 import type { ClassOffer, Course, CourseCredits, CourseStatus, TimeSlot } from '../../types';
 import { parseQuickSlots } from '../../utils/slotParser';
+import ufrjEelCurriculum from './ufrj/curricula/ufrj-eel.json';
 import type {
   CurriculumDefinition,
   ResolveCurriculumOptions,
   ResolvedCurriculum,
+  UniversityCourseIndexEntry,
   UniversityMetadata,
   UniversityOfferRecord,
   UniversitySubject,
@@ -15,16 +17,29 @@ const universityModules = import.meta.glob<UniversityMetadata>('./*/university.j
   eager: true,
   import: 'default',
 });
+// Catalogo "nucleo" de disciplinas (curado a mao) — sempre carregado de imediato.
 const subjectsModules = import.meta.glob<UniversitySubjectsMap>('./*/subjects.json', {
   eager: true,
   import: 'default',
 });
-const curriculaModules = import.meta.glob<CurriculumDefinition>('./*/curricula/*.json', {
-  eager: true,
+// Disciplinas extras separadas por prefixo (./ufrj/subjects/MAC.json) — carregadas sob demanda junto com o curso.
+const subjectShardLoaders = import.meta.glob<UniversitySubjectsMap>('./*/subjects/*.json', {
   import: 'default',
 });
-const offersModules = import.meta.glob<UniversityOfferRecord[]>('./*/offers/*.json', {
-  eager: true,
+// Curriculos: apenas o curso padrao (ufrj-eel) e universidades pequenas entram no bundle inicial;
+// todos os demais sao baixados sob demanda (1 arquivo por curso, so quando alguem escolhe o curso).
+const eagerCurriculaModules = import.meta.glob<CurriculumDefinition>(
+  ['./*/curricula/*.json', '!./ufrj/curricula/*.json', '!./uff/curricula/*.json'],
+  { eager: true, import: 'default' }
+);
+const lazyCurriculaLoaders = import.meta.glob<CurriculumDefinition>('./*/curricula/*.json', {
+  import: 'default',
+});
+const eagerOffersModules = import.meta.glob<UniversityOfferRecord[]>(
+  ['./*/offers/*.json', '!./uff/offers/*.json'],
+  { eager: true, import: 'default' }
+);
+const lazyOffersLoaders = import.meta.glob<UniversityOfferRecord[]>('./*/offers/*.json', {
   import: 'default',
 });
 
@@ -100,8 +115,27 @@ export function getUniversity(universityId: string): UniversityMetadata | null {
   return Object.values(universityModules).find((u) => u.id === universityId) ?? null;
 }
 
+/** Curriculos ja disponiveis em memoria (eager + baixados sob demanda), por caminho `./<uni>/curricula/<id>.json`. */
+const loadedCurricula = new Map<string, CurriculumDefinition>([
+  ...Object.entries(eagerCurriculaModules),
+  ['./ufrj/curricula/ufrj-eel.json', ufrjEelCurriculum as CurriculumDefinition],
+]);
+/** Disciplinas de shards ja baixados, por universidade. */
+const loadedShardSubjects = new Map<string, UniversitySubjectsMap>();
+const loadedShardKeys = new Set<string>();
+/** Ofertas de turmas ja disponiveis em memoria (eager + baixadas sob demanda por universidade/semestre). */
+const loadedOffers = new Map<string, UniversityOfferRecord[]>(Object.entries(eagerOffersModules));
+const pendingLoads = new Map<string, Promise<ResolvedCurriculum | null>>();
+const resolvedCatalogCache = new Map<string, ResolvedCurriculum>();
+
+export function subjectShardPrefix(code: string): string {
+  return code.slice(0, 3).toUpperCase().replace(/[^A-Z0-9]/g, '_');
+}
+
 export function getUniversitySubjects(universityId: string): UniversitySubjectsMap {
-  return subjectsModules[`./${universityId}/subjects.json`] ?? {};
+  const core = subjectsModules[`./${universityId}/subjects.json`] ?? {};
+  const extra = loadedShardSubjects.get(universityId);
+  return extra ? { ...extra, ...core } : core;
 }
 
 export function getUniversityOffers(
@@ -111,25 +145,151 @@ export function getUniversityOffers(
   const uni = getUniversity(universityId);
   const resolvedTerm = term ?? uni?.currentTerm;
   if (!resolvedTerm) return [];
-  const raw = offersModules[`./${universityId}/offers/${resolvedTerm}.json`];
+  const raw = loadedOffers.get(`./${universityId}/offers/${resolvedTerm}.json`);
   if (!Array.isArray(raw)) return [];
   return deduplicateOffers(raw);
 }
 
+/** Retorna a grade curricular se ja estiver em memoria (cursos sob demanda precisam de `loadBuiltInCurriculum` antes). */
 export function getCurriculumDefinition(
   universityId: string,
   courseId: string
 ): CurriculumDefinition | null {
-  const direct = curriculaModules[`./${universityId}/curricula/${courseId}.json`];
+  const direct = loadedCurricula.get(`./${universityId}/curricula/${courseId}.json`);
   if (direct) return direct;
 
   // Fallback: match by id or legacyCatalogId inside this university folder
   const prefix = `./${universityId}/curricula/`;
-  for (const [path, def] of Object.entries(curriculaModules)) {
+  for (const [path, def] of loadedCurricula.entries()) {
     if (!path.startsWith(prefix)) continue;
     if (def.id === courseId || def.legacyCatalogId === courseId) return def;
   }
   return null;
+}
+
+/** Localiza um curso built-in apenas pelos metadados leves de university.json (sem baixar a grade). */
+export function findBuiltInCourseEntry(
+  catalogId: string
+): { university: UniversityMetadata; entry: UniversityCourseIndexEntry } | null {
+  for (const uni of listUniversities()) {
+    const entry = uni.courses.find((c) => c.id === catalogId);
+    if (entry) return { university: uni, entry };
+  }
+  return null;
+}
+
+function curriculumPath(universityId: string, courseId: string): string {
+  return `./${universityId}/curricula/${courseId}.json`;
+}
+
+/** True se a grade do curso ja esta pronta para uso sincrono (nao precisa baixar nada). */
+export function isBuiltInCurriculumLoaded(catalogId: string): boolean {
+  const found = findBuiltInCourseEntry(catalogId);
+  if (!found) return true; // nao e built-in (custom) -> nada a carregar
+  return loadedCurricula.has(curriculumPath(found.university.id, found.entry.id));
+}
+
+/** Versao leve de um curso built-in ainda nao baixado: so metadados (nome, periodos, creditos). */
+function createCurriculumStub(
+  university: UniversityMetadata,
+  entry: UniversityCourseIndexEntry
+): ResolvedCurriculum {
+  return {
+    id: entry.id,
+    universityId: university.id,
+    term: university.currentTerm,
+    sigaOid: entry.sigaOid,
+    name: entry.name,
+    shortName: entry.shortName ?? `${entry.name} (${university.shortName})`,
+    institution: university.shortName,
+    totalPeriods: entry.totalPeriods,
+    totalCredits: entry.totalCredits ?? 0,
+    isBuiltIn: true,
+    isStub: true,
+    courses: [],
+    classOffers: [],
+    legacyOfferIdMap: {},
+    defaultSettings: {
+      currentPeriod: 1,
+      currentSemesterLabel: university.currentTermLabel ?? termToDisplayLabel(university.currentTerm),
+      maxCreditsWarning: university.defaultCreditsWarning ?? 26,
+      maxCreditsLimit:
+        university.maxCreditsPerTerm === null
+          ? 0
+          : (university.maxCreditsPerTerm ?? 32),
+    },
+  };
+}
+
+/**
+ * Baixa (uma unica vez) a grade do curso + as disciplinas dele e devolve o catalogo completo.
+ * Cursos que ja estao no bundle resolvem imediatamente.
+ */
+export function loadBuiltInCurriculum(catalogId: string): Promise<ResolvedCurriculum | null> {
+  const found = findBuiltInCourseEntry(catalogId);
+  if (!found) return Promise.resolve(null);
+  const { university, entry } = found;
+  const path = curriculumPath(university.id, entry.id);
+
+  const existing = pendingLoads.get(path);
+  if (existing) return existing;
+
+  const job = (async () => {
+    if (!loadedCurricula.has(path)) {
+      const loader = lazyCurriculaLoaders[path];
+      if (!loader) return null;
+      const def = await loader();
+
+      // Disciplinas do curso: baixa somente os shards (prefixos) que ele usa + ofertas do periodo da universidade
+      const prefixes = new Set(def.curriculum.map((ref) => subjectShardPrefix(ref.courseCode)));
+      const offersPath = `./${university.id}/offers/${university.currentTerm}.json`;
+      await Promise.all([
+        ...[...prefixes].map(async (prefix) => {
+          const shardPath = `./${university.id}/subjects/${prefix}.json`;
+          if (loadedShardKeys.has(shardPath)) return;
+          const shardLoader = subjectShardLoaders[shardPath];
+          if (!shardLoader) return;
+          const shard = await shardLoader();
+          loadedShardKeys.add(shardPath);
+          loadedShardSubjects.set(university.id, {
+            ...(loadedShardSubjects.get(university.id) ?? {}),
+            ...shard,
+          });
+        }),
+        (async () => {
+          if (loadedOffers.has(offersPath)) return;
+          const offLoader = lazyOffersLoaders[offersPath];
+          if (!offLoader) return;
+          const recs = await offLoader();
+          if (Array.isArray(recs)) loadedOffers.set(offersPath, recs);
+        })(),
+      ]);
+      loadedCurricula.set(path, def);
+      resolvedCatalogCache.delete(entry.id);
+    }
+    return resolveCachedCatalog(university, entry);
+  })();
+
+  pendingLoads.set(path, job);
+  job.then(
+    () => pendingLoads.delete(path),
+    () => pendingLoads.delete(path)
+  );
+  return job;
+}
+
+function resolveCachedCatalog(
+  university: UniversityMetadata,
+  entry: UniversityCourseIndexEntry
+): ResolvedCurriculum {
+  const cached = resolvedCatalogCache.get(entry.id);
+  if (cached) return cached;
+  const loaded = loadedCurricula.has(curriculumPath(university.id, entry.id));
+  const catalog = loaded
+    ? resolveCurriculum(university.id, entry.id, university.currentTerm)
+    : createCurriculumStub(university, entry);
+  resolvedCatalogCache.set(entry.id, catalog);
+  return catalog;
 }
 
 /**
@@ -172,7 +332,7 @@ export function resolveCurriculumFromRawData(
     return {
       id: code,
       code,
-      name: subject?.name ?? code,
+      name: ref.nameOverride ?? subject?.name ?? code,
       recommendedPeriod: ref.recommendedPeriod,
       credits,
       category: ref.category,
@@ -249,7 +409,14 @@ export function resolveCurriculumFromRawData(
       currentPeriod: startBlank ? 1 : (curriculumDef.defaultCurrentPeriod ?? 1),
       currentSemesterLabel: university.currentTermLabel ?? termToDisplayLabel(term),
       maxCreditsWarning: university.defaultCreditsWarning ?? 26,
-      maxCreditsLimit: curriculumDef.maxCreditsPerTerm ?? university.maxCreditsPerTerm ?? 32,
+      maxCreditsLimit:
+        curriculumDef.maxCreditsPerTerm === null
+          ? 0
+          : curriculumDef.maxCreditsPerTerm !== undefined
+            ? curriculumDef.maxCreditsPerTerm
+            : university.maxCreditsPerTerm === null
+              ? 0
+              : (university.maxCreditsPerTerm ?? 32),
     },
   };
 }
@@ -300,9 +467,8 @@ export function resolveAllBuiltInCatalogs(): ResolvedCurriculum[] {
   const all: ResolvedCurriculum[] = [];
   for (const uni of listUniversities()) {
     for (const entry of uni.courses) {
-      const def = getCurriculumDefinition(uni.id, entry.id);
-      if (!def) continue;
-      all.push(resolveCurriculum(uni.id, entry.id, uni.currentTerm));
+      // Cursos ainda nao baixados aparecem como "stub" leve (nome/periodos/creditos)
+      all.push(resolveCachedCatalog(uni, entry));
     }
   }
   return all;
@@ -313,11 +479,12 @@ export function resolveAllBuiltInCatalogs(): ResolvedCurriculum[] {
  * or legacy catalog id (e.g. "ufrj-eng-eletronica").
  */
 export function findBuiltInCurriculumById(catalogId: string): ResolvedCurriculum | null {
+  const direct = findBuiltInCourseEntry(catalogId);
+  if (direct) return resolveCachedCatalog(direct.university, direct.entry);
+  // Compatibilidade: id legado (ex.: "ufrj-eng-eletronica") das grades que ja estao em memoria
   for (const uni of listUniversities()) {
     const def = getCurriculumDefinition(uni.id, catalogId);
-    if (def) {
-      return resolveCurriculum(uni.id, def.id, uni.currentTerm);
-    }
+    if (def) return resolveCachedCatalog(uni, { id: def.id, name: def.name, totalPeriods: def.totalPeriods });
   }
   return null;
 }

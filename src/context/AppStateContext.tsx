@@ -5,6 +5,7 @@ import {
   addCustomCatalog,
   createDefaultStateForCatalog,
   deleteCustomCatalog,
+  ensureCatalogLoaded,
   getAllCatalogs,
   getCatalogById,
   setActiveCatalogId,
@@ -90,7 +91,9 @@ interface AppStateContextValue {
     currentPeriod: number;
     currentSemesterLabel: string;
     autoFillIdealProgress: boolean;
-  }) => void;
+  }) => void | Promise<void>;
+  /** Id do curso oficial sendo baixado agora (null quando nao ha download em andamento) */
+  loadingCatalogId: string | null;
   activeTutorialContext: TutorialContext | null;
   openTutorial: (context?: TutorialContext) => void;
   closeTutorial: () => void;
@@ -115,7 +118,7 @@ interface AppStateContextValue {
   jumpToSemesterBuilder: (semesterId: string) => void;
 
   // Multi-course Catalogs
-  switchCatalog: (catalogId: string) => void;
+  switchCatalog: (catalogId: string) => void | Promise<void>;
   createCourseCatalog: (input: {
     name: string;
     institution: string;
@@ -218,7 +221,7 @@ interface AppStateContextValue {
   // Settings & Backup
   updateSettings: (patch: Partial<AppSettings>) => void;
   exportBackup: () => void;
-  importBackup: (jsonText: string) => boolean;
+  importBackup: (jsonText: string) => boolean | Promise<boolean>;
   refreshCatalogKeepingUser: () => void;
   resetProgressOnly: () => void;
   resetToDefault: (startBlank?: boolean) => void;
@@ -228,6 +231,7 @@ const AppStateContext = createContext<AppStateContextValue | null>(null);
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [catalogs, setCatalogs] = useState<CourseCatalog[]>(() => getAllCatalogs());
+  const [loadingCatalogId, setLoadingCatalogId] = useState<string | null>(null);
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
     const hasSaved = hasSavedUserProfile();
     if (!hasSaved) return true;
@@ -322,9 +326,32 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     []
   );
 
+  /** Baixa (1 vez) a grade completa de um curso oficial e atualiza a lista de cursos. */
+  const loadCatalogOnDemand = useCallback(
+    async (catalogId: string): Promise<boolean> => {
+      setLoadingCatalogId(catalogId);
+      try {
+        await ensureCatalogLoaded(catalogId);
+        setCatalogs(getAllCatalogs());
+        return true;
+      } catch {
+        pushToast({
+          title: 'Não consegui baixar esse curso',
+          description: 'Verifique sua conexão e tente novamente.',
+          tone: 'error',
+        });
+        return false;
+      } finally {
+        setLoadingCatalogId(null);
+      }
+    },
+    [pushToast]
+  );
+
   const switchCatalog = useCallback(
-    (catalogId: string) => {
+    async (catalogId: string) => {
       saveAppState(state);
+      if (!(await loadCatalogOnDemand(catalogId))) return;
       setActiveCatalogId(catalogId);
       const nextState = loadAppState(catalogId);
       setState(nextState);
@@ -338,7 +365,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         tone: 'info',
       });
     },
-    [state, pushToast]
+    [state, pushToast, loadCatalogOnDemand]
   );
 
   const createCourseCatalog = useCallback(
@@ -391,7 +418,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         description:
           catalog.courses.length > 0
             ? `${catalog.courses.length} disciplina(s) e ${catalog.classOffers.length} turma(s) carregadas.`
-            : 'Adicione disciplinas no Fluxograma ou importe em lote via IA/SIGA.',
+            : 'Adicione disciplinas no Fluxograma ou importe em lote via IA/JSON.',
         tone: 'success',
       });
       return catalog;
@@ -484,13 +511,14 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const applyOnboardingSetup = useCallback(
-    (input: {
+    async (input: {
       catalogId: string;
       currentPeriod: number;
       currentSemesterLabel: string;
       autoFillIdealProgress: boolean;
     }) => {
       const targetId = input.catalogId || DEFAULT_CATALOG_ID;
+      if (!(await loadCatalogOnDemand(targetId))) return;
       const period = Math.max(1, Math.min(16, Math.round(input.currentPeriod) || 1));
       const semLabel = input.currentSemesterLabel.trim() || state.settings.currentSemesterLabel;
       const targetCatalog = getCatalogById(targetId);
@@ -578,7 +606,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         tone: 'success',
       });
     },
-    [state, pushToast]
+    [state, pushToast, loadCatalogOnDemand]
   );
 
   const jumpToSemesterBuilder = useCallback((semesterId: string) => {
@@ -1640,8 +1668,11 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, [state, pushToast]);
 
   const importBackup = useCallback(
-    (jsonText: string): boolean => {
+    async (jsonText: string): Promise<boolean> => {
       try {
+        // Backup de um curso oficial ainda nao baixado: baixa a grade antes de restaurar
+        const idMatch = jsonText.match(/"catalogId"\s*:\s*"([^"]+)"/);
+        if (idMatch && !(await loadCatalogOnDemand(idMatch[1]))) return false;
         const parsed = JSON.parse(jsonText);
         const restored = parseBackupPayload(parsed);
         if (!restored) {
@@ -1665,7 +1696,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return false;
       }
     },
-    [pushToast]
+    [pushToast, loadCatalogOnDemand]
   );
 
   const refreshCatalogKeepingUser = useCallback(() => {
@@ -1713,6 +1744,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const value: AppStateContextValue = {
     state,
     catalogs,
+    loadingCatalogId,
     activeCatalog,
     activeScenario,
     activeTab,

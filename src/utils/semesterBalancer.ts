@@ -150,7 +150,10 @@ export function computeMinFutureSemesters(
 
   const pendingOnlyCrit = computeCriticalPath(pending);
   const totalPendingCredits = pending.reduce((sum, c) => sum + c.credits.total, 0);
-  const minByCredits = Math.ceil(totalPendingCredits / Math.max(8, maxCreditsPerSemester));
+  const minByCredits =
+    maxCreditsPerSemester > 0
+      ? Math.ceil(totalPendingCredits / Math.max(8, maxCreditsPerSemester))
+      : 1;
 
   return Math.max(pendingOnlyCrit.length, minByCredits, 1);
 }
@@ -336,7 +339,8 @@ function runSingleBalancePass(params: SingleRunOptions): Omit<
   } = params;
 
   const pending = courses.filter((c) => c.status === 'pendente');
-  const maxCredits = Math.max(4, config.maxCreditsPerSemester);
+  const maxCredits =
+    config.maxCreditsPerSemester > 0 ? Math.max(4, config.maxCreditsPerSemester) : Number.POSITIVE_INFINITY;
   const maxCourses = Math.max(1, config.maxCoursesPerSemester);
   const respectSchedules = classOffers.length > 0;
   const firstTerm = nextTermCode(settings.currentSemesterLabel);

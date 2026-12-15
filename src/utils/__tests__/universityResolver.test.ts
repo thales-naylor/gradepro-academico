@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   deduplicateOffers,
+  findBuiltInCurriculumById,
   getUniversity,
   getUniversityOffers,
   getUniversitySubjects,
+  isBuiltInCurriculumLoaded,
+  loadBuiltInCurriculum,
   resolveCurriculum,
   resolveCurriculumFromRawData,
 } from '../../data/universities/resolver';
@@ -204,5 +207,39 @@ describe('normalized university data layer & resolveCurriculum', () => {
       expect(normalizedBatch.data.classOffers).toHaveLength(1);
       expect(normalizedBatch.data.classOffers[0].slots).toHaveLength(2);
     }
+  });
+
+  it('lazy-loads on-demand UFRJ curricula and their required subject shards', async () => {
+    const courseId = 'ufrj-engenharia-civil';
+    // Starts as lightweight metadata stub (not eagerly bundled)
+    expect(isBuiltInCurriculumLoaded(courseId)).toBe(false);
+    const stub = findBuiltInCurriculumById(courseId);
+    expect(stub?.isStub).toBe(true);
+    expect(stub?.courses).toHaveLength(0);
+
+    // Loads curriculum + only the subject shards it uses
+    const loaded = await loadBuiltInCurriculum(courseId);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.isStub).toBeFalsy();
+    expect(isBuiltInCurriculumLoaded(courseId)).toBe(true);
+    expect((loaded?.courses.length ?? 0)).toBeGreaterThan(50);
+    // Shares existing UFRJ core subjects & offers (e.g. MAC118) automatically without duplication
+    expect(loaded?.courses.find((c) => c.code === 'MAC118')?.name).toBe('Cálculo I');
+    // Also resolves subjects from on-demand prefix shards (name resolved, not raw code)
+    const shardSubject = loaded?.courses.find((c) => c.code.startsWith('COC') || c.code.startsWith('EEC'));
+    expect(shardSubject).toBeDefined();
+    expect(shardSubject?.name).not.toBe(shardSubject?.code);
+  });
+
+  it('lazy-loads on-demand UFF curricula, subject shards and real 2026.2 class offers', async () => {
+    const courseId = 'uff-ciencia-da-computacao';
+    expect(isBuiltInCurriculumLoaded(courseId)).toBe(false);
+    const loaded = await loadBuiltInCurriculum(courseId);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.isStub).toBeFalsy();
+    expect((loaded?.courses.length ?? 0)).toBeGreaterThan(30);
+    expect((loaded?.classOffers.length ?? 0)).toBeGreaterThan(10);
+    // UFF has no fixed institutional 32-credit cap (0 = unlimited)
+    expect(loaded?.defaultSettings?.maxCreditsLimit).toBe(0);
   });
 });

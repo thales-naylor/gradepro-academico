@@ -292,18 +292,19 @@ export const SideDrawer: React.FC = () => {
 
                   <div>
                     <label className="block text-[11px] font-medium text-zinc-600 dark:text-zinc-400 mb-1">
-                      Teto créditos (UFRJ)
+                      Teto créditos (0 = livre)
                     </label>
                     <input
                       type="number"
-                      min={12}
+                      min={0}
                       max={60}
                       value={state.settings.maxCreditsLimit ?? 32}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        const raw = Number(e.target.value);
                         updateSettings({
-                          maxCreditsLimit: Math.max(12, Number(e.target.value) || 32),
-                        })
-                      }
+                          maxCreditsLimit: Number.isFinite(raw) ? Math.max(0, Math.min(60, raw)) : 0,
+                        });
+                      }}
                       className="w-full px-2 py-1 text-xs rounded-lg border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100"
                     />
                   </div>

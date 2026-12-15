@@ -22,6 +22,7 @@ export const OnboardingScreen: React.FC = () => {
   const {
     state,
     catalogs,
+    loadingCatalogId,
     activeCatalog,
     applyOnboardingSetup,
     skipOnboarding,
@@ -205,8 +206,9 @@ export const OnboardingScreen: React.FC = () => {
                               {cat.name}
                             </div>
                             <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                              {cat.institution} · {cat.totalPeriods} períodos · {cat.courses.length}{' '}
-                              matérias · {cat.classOffers.length} turmas
+                              {cat.isStub
+                                ? `${cat.institution} · ${cat.totalPeriods} períodos${cat.totalCredits ? ` · ${cat.totalCredits} créd.` : ''} · Carregado ao selecionar`
+                                : `${cat.institution} · ${cat.totalPeriods} períodos · ${cat.courses.length} matérias · ${cat.classOffers.length} turmas`}
                             </div>
                           </div>
                         </div>
@@ -317,9 +319,10 @@ export const OnboardingScreen: React.FC = () => {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer"
+              disabled={loadingCatalogId !== null}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 disabled:cursor-wait text-white shadow-sm transition-colors cursor-pointer"
             >
-              Abrir meu Fluxograma ({currentPeriod}º per.)
+              {loadingCatalogId ? 'Carregando grade do curso…' : `Abrir meu Fluxograma (${currentPeriod}º per.)`}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

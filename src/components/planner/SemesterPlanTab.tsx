@@ -676,7 +676,8 @@ export const SemesterPlanTab: React.FC = () => {
                 ) * 10
               ) / 10;
 
-            const isOverLimit = totalCredits > maxLimit;
+            const hasHardLimit = maxLimit > 0;
+            const isOverLimit = hasHardLimit && totalCredits > maxLimit;
             const isHighLoad = !isOverLimit && totalCredits > maxWarn;
             const isLocked = Boolean(semester.locked);
             const isDragTarget = dragOverSemId === semester.id;
@@ -752,7 +753,7 @@ export const SemesterPlanTab: React.FC = () => {
                                 : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300'
                           }`}
                         >
-                          {totalCredits}/{maxLimit} cr
+                          {hasHardLimit ? `${totalCredits}/${maxLimit} cr` : `${totalCredits} cr`}
                         </span>
                         <span className="font-mono px-1.5 py-0.5 rounded border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-amber-700 dark:text-amber-300">
                           {formatDifficultyValue(totalDifficulty)}★

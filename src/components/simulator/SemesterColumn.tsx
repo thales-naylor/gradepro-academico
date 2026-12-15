@@ -100,8 +100,12 @@ export const SemesterColumn: React.FC<SemesterColumnProps> = ({
 
   const maxWarn = state.settings.maxCreditsWarning;
   const maxLimit = state.settings.maxCreditsLimit ?? 32;
-  const loadRatio = Math.min(100, Math.round((totalCredits / Math.max(1, maxLimit)) * 100));
-  const isOverloaded = totalCredits > maxLimit;
+  const hasHardLimit = maxLimit > 0;
+  const loadRatio = Math.min(
+    100,
+    Math.round((totalCredits / Math.max(1, hasHardLimit ? maxLimit : maxWarn)) * 100)
+  );
+  const isOverloaded = hasHardLimit && totalCredits > maxLimit;
   const isNearLimit = !isOverloaded && totalCredits > maxWarn;
 
   const prevSemester = semesterIndex > 0 ? activeScenario.semesters[semesterIndex - 1] : null;

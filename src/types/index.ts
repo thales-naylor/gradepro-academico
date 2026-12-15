@@ -178,6 +178,9 @@ export interface CourseCatalog {
   totalPeriods: number;
   description?: string;
   isBuiltIn?: boolean;
+  /** Curso oficial ainda nao baixado: so metadados (a grade completa e carregada ao escolher o curso). */
+  isStub?: boolean;
+  totalCredits?: number;
   courses: Course[];
   classOffers: ClassOffer[];
   defaultSettings?: Partial<AppSettings>;

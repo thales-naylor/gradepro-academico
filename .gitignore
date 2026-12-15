@@ -7,6 +7,9 @@ dist-portable/
 GradePro-Portatil.html
 *.tsbuildinfo
 
+# Cache local do SIGA (npm run sync:ufrj)
+.cache/
+
 # Env & logs
 .env
 .env.*
