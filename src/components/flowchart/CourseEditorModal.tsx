@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Sparkles, Trash2, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { Course, CourseCategory, CourseStatus, DifficultyLevel } from '../../types';
+import { matchesSearch } from '../../utils/searchUtils';
 import { StarRating } from '../common/StarRating';
 
 interface CourseEditorModalProps {
@@ -35,13 +36,9 @@ export const CourseEditorModal: React.FC<CourseEditorModalProps> = ({ course, on
   const computedTotal = totalOverride ?? theory + practice;
 
   const candidateCourses = useMemo(() => {
-    const q = prereqSearch.trim().toLowerCase();
     return state.courses
       .filter((c) => c.code !== course?.code)
-      .filter(
-        (c) =>
-          !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      )
+      .filter((c) => matchesSearch(prereqSearch, c.code, c.name))
       .sort((a, b) => a.recommendedPeriod - b.recommendedPeriod || a.code.localeCompare(b.code));
   }, [state.courses, course?.code, prereqSearch]);
 

@@ -3,6 +3,7 @@ import { RotateCcw, Search, Sparkles, Star, User, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import type { CourseStatus } from '../../types';
 import { formatDifficultyValue } from '../../utils/storage';
+import { matchesSearch } from '../../utils/searchUtils';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
 
 interface DifficultyCalibrationModalProps {
@@ -40,12 +41,11 @@ export const DifficultyCalibrationModal: React.FC<DifficultyCalibrationModalProp
   }, [state.classOffers]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return [...state.courses]
       .filter((c) => {
         if (periodFilter !== 'all' && c.recommendedPeriod !== periodFilter) return false;
         if (statusFilter !== 'all' && c.status !== statusFilter) return false;
-        if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) {
+        if (!matchesSearch(search, c.code, c.name)) {
           return false;
         }
         return true;

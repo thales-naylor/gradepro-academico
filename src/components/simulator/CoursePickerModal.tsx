@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Lock, Plus, Search, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getCourseEligibilityForSemester } from '../../utils/dependencyGraph';
+import { matchesSearch } from '../../utils/searchUtils';
 
 interface CoursePickerModalProps {
   semesterId: string;
@@ -30,14 +31,10 @@ export const CoursePickerModal: React.FC<CoursePickerModalProps> = ({
   }, [activeScenario]);
 
   const candidates = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return state.courses
       .filter((c) => c.status === 'pendente')
       .filter((c) => !alreadyInScenario.has(c.code))
-      .filter(
-        (c) =>
-          !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      )
+      .filter((c) => matchesSearch(search, c.code, c.name))
       .map((c) => ({
         course: c,
         eligibility: getCourseEligibilityForSemester(

@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
   CalendarDays,
   Check,
   GitBranch,
+  Mail,
+  Search,
   Sparkles,
 } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
+import { matchesSearch } from '../../utils/searchUtils';
 
 /**
  * First-time guided onboarding screen:
@@ -23,9 +26,12 @@ export const OnboardingScreen: React.FC = () => {
     applyOnboardingSetup,
     skipOnboarding,
     openCatalogModal,
+    openContactModal,
   } = useAppState();
 
   const [selectedCatalogId, setSelectedCatalogId] = useState<string>(activeCatalog.id);
+  const [courseSearch, setCourseSearch] = useState('');
+  const [institutionFilter, setInstitutionFilter] = useState<string>('all');
   const [currentPeriod, setCurrentPeriod] = useState<number>(() =>
     Math.max(1, Math.min(activeCatalog.totalPeriods || 10, state.settings.currentPeriod || 1))
   );
@@ -42,6 +48,22 @@ export const OnboardingScreen: React.FC = () => {
   const selectedCatalog =
     catalogs.find((c) => c.id === selectedCatalogId) ?? activeCatalog;
   const totalPeriods = Math.max(1, selectedCatalog.totalPeriods || 10);
+
+  const institutions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of catalogs) {
+      const key = (c.institution || 'Outra').trim();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [catalogs]);
+
+  const filteredCatalogs = useMemo(() => {
+    return catalogs.filter((cat) => {
+      if (institutionFilter !== 'all' && cat.institution !== institutionFilter) return false;
+      return matchesSearch(courseSearch, cat.name, cat.institution, cat.shortName);
+    });
+  }, [catalogs, institutionFilter, courseSearch]);
 
   useEffect(() => {
     if (currentPeriod > totalPeriods) {
@@ -107,50 +129,114 @@ export const OnboardingScreen: React.FC = () => {
                   </span>
                   Qual é o seu curso?
                 </label>
+                <span className="text-[11px] text-zinc-400 tabular-nums">
+                  {filteredCatalogs.length} de {catalogs.length}
+                </span>
               </div>
 
+              {/* Search & Institution Filter (scales cleanly to dozens/hundreds of courses) */}
               <div className="space-y-2">
-                {catalogs.map((cat) => {
-                  const isSelected = cat.id === selectedCatalog.id;
-                  return (
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={courseSearch}
+                    onChange={(e) => setCourseSearch(e.target.value)}
+                    placeholder="Buscar curso ou universidade..."
+                    className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                </div>
+
+                {institutions.length >= 2 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                     <button
-                      key={cat.id}
                       type="button"
-                      onClick={() => setSelectedCatalogId(cat.id)}
-                      className={`w-full text-left rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-indigo-500 bg-indigo-500/8 ring-1 ring-indigo-500/30'
-                          : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
+                      onClick={() => setInstitutionFilter('all')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                        institutionFilter === 'all'
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-indigo-400'
                       }`}
                     >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <BookOpen className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
-                        <div className="min-w-0">
-                          <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-                            {cat.name}
-                          </div>
-                          <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                            {cat.institution} · {cat.totalPeriods} períodos · {cat.courses.length}{' '}
-                            matérias · {cat.classOffers.length} turmas
+                      Todas ({catalogs.length})
+                    </button>
+                    {institutions.map(([inst, count]) => (
+                      <button
+                        key={inst}
+                        type="button"
+                        onClick={() => setInstitutionFilter(inst)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                          institutionFilter === inst
+                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-indigo-400'
+                        }`}
+                      >
+                        {inst} ({count})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 max-h-[240px] overflow-y-auto pr-0.5">
+                {filteredCatalogs.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 py-5 px-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    Nenhum curso encontrado para "{courseSearch}". Você pode cadastrar com IA ou
+                    pedir pra gente incluir por e-mail abaixo!
+                  </div>
+                ) : (
+                  filteredCatalogs.map((cat) => {
+                    const isSelected = cat.id === selectedCatalog.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedCatalogId(cat.id)}
+                        className={`w-full text-left rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                          isSelected
+                            ? 'border-indigo-500 bg-indigo-500/8 ring-1 ring-indigo-500/30'
+                            : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5 min-w-0">
+                          <BookOpen className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-zinc-900 dark:text-zinc-100 truncate">
+                              {cat.name}
+                            </div>
+                            <div className="text-xs text-zinc-500 dark:text-zinc-400">
+                              {cat.institution} · {cat.totalPeriods} períodos · {cat.courses.length}{' '}
+                              matérias · {cat.classOffers.length} turmas
+                            </div>
                           </div>
                         </div>
-                      </div>
-                      {isSelected && (
-                        <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                          <Check className="w-3.5 h-3.5" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+                        {isSelected && (
+                          <span className="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                            <Check className="w-3.5 h-3.5" />
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
 
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
                 <button
                   type="button"
                   onClick={() => openCatalogModal(true)}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 hover:bg-indigo-500/5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 hover:bg-indigo-500/5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
-                  Outro curso ou universidade? Cadastre em 1 minuto com nosso Prompt p/ IA
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+                  Cadastrar curso com IA
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openContactModal('course_request')}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl border border-emerald-500/40 bg-emerald-500/8 hover:bg-emerald-500/15 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition-colors cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  Pedir inclusão por e-mail
                 </button>
               </div>
             </div>

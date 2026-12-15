@@ -12,7 +12,9 @@ import {
   FileUp,
   GitPullRequest,
   GraduationCap,
+  Mail,
   Plus,
+  Search,
   Sparkles,
   Trash2,
   X,
@@ -24,6 +26,7 @@ import {
   parseBatchCatalogImport,
 } from '../../utils/aiExportImport';
 import { buildCourseSubmissionPackage } from '../../utils/courseSubmission';
+import { matchesSearch } from '../../utils/searchUtils';
 
 interface CourseCatalogModalProps {
   onClose: () => void;
@@ -41,11 +44,14 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
     switchCatalog,
     createCourseCatalog,
     removeCustomCatalog,
+    openContactModal,
     pushToast,
   } = useAppState();
 
   const [showCreateForm, setShowCreateForm] = useState(initialCreateMode);
   const [publishCatalogId, setPublishCatalogId] = useState<string | null>(null);
+  const [courseSearch, setCourseSearch] = useState('');
+  const [institutionFilter, setInstitutionFilter] = useState<string>('all');
   const [name, setName] = useState('');
   const [institution, setInstitution] = useState('');
   const [totalPeriods, setTotalPeriods] = useState(8);
@@ -78,6 +84,22 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
     if (!optionalJson.trim()) return null;
     return parseBatchCatalogImport(optionalJson);
   }, [optionalJson]);
+
+  const institutions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of catalogs) {
+      const key = (c.institution || 'Outra').trim();
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    return Array.from(counts.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [catalogs]);
+
+  const filteredCatalogs = useMemo(() => {
+    return catalogs.filter((cat) => {
+      if (institutionFilter !== 'all' && cat.institution !== institutionFilter) return false;
+      return matchesSearch(courseSearch, cat.name, cat.institution, cat.shortName);
+    });
+  }, [catalogs, institutionFilter, courseSearch]);
 
   const handleCopyPrompt = async () => {
     try {
@@ -280,12 +302,61 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
           </button>
         </div>
 
-        <div className="p-5 overflow-y-auto space-y-4 flex-1">
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           {!showCreateForm ? (
             <>
+              {/* Search & Institution Pills (scales cleanly as more courses are added) */}
+              <div className="space-y-2">
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={courseSearch}
+                    onChange={(e) => setCourseSearch(e.target.value)}
+                    placeholder="Buscar curso ou universidade..."
+                    className="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+                  />
+                </div>
+
+                {institutions.length >= 2 && (
+                  <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setInstitutionFilter('all')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                        institutionFilter === 'all'
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-indigo-400'
+                      }`}
+                    >
+                      Todas ({catalogs.length})
+                    </button>
+                    {institutions.map(([inst, count]) => (
+                      <button
+                        key={inst}
+                        type="button"
+                        onClick={() => setInstitutionFilter(inst)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border whitespace-nowrap transition-colors cursor-pointer shrink-0 ${
+                          institutionFilter === inst
+                            ? 'bg-indigo-600 border-indigo-600 text-white'
+                            : 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:border-indigo-400'
+                        }`}
+                      >
+                        {inst} ({count})
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {/* Catalog List */}
-              <div className="space-y-2.5">
-                {catalogs.map((cat) => {
+              <div className="space-y-2.5 max-h-[340px] overflow-y-auto pr-0.5">
+                {filteredCatalogs.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 py-6 px-3 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    Nenhum curso encontrado para "{courseSearch}".
+                  </div>
+                ) : (
+                  filteredCatalogs.map((cat) => {
                   const isSelected = cat.id === activeCatalog.id;
                   const isPublishOpen = publishCatalogId === cat.id;
                   const pkg = isPublishOpen ? getSubmissionPackageForCatalog(cat) : null;
@@ -439,20 +510,61 @@ export const CourseCatalogModal: React.FC<CourseCatalogModalProps> = ({
                       )}
                     </div>
                   );
-                })}
+                })
+                )}
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowCreateForm(true)}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 hover:bg-indigo-500/5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors"
-              >
-                <Sparkles className="w-4 h-4 text-indigo-500" />
-                Cadastrar Novo Curso (com Prompt Padrão p/ IA ou em branco)
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateForm(true)}
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 hover:border-indigo-500 hover:bg-indigo-500/5 text-xs font-semibold text-zinc-700 dark:text-zinc-300 cursor-pointer transition-colors"
+                >
+                  <Sparkles className="w-4 h-4 text-indigo-500" />
+                  Cadastrar Novo Curso (com Prompt Padrão p/ IA ou em branco)
+                </button>
+
+                <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/8 p-3 flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="text-xs min-w-0">
+                    <div className="font-semibold text-emerald-800 dark:text-emerald-300">
+                      Não encontrou seu curso ou prefere que a gente cadastre?
+                    </div>
+                    <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                      Envie o PDF ou prints da grade curricular por e-mail que a gente inclui pra você!
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      openContactModal('course_request');
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs cursor-pointer shrink-0"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    Pedir por e-mail
+                  </button>
+                </div>
+              </div>
             </>
           ) : (
             <form onSubmit={handleCreate} className="space-y-4">
+              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/8 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-zinc-700 dark:text-zinc-300">
+                  Prefere não mexer com IA/JSON? Mande os arquivos da grade pra gente cadastrar!
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openContactModal('course_request');
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer shrink-0"
+                >
+                  <Mail className="w-3 h-3" />
+                  Pedir curso por e-mail
+                </button>
+              </div>
               {error && (
                 <div className="rounded-lg bg-rose-500/10 border border-rose-500/30 px-3 py-2 text-xs text-rose-600 dark:text-rose-400 flex items-center gap-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />

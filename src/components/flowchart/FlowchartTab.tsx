@@ -28,6 +28,7 @@ import {
   getCatalogElectives,
   getFlowchartActiveCourses,
 } from '../../utils/electives';
+import { matchesSearch } from '../../utils/searchUtils';
 import { CourseCard, type HoverHighlightRole } from './CourseCard';
 import { CourseEditorModal } from './CourseEditorModal';
 import { DifficultyCalibrationModal } from './DifficultyCalibrationModal';
@@ -217,12 +218,11 @@ export const FlowchartTab: React.FC = () => {
   }, [state.classOffers]);
 
   const filteredCourseSet = useMemo(() => {
-    const q = search.trim().toLowerCase();
     const set = new Set<string>();
     for (const c of flowchartCourses) {
       if (categoryFilter !== 'all' && c.category !== categoryFilter) continue;
       if (statusFilter !== 'all' && c.status !== statusFilter) continue;
-      if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) continue;
+      if (!matchesSearch(search, c.code, c.name)) continue;
       set.add(c.code);
     }
     return set;

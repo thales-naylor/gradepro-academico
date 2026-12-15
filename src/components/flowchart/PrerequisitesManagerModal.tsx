@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { AlertTriangle, GitBranch, Search, X } from 'lucide-react';
 import { useAppState } from '../../context/AppStateContext';
 import { getDescendants } from '../../utils/dependencyGraph';
+import { matchesSearch } from '../../utils/searchUtils';
 
 interface PrerequisitesManagerModalProps {
   onClose: () => void;
@@ -29,11 +30,7 @@ export const PrerequisitesManagerModal: React.FC<PrerequisitesManagerModalProps>
   const [selectedCode, setSelectedCode] = useState<string>(sortedCourses[0]?.code ?? '');
 
   const filteredList = useMemo(() => {
-    const q = courseSearch.trim().toLowerCase();
-    if (!q) return sortedCourses;
-    return sortedCourses.filter(
-      (c) => c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-    );
+    return sortedCourses.filter((c) => matchesSearch(courseSearch, c.code, c.name));
   }, [sortedCourses, courseSearch]);
 
   const selectedCourse = useMemo(
@@ -49,12 +46,9 @@ export const PrerequisitesManagerModal: React.FC<PrerequisitesManagerModalProps>
 
   const candidateDeps = useMemo(() => {
     if (!selectedCourse) return [];
-    const q = depSearch.trim().toLowerCase();
     return sortedCourses
       .filter((c) => c.code !== selectedCourse.code)
-      .filter(
-        (c) => !q || c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)
-      );
+      .filter((c) => matchesSearch(depSearch, c.code, c.name));
   }, [sortedCourses, selectedCourse, depSearch]);
 
   const togglePrereq = (targetCode: string) => {

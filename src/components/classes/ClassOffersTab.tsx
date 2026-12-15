@@ -14,6 +14,7 @@ import {
 import { useAppState } from '../../context/AppStateContext';
 import type { ClassOffer } from '../../types';
 import { formatMinutes, uid } from '../../utils/semesterUtils';
+import { matchesSearch } from '../../utils/searchUtils';
 import { findInternalOverlaps } from '../../utils/slotParser';
 import { formatDifficultyValue } from '../../utils/storage';
 import { StarRating, getDifficultyBadgeColors } from '../common/StarRating';
@@ -61,12 +62,10 @@ export const ClassOffersTab: React.FC = () => {
   }, [state.classOffers]);
 
   const filteredCourses = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return state.courses
       .filter((c) => {
         if (onlyWithOffers && (offerCountByCourse.get(c.code) ?? 0) === 0) return false;
-        if (!q) return true;
-        return c.code.toLowerCase().includes(q) || c.name.toLowerCase().includes(q);
+        return matchesSearch(search, c.code, c.name);
       })
       .sort((a, b) => {
         const countDiff =

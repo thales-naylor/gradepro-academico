@@ -6,6 +6,7 @@ import {
   Download,
   FileJson,
   FileText,
+  Mail,
   Palette,
   PanelLeftClose,
   RefreshCw,
@@ -35,6 +36,7 @@ export const SideDrawer: React.FC = () => {
     openCatalogModal,
     openOnboarding,
     openAiHub,
+    openContactModal,
     updateSettings,
     exportBackup,
     importBackup,
@@ -391,6 +393,17 @@ export const SideDrawer: React.FC = () => {
               />
 
               <div className="space-y-1 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    openContactModal('suggestion');
+                    closeOnMobile();
+                  }}
+                  className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5" />
+                  Sugestão ou Pedir Curso
+                </button>
                 <button
                   type="button"
                   onClick={() => {

@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { type ContactModalMode } from '../utils/contactForm';
 import {
   DEFAULT_CATALOG_ID,
   addCustomCatalog,
@@ -103,6 +104,9 @@ interface AppStateContextValue {
   aiHubTab: AiHubInitialTab | null;
   openAiHub: (tab?: AiHubInitialTab) => void;
   closeAiHub: () => void;
+  contactModalMode: ContactModalMode | null;
+  openContactModal: (mode?: ContactModalMode) => void;
+  closeContactModal: () => void;
   focusedCourseForClasses: string | null;
   setFocusedCourseForClasses: (code: string | null) => void;
   focusedSemesterForBuilder: string | null;
@@ -252,6 +256,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [catalogModalInitialCreate, setCatalogModalInitialCreate] = useState<boolean>(false);
   const [activeTutorialContext, setActiveTutorialContext] = useState<TutorialContext | null>(null);
   const [aiHubTab, setAiHubTab] = useState<AiHubInitialTab | null>(null);
+  const [contactModalMode, setContactModalMode] = useState<ContactModalMode | null>(null);
   const [focusedCourseForClasses, setFocusedCourseForClasses] = useState<string | null>(null);
   const [focusedSemesterForBuilder, setFocusedSemesterForBuilder] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
@@ -1697,6 +1702,14 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     [state.catalogId, pushToast]
   );
 
+  const openContactModal = useCallback((mode: ContactModalMode = 'suggestion') => {
+    setContactModalMode(mode);
+  }, []);
+
+  const closeContactModal = useCallback(() => {
+    setContactModalMode(null);
+  }, []);
+
   const value: AppStateContextValue = {
     state,
     catalogs,
@@ -1723,6 +1736,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     aiHubTab,
     openAiHub,
     closeAiHub,
+    contactModalMode,
+    openContactModal,
+    closeContactModal,
     focusedCourseForClasses,
     setFocusedCourseForClasses,
     focusedSemesterForBuilder,

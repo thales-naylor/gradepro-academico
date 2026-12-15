@@ -16,6 +16,7 @@ import {
   getGenericElectiveSlots,
 } from '../../utils/electives';
 import { formatDifficultyValue } from '../../utils/storage';
+import { matchesSearch } from '../../utils/searchUtils';
 import { getDifficultyBadgeColors } from '../common/StarRating';
 
 interface ElectivesCatalogDrawerProps {
@@ -74,13 +75,12 @@ export const ElectivesCatalogDrawer: React.FC<ElectivesCatalogDrawerProps> = ({ 
   );
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return catalogElectives
       .filter((c) => {
         if (catFilter !== 'all' && c.category !== catFilter) return false;
         if (hideDeactivated && c.name.toLowerCase().includes('(desativada)')) return false;
         if (onlyWithOffers && (offerCountByCourse.get(c.code) ?? 0) === 0) return false;
-        if (q && !c.code.toLowerCase().includes(q) && !c.name.toLowerCase().includes(q)) {
+        if (!matchesSearch(search, c.code, c.name)) {
           return false;
         }
         return true;
