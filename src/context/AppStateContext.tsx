@@ -145,6 +145,8 @@ interface AppStateContextValue {
     corequisites: string[]
   ) => void;
   addCourse: (course: Omit<Course, 'id'>) => void;
+  /** Adds any university subject (free elective) to the flowchart together with its term offers */
+  addUniversityCourse: (course: Course, offers: ClassOffer[]) => void;
   updateCourse: (originalCode: string, updated: Course) => void;
   deleteCourse: (courseCode: string) => void;
 
@@ -782,6 +784,27 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       });
       pushToast({
         title: `Disciplina ${normalizedCode} adicionada`,
+        tone: 'success',
+      });
+    },
+    [pushToast]
+  );
+
+  const addUniversityCourse = useCallback(
+    (course: Course, offers: ClassOffer[]) => {
+      setState((prev) => {
+        if (prev.courses.some((c) => c.code === course.code)) return prev;
+        const existingOfferIds = new Set(prev.classOffers.map((o) => o.id));
+        return {
+          ...prev,
+          courses: [...prev.courses, course],
+          // shortcut: turmas copiadas para o perfil do aluno; nao atualizam sozinhas quando o periodo muda
+          classOffers: [...prev.classOffers, ...offers.filter((o) => !existingOfferIds.has(o.id))],
+        };
+      });
+      pushToast({
+        title: `${course.code} incluída no Fluxograma`,
+        description: offers.length > 0 ? `${offers.length} turma(s) disponíveis` : 'Sem turmas neste período',
         tone: 'success',
       });
     },
@@ -1821,6 +1844,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     toggleElectiveInStudentPlan,
     updateCourseDependencies,
     addCourse,
+    addUniversityCourse,
     updateCourse,
     deleteCourse,
     addClassOffer,

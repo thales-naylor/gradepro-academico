@@ -26,19 +26,16 @@ const subjectsModules = import.meta.glob<UniversitySubjectsMap>('./*/subjects.js
 const subjectShardLoaders = import.meta.glob<UniversitySubjectsMap>('./*/subjects/*.json', {
   import: 'default',
 });
-// Curriculos: apenas o curso padrao (ufrj-eel) e universidades pequenas entram no bundle inicial;
+// Curriculos: apenas o curso padrao (ufrj-eel, importado acima) entra no bundle inicial;
 // todos os demais sao baixados sob demanda (1 arquivo por curso, so quando alguem escolhe o curso).
-const eagerCurriculaModules = import.meta.glob<CurriculumDefinition>(
-  ['./*/curricula/*.json', '!./ufrj/curricula/*.json', '!./uff/curricula/*.json', '!./puc-rio/curricula/*.json'],
-  { eager: true, import: 'default' }
-);
 const lazyCurriculaLoaders = import.meta.glob<CurriculumDefinition>('./*/curricula/*.json', {
   import: 'default',
 });
-const eagerOffersModules = import.meta.glob<UniversityOfferRecord[]>(
-  ['./*/offers/*.json', '!./uff/offers/*.json'],
-  { eager: true, import: 'default' }
-);
+// Ofertas: so as da UFRJ (curso padrao) vao no bundle inicial; as demais universidades sao sob demanda.
+const eagerOffersModules = import.meta.glob<UniversityOfferRecord[]>('./ufrj/offers/*.json', {
+  eager: true,
+  import: 'default',
+});
 const lazyOffersLoaders = import.meta.glob<UniversityOfferRecord[]>('./*/offers/*.json', {
   import: 'default',
 });
@@ -117,7 +114,6 @@ export function getUniversity(universityId: string): UniversityMetadata | null {
 
 /** Curriculos ja disponiveis em memoria (eager + baixados sob demanda), por caminho `./<uni>/curricula/<id>.json`. */
 const loadedCurricula = new Map<string, CurriculumDefinition>([
-  ...Object.entries(eagerCurriculaModules),
   ['./ufrj/curricula/ufrj-eel.json', ufrjEelCurriculum as CurriculumDefinition],
 ]);
 /** Disciplinas de shards ja baixados, por universidade. */
@@ -189,6 +185,84 @@ export function isBuiltInCurriculumLoaded(catalogId: string): boolean {
   return loadedCurricula.has(curriculumPath(found.university.id, found.entry.id));
 }
 
+async function ensureShardLoaded(universityId: string, shardPath: string): Promise<void> {
+  if (loadedShardKeys.has(shardPath)) return;
+  const shardLoader = subjectShardLoaders[shardPath];
+  if (!shardLoader) return;
+  const shard = await shardLoader();
+  loadedShardKeys.add(shardPath);
+  loadedShardSubjects.set(universityId, {
+    ...(loadedShardSubjects.get(universityId) ?? {}),
+    ...shard,
+  });
+}
+
+async function ensureOffersLoaded(university: UniversityMetadata): Promise<void> {
+  const offersPath = `./${university.id}/offers/${university.currentTerm}.json`;
+  if (loadedOffers.has(offersPath)) return;
+  const offLoader = lazyOffersLoaders[offersPath];
+  if (!offLoader) return;
+  const recs = await offLoader();
+  if (Array.isArray(recs)) loadedOffers.set(offersPath, recs);
+}
+
+/**
+ * Baixa o catalogo inteiro de disciplinas da universidade + as turmas do periodo atual.
+ * Usado para incluir no fluxograma qualquer disciplina da universidade (eletiva livre).
+ */
+export async function loadUniversityWideCatalog(universityId: string): Promise<{
+  subjects: UniversitySubjectsMap;
+  offers: UniversityOfferRecord[];
+} | null> {
+  const university = getUniversity(universityId);
+  if (!university) return null;
+  const prefix = `./${university.id}/subjects/`;
+  await Promise.all([
+    ...Object.keys(subjectShardLoaders)
+      .filter((p) => p.startsWith(prefix))
+      .map((p) => ensureShardLoaded(university.id, p)),
+    ensureOffersLoaded(university),
+  ]);
+  return {
+    subjects: getUniversitySubjects(university.id),
+    offers: getUniversityOffers(university.id),
+  };
+}
+
+/**
+ * Monta uma disciplina avulsa da universidade (categoria `livre`, ja incluida no plano do aluno)
+ * com as turmas dela no periodo atual, reaproveitando o mesmo join do resolver.
+ */
+export function buildUniversityElective(
+  universityId: string,
+  courseCode: string,
+  recommendedPeriod: number
+): { course: Course; classOffers: ClassOffer[] } | null {
+  const university = getUniversity(universityId);
+  const code = courseCode.trim().toUpperCase();
+  const subjects = getUniversitySubjects(universityId);
+  if (!university || !subjects[code]) return null;
+  const resolved = resolveCurriculumFromRawData(
+    university,
+    subjects,
+    {
+      id: `${universityId}-avulsa`,
+      name: 'Disciplina avulsa',
+      totalPeriods: Math.max(1, recommendedPeriod),
+      curriculum: [
+        { courseCode: code, recommendedPeriod, category: 'livre', prerequisites: [], corequisites: [] },
+      ],
+    },
+    getUniversityOffers(universityId),
+    university.currentTerm,
+    { startBlank: true }
+  );
+  return {
+    course: { ...resolved.courses[0], inStudentPlan: true },
+    classOffers: resolved.classOffers,
+  };
+}
+
 /** Versao leve de um curso built-in ainda nao baixado: so metadados (nome, periodos, creditos). */
 function createCurriculumStub(
   university: UniversityMetadata,
@@ -242,27 +316,11 @@ export function loadBuiltInCurriculum(catalogId: string): Promise<ResolvedCurric
 
       // Disciplinas do curso: baixa somente os shards (prefixos) que ele usa + ofertas do periodo da universidade
       const prefixes = new Set(def.curriculum.map((ref) => subjectShardPrefix(ref.courseCode)));
-      const offersPath = `./${university.id}/offers/${university.currentTerm}.json`;
       await Promise.all([
-        ...[...prefixes].map(async (prefix) => {
-          const shardPath = `./${university.id}/subjects/${prefix}.json`;
-          if (loadedShardKeys.has(shardPath)) return;
-          const shardLoader = subjectShardLoaders[shardPath];
-          if (!shardLoader) return;
-          const shard = await shardLoader();
-          loadedShardKeys.add(shardPath);
-          loadedShardSubjects.set(university.id, {
-            ...(loadedShardSubjects.get(university.id) ?? {}),
-            ...shard,
-          });
-        }),
-        (async () => {
-          if (loadedOffers.has(offersPath)) return;
-          const offLoader = lazyOffersLoaders[offersPath];
-          if (!offLoader) return;
-          const recs = await offLoader();
-          if (Array.isArray(recs)) loadedOffers.set(offersPath, recs);
-        })(),
+        ...[...prefixes].map((prefix) =>
+          ensureShardLoaded(university.id, `./${university.id}/subjects/${prefix}.json`)
+        ),
+        ensureOffersLoaded(university),
       ]);
       loadedCurricula.set(path, def);
       resolvedCatalogCache.delete(entry.id);
