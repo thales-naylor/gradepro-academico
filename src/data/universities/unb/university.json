@@ -1,0 +1,1262 @@
+{
+  "id": "unb",
+  "name": "Universidade de Brasília",
+  "shortName": "UnB",
+  "currentTerm": "2027-1",
+  "currentTermLabel": "2027.1",
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 30,
+  "availableTerms": [
+    "2027-1"
+  ],
+  "courses": [
+    {
+      "id": "unb-administracao-bacharelado-d",
+      "name": "Administração (Bacharelado · D)",
+      "shortName": "Administração (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-administracao-bacharelado-d.json"
+    },
+    {
+      "id": "unb-administracao-bacharelado-n",
+      "name": "Administração (Bacharelado · N)",
+      "shortName": "Administração (Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-administracao-bacharelado-n.json"
+    },
+    {
+      "id": "unb-agronomia-engenheiro-agronomo-d",
+      "name": "Agronomia (Engenheiro Agrônomo · D)",
+      "shortName": "Agronomia (Engenheiro Agrônomo · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 264,
+      "curriculumFile": "curricula/unb-agronomia-engenheiro-agronomo-d.json"
+    },
+    {
+      "id": "unb-arquitetura-e-urbanismo-arquiteto-e-urbanista-d",
+      "name": "Arquitetura e Urbanismo (Arquiteto e Urbanista · D)",
+      "shortName": "Arquitetura e Urbanismo (Arquiteto e Urbanista · D) · UnB",
+      "totalPeriods": 14,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/unb-arquitetura-e-urbanismo-arquiteto-e-urbanista-d.json"
+    },
+    {
+      "id": "unb-arquitetura-e-urbanismo-arquiteto-e-urbanista-n",
+      "name": "Arquitetura e Urbanismo (Arquiteto e Urbanista · N)",
+      "shortName": "Arquitetura e Urbanismo (Arquiteto e Urbanista · N) · UnB",
+      "totalPeriods": 13,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/unb-arquitetura-e-urbanismo-arquiteto-e-urbanista-n.json"
+    },
+    {
+      "id": "unb-arquivologia-bacharelado-n",
+      "name": "Arquivologia (Bacharelado · N)",
+      "shortName": "Arquivologia (Bacharelado · N) · UnB",
+      "totalPeriods": 6,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-arquivologia-bacharelado-n.json"
+    },
+    {
+      "id": "unb-artes-cenicas-interpretacao-teatral-cen-bacharelado-d",
+      "name": "Artes Cênicas (Interpretação Teatral/cen · Bacharelado · D)",
+      "shortName": "Artes Cênicas (Interpretação Teatral/cen · Bacharelado · D) · UnB",
+      "totalPeriods": 7,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/unb-artes-cenicas-interpretacao-teatral-cen-bacharelado-d.json"
+    },
+    {
+      "id": "unb-artes-cenicas-licenciatura-d",
+      "name": "Artes Cênicas (Licenciatura · D)",
+      "shortName": "Artes Cênicas (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/unb-artes-cenicas-licenciatura-d.json"
+    },
+    {
+      "id": "unb-artes-cenicas-licenciatura-n",
+      "name": "Artes Cênicas (Licenciatura · N)",
+      "shortName": "Artes Cênicas (Licenciatura · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/unb-artes-cenicas-licenciatura-n.json"
+    },
+    {
+      "id": "unb-artes-visuais-bacharelado-d",
+      "name": "Artes Visuais (Bacharelado · D)",
+      "shortName": "Artes Visuais (Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-artes-visuais-bacharelado-d.json"
+    },
+    {
+      "id": "unb-artes-visuais-licenciatura-a-distancia-d",
+      "name": "Artes Visuais (Licenciatura · A Distância · D)",
+      "shortName": "Artes Visuais (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-artes-visuais-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-artes-visuais-licenciatura-d-414544",
+      "name": "Artes Visuais (Licenciatura · D) [414544]",
+      "shortName": "Artes Visuais (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-artes-visuais-licenciatura-d-414544.json"
+    },
+    {
+      "id": "unb-artes-visuais-licenciatura-d",
+      "name": "Artes Visuais (Licenciatura · D) [414553]",
+      "shortName": "Artes Visuais (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-artes-visuais-licenciatura-d.json"
+    },
+    {
+      "id": "unb-artes-visuais-licenciatura-n",
+      "name": "Artes Visuais (Licenciatura · N)",
+      "shortName": "Artes Visuais (Licenciatura · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-artes-visuais-licenciatura-n.json"
+    },
+    {
+      "id": "unb-biblioteconomia-bacharelado-d",
+      "name": "Biblioteconomia (Bacharelado · D)",
+      "shortName": "Biblioteconomia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/unb-biblioteconomia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-biotecnologia-bacharelado-d",
+      "name": "Biotecnologia (Bacharelado · D)",
+      "shortName": "Biotecnologia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-biotecnologia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencia-da-computacao-bacharelado-d",
+      "name": "Ciência da Computação (Bacharelado · D)",
+      "shortName": "Ciência da Computação (Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-ciencia-da-computacao-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencia-politica-bacharelado-d",
+      "name": "Ciência Política (Bacharelado · D)",
+      "shortName": "Ciência Política (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-ciencia-politica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-ambientais-bacharelado-planejamento-ambiental-n",
+      "name": "Ciências Ambientais (Bacharelado · Planejamento Ambiental · N)",
+      "shortName": "Ciências Ambientais (Bacharelado · Planejamento Ambiental · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/unb-ciencias-ambientais-bacharelado-planejamento-ambiental-n.json"
+    },
+    {
+      "id": "unb-ciencias-biologicas-bacharelado-d",
+      "name": "Ciências Biológicas (Bacharelado · D)",
+      "shortName": "Ciências Biológicas (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-ciencias-biologicas-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-biologicas-licenciatura-n",
+      "name": "Ciências Biológicas (Licenciatura · N)",
+      "shortName": "Ciências Biológicas (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/unb-ciencias-biologicas-licenciatura-n.json"
+    },
+    {
+      "id": "unb-ciencias-contabeis-bacharelado-d",
+      "name": "Ciências Contábeis (Bacharelado · D)",
+      "shortName": "Ciências Contábeis (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/unb-ciencias-contabeis-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-contabeis-bacharelado-n",
+      "name": "Ciências Contábeis (Bacharelado · N)",
+      "shortName": "Ciências Contábeis (Bacharelado · N) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/unb-ciencias-contabeis-bacharelado-n.json"
+    },
+    {
+      "id": "unb-ciencias-economicas-bacharelado-d",
+      "name": "Ciências Econômicas (Bacharelado · D)",
+      "shortName": "Ciências Econômicas (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-ciencias-economicas-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-naturais-licenciatura-d",
+      "name": "Ciências Naturais (Licenciatura · D)",
+      "shortName": "Ciências Naturais (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-ciencias-naturais-licenciatura-d.json"
+    },
+    {
+      "id": "unb-ciencias-naturais-licenciatura-n",
+      "name": "Ciências Naturais (Licenciatura · N)",
+      "shortName": "Ciências Naturais (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-ciencias-naturais-licenciatura-n.json"
+    },
+    {
+      "id": "unb-ciencias-sociais-antropologia-dan-bacharelado-d",
+      "name": "Ciências Sociais (Antropologia/dan · Bacharelado · D)",
+      "shortName": "Ciências Sociais (Antropologia/dan · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/unb-ciencias-sociais-antropologia-dan-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-sociais-bacharelado-d",
+      "name": "Ciências Sociais (Bacharelado · D)",
+      "shortName": "Ciências Sociais (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/unb-ciencias-sociais-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-sociais-latino-americanas-ela-bacharelado-d",
+      "name": "Ciências Sociais (Latino-americanas/ela · Bacharelado · D)",
+      "shortName": "Ciências Sociais (Latino-americanas/ela · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-ciencias-sociais-latino-americanas-ela-bacharelado-d.json"
+    },
+    {
+      "id": "unb-ciencias-sociais-licenciatura-d",
+      "name": "Ciências Sociais (Licenciatura · D)",
+      "shortName": "Ciências Sociais (Licenciatura · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/unb-ciencias-sociais-licenciatura-d.json"
+    },
+    {
+      "id": "unb-ciencias-sociais-sociologia-sol-bacharelado-d",
+      "name": "Ciências Sociais (Sociologia/sol · Bacharelado · D)",
+      "shortName": "Ciências Sociais (Sociologia/sol · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/unb-ciencias-sociais-sociologia-sol-bacharelado-d.json"
+    },
+    {
+      "id": "unb-computacao-licenciatura-n",
+      "name": "Computação (Licenciatura · N)",
+      "shortName": "Computação (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-computacao-licenciatura-n.json"
+    },
+    {
+      "id": "unb-comunicacao-assistiva-traducao-e-interpretacao-em-lingua-bra",
+      "name": "Comunicação Assistiva: Tradução e Interpretação em Língua Brasileira de Sinais (libras) em Contexto Comunitário (Tecnólogo · A Distância · I)",
+      "shortName": "Comunicação Assistiva: Tradução e Interpretação em Língua Brasileira de Sinais (libras) em Contexto Comunitário (Tecnólogo · A Distância · I) · UnB",
+      "totalPeriods": 4,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/unb-comunicacao-assistiva-traducao-e-interpretacao-em-lingua-bra.json"
+    },
+    {
+      "id": "unb-comunicacao-social-audiovisual-fac-dap-bacharelado-d",
+      "name": "Comunicação Social (Audiovisual/fac/dap · Bacharelado · D)",
+      "shortName": "Comunicação Social (Audiovisual/fac/dap · Bacharelado · D) · UnB",
+      "totalPeriods": 11,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/unb-comunicacao-social-audiovisual-fac-dap-bacharelado-d.json"
+    },
+    {
+      "id": "unb-comunicacao-social-comunicacao-organizacional-fac-com-bachar",
+      "name": "Comunicação Social (Comunicação Organizacional/fac/com · Bacharelado · N)",
+      "shortName": "Comunicação Social (Comunicação Organizacional/fac/com · Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/unb-comunicacao-social-comunicacao-organizacional-fac-com-bachar.json"
+    },
+    {
+      "id": "unb-comunicacao-social-publicidade-e-propaganda-fac-dap-bacharel",
+      "name": "Comunicação Social (Publicidade e Propaganda/fac/dap · Bacharelado · D)",
+      "shortName": "Comunicação Social (Publicidade e Propaganda/fac/dap · Bacharelado · D) · UnB",
+      "totalPeriods": 11,
+      "totalCredits": 186,
+      "curriculumFile": "curricula/unb-comunicacao-social-publicidade-e-propaganda-fac-dap-bacharel.json"
+    },
+    {
+      "id": "unb-design-programacao-visual-din-bacharelado-d",
+      "name": "Design (Programação Visual/din · Bacharelado · D)",
+      "shortName": "Design (Programação Visual/din · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-design-programacao-visual-din-bacharelado-d.json"
+    },
+    {
+      "id": "unb-design-projeto-do-produto-din-bacharelado-d",
+      "name": "Design (Projeto do Produto/din · Bacharelado · D)",
+      "shortName": "Design (Projeto do Produto/din · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-design-projeto-do-produto-din-bacharelado-d.json"
+    },
+    {
+      "id": "unb-direito-bacharelado-d",
+      "name": "Direito (Bacharelado · D)",
+      "shortName": "Direito (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 236,
+      "curriculumFile": "curricula/unb-direito-bacharelado-d.json"
+    },
+    {
+      "id": "unb-direito-bacharelado-n",
+      "name": "Direito (Bacharelado · N)",
+      "shortName": "Direito (Bacharelado · N) · UnB",
+      "totalPeriods": 13,
+      "totalCredits": 236,
+      "curriculumFile": "curricula/unb-direito-bacharelado-n.json"
+    },
+    {
+      "id": "unb-educacao-do-campo-ciencias-da-natureza-fup-licenciatura-d",
+      "name": "Educação do Campo (Ciências da Natureza/fup · Licenciatura · D)",
+      "shortName": "Educação do Campo (Ciências da Natureza/fup · Licenciatura · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-educacao-do-campo-ciencias-da-natureza-fup-licenciatura-d.json"
+    },
+    {
+      "id": "unb-educacao-do-campo-linguagens-artes-e-literatura-fup-licencia",
+      "name": "Educação do Campo (Linguagens, Artes e Literatura/fup · Licenciatura · D)",
+      "shortName": "Educação do Campo (Linguagens, Artes e Literatura/fup · Licenciatura · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-educacao-do-campo-linguagens-artes-e-literatura-fup-licencia.json"
+    },
+    {
+      "id": "unb-educacao-do-campo-matematica-fup-licenciatura-d",
+      "name": "Educação do Campo (Matemática/fup · Licenciatura · D)",
+      "shortName": "Educação do Campo (Matemática/fup · Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-educacao-do-campo-matematica-fup-licenciatura-d.json"
+    },
+    {
+      "id": "unb-educacao-fisica-bacharelado-d",
+      "name": "Educação Física (Bacharelado · D)",
+      "shortName": "Educação Física (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/unb-educacao-fisica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-educacao-fisica-ciclo-basico-fef-bacharelado-d",
+      "name": "Educação Física (Ciclo Básico/fef · Bacharelado · D)",
+      "shortName": "Educação Física (Ciclo Básico/fef · Bacharelado · D) · UnB",
+      "totalPeriods": 4,
+      "totalCredits": 104,
+      "curriculumFile": "curricula/unb-educacao-fisica-ciclo-basico-fef-bacharelado-d.json"
+    },
+    {
+      "id": "unb-educacao-fisica-licenciatura-d",
+      "name": "Educação Física (Licenciatura · D)",
+      "shortName": "Educação Física (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/unb-educacao-fisica-licenciatura-d.json"
+    },
+    {
+      "id": "unb-enfermagem-enfermeiro-d",
+      "name": "Enfermagem (Enfermeiro · D) [414295]",
+      "shortName": "Enfermagem (Enfermeiro · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 268,
+      "curriculumFile": "curricula/unb-enfermagem-enfermeiro-d.json"
+    },
+    {
+      "id": "unb-enfermagem-enfermeiro-d-414902",
+      "name": "Enfermagem (Enfermeiro · D) [414902]",
+      "shortName": "Enfermagem (Enfermeiro · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 270,
+      "curriculumFile": "curricula/unb-enfermagem-enfermeiro-d-414902.json"
+    },
+    {
+      "id": "unb-engenharia-bacharelado-d",
+      "name": "Engenharia (Bacharelado · D)",
+      "shortName": "Engenharia (Bacharelado · D) · UnB",
+      "totalPeriods": 5,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/unb-engenharia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-aeroespacial-bacharelado-d",
+      "name": "Engenharia Aeroespacial (Bacharelado · D)",
+      "shortName": "Engenharia Aeroespacial (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/unb-engenharia-aeroespacial-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-ambiental-engenheiro-d",
+      "name": "Engenharia Ambiental (Engenheiro · D)",
+      "shortName": "Engenharia Ambiental (Engenheiro · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/unb-engenharia-ambiental-engenheiro-d.json"
+    },
+    {
+      "id": "unb-engenharia-ambiental-e-sanitaria-bacharelado-d",
+      "name": "Engenharia Ambiental e Sanitária (Bacharelado · D)",
+      "shortName": "Engenharia Ambiental e Sanitária (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 264,
+      "curriculumFile": "curricula/unb-engenharia-ambiental-e-sanitaria-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-automotiva-bacharelado-d",
+      "name": "Engenharia Automotiva (Bacharelado · D)",
+      "shortName": "Engenharia Automotiva (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/unb-engenharia-automotiva-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-civil-engenheiro-civil-d",
+      "name": "Engenharia Civil (Engenheiro Civil · D)",
+      "shortName": "Engenharia Civil (Engenheiro Civil · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/unb-engenharia-civil-engenheiro-civil-d.json"
+    },
+    {
+      "id": "unb-engenharia-de-computacao-bacharelado-d",
+      "name": "Engenharia de Computação (Bacharelado · D)",
+      "shortName": "Engenharia de Computação (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-engenharia-de-computacao-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-de-energia-bacharelado-d",
+      "name": "Engenharia de Energia (Bacharelado · D)",
+      "shortName": "Engenharia de Energia (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 249,
+      "curriculumFile": "curricula/unb-engenharia-de-energia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-de-producao-bacharelado-n",
+      "name": "Engenharia de Produção (Bacharelado · N)",
+      "shortName": "Engenharia de Produção (Bacharelado · N) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/unb-engenharia-de-producao-bacharelado-n.json"
+    },
+    {
+      "id": "unb-engenharia-de-redes-de-comunicacao-bacharelado-d",
+      "name": "Engenharia de Redes de Comunicação (Bacharelado · D)",
+      "shortName": "Engenharia de Redes de Comunicação (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/unb-engenharia-de-redes-de-comunicacao-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-de-software-bacharelado-d",
+      "name": "Engenharia de Software (Bacharelado · D)",
+      "shortName": "Engenharia de Software (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 235,
+      "curriculumFile": "curricula/unb-engenharia-de-software-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-eletrica-engenheiro-eletricista-d",
+      "name": "Engenharia Elétrica (Engenheiro Eletricista · D)",
+      "shortName": "Engenharia Elétrica (Engenheiro Eletricista · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/unb-engenharia-eletrica-engenheiro-eletricista-d.json"
+    },
+    {
+      "id": "unb-engenharia-eletronica-bacharelado-d",
+      "name": "Engenharia Eletrônica (Bacharelado · D)",
+      "shortName": "Engenharia Eletrônica (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 253,
+      "curriculumFile": "curricula/unb-engenharia-eletronica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-engenharia-florestal-engenheiro-florestal-d",
+      "name": "Engenharia Florestal (Engenheiro Florestal · D)",
+      "shortName": "Engenharia Florestal (Engenheiro Florestal · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/unb-engenharia-florestal-engenheiro-florestal-d.json"
+    },
+    {
+      "id": "unb-engenharia-mecanica-engenheiro-mecanico-d",
+      "name": "Engenharia Mecânica (Engenheiro Mecânico · D)",
+      "shortName": "Engenharia Mecânica (Engenheiro Mecânico · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 251,
+      "curriculumFile": "curricula/unb-engenharia-mecanica-engenheiro-mecanico-d.json"
+    },
+    {
+      "id": "unb-engenharia-mecatronica-controle-e-automacao-ftd-engenheiro-d",
+      "name": "Engenharia Mecatrônica (Controle e Automação/ftd · Engenheiro de Controle e Automação · D)",
+      "shortName": "Engenharia Mecatrônica (Controle e Automação/ftd · Engenheiro de Controle e Automação · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/unb-engenharia-mecatronica-controle-e-automacao-ftd-engenheiro-d.json"
+    },
+    {
+      "id": "unb-engenharia-quimica-bacharelado-d",
+      "name": "Engenharia Química (Bacharelado · D)",
+      "shortName": "Engenharia Química (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 264,
+      "curriculumFile": "curricula/unb-engenharia-quimica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-estatistica-bacharelado-d",
+      "name": "Estatística (Bacharelado · D)",
+      "shortName": "Estatística (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-estatistica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-farmacia-bacharelado-d",
+      "name": "Farmácia (Bacharelado · D) [414286]",
+      "shortName": "Farmácia (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 292,
+      "curriculumFile": "curricula/unb-farmacia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-farmacia-bacharelado-d-414906",
+      "name": "Farmácia (Bacharelado · D) [414906]",
+      "shortName": "Farmácia (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 275,
+      "curriculumFile": "curricula/unb-farmacia-bacharelado-d-414906.json"
+    },
+    {
+      "id": "unb-farmacia-bacharelado-n",
+      "name": "Farmácia (Bacharelado · N)",
+      "shortName": "Farmácia (Bacharelado · N) · UnB",
+      "totalPeriods": 12,
+      "totalCredits": 292,
+      "curriculumFile": "curricula/unb-farmacia-bacharelado-n.json"
+    },
+    {
+      "id": "unb-filosofia-bacharelado-d",
+      "name": "Filosofia (Bacharelado · D)",
+      "shortName": "Filosofia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-filosofia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-filosofia-licenciatura-d",
+      "name": "Filosofia (Licenciatura · D)",
+      "shortName": "Filosofia (Licenciatura · D) · UnB",
+      "totalPeriods": 11,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/unb-filosofia-licenciatura-d.json"
+    },
+    {
+      "id": "unb-filosofia-licenciatura-n",
+      "name": "Filosofia (Licenciatura · N)",
+      "shortName": "Filosofia (Licenciatura · N) · UnB",
+      "totalPeriods": 11,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/unb-filosofia-licenciatura-n.json"
+    },
+    {
+      "id": "unb-fisica-bacharelado-d",
+      "name": "Física (Bacharelado · D)",
+      "shortName": "Física (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/unb-fisica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-fisica-licenciatura-a-distancia-d",
+      "name": "Física (Licenciatura · A Distância · D)",
+      "shortName": "Física (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 11,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unb-fisica-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-fisica-licenciatura-n",
+      "name": "Física (Licenciatura · N)",
+      "shortName": "Física (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-fisica-licenciatura-n.json"
+    },
+    {
+      "id": "unb-fisica-computacional-bacharelado-d",
+      "name": "Física Computacional (Bacharelado · D)",
+      "shortName": "Física Computacional (Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/unb-fisica-computacional-bacharelado-d.json"
+    },
+    {
+      "id": "unb-fisioterapia-bacharelado-d",
+      "name": "Fisioterapia (Bacharelado · D)",
+      "shortName": "Fisioterapia (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 282,
+      "curriculumFile": "curricula/unb-fisioterapia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-fonoaudiologia-bacharelado-d",
+      "name": "Fonoaudiologia (Bacharelado · D)",
+      "shortName": "Fonoaudiologia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/unb-fonoaudiologia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-geofisica-bacharelado-d",
+      "name": "Geofísica (Bacharelado · D)",
+      "shortName": "Geofísica (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 256,
+      "curriculumFile": "curricula/unb-geofisica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-geografia-bacharelado-d",
+      "name": "Geografia (Bacharelado · D)",
+      "shortName": "Geografia (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/unb-geografia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-geografia-licenciatura-a-distancia-d",
+      "name": "Geografia (Licenciatura · A Distância · D)",
+      "shortName": "Geografia (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-geografia-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-geografia-licenciatura-d",
+      "name": "Geografia (Licenciatura · D)",
+      "shortName": "Geografia (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-geografia-licenciatura-d.json"
+    },
+    {
+      "id": "unb-geologia-geologo-d",
+      "name": "Geologia (Geólogo · D)",
+      "shortName": "Geologia (Geólogo · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 264,
+      "curriculumFile": "curricula/unb-geologia-geologo-d.json"
+    },
+    {
+      "id": "unb-gestao-ambiental-bacharelado-n",
+      "name": "Gestão Ambiental (Bacharelado · N)",
+      "shortName": "Gestão Ambiental (Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/unb-gestao-ambiental-bacharelado-n.json"
+    },
+    {
+      "id": "unb-gestao-de-agronegocios-bacharelado-n",
+      "name": "Gestão de Agronegócios (Bacharelado · N)",
+      "shortName": "Gestão de Agronegócios (Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/unb-gestao-de-agronegocios-bacharelado-n.json"
+    },
+    {
+      "id": "unb-gestao-de-politicas-publicas-bacharelado-n",
+      "name": "Gestão de Políticas Públicas (Bacharelado · N)",
+      "shortName": "Gestão de Políticas Públicas (Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-gestao-de-politicas-publicas-bacharelado-n.json"
+    },
+    {
+      "id": "unb-gestao-do-agronegocio-bacharelado-d",
+      "name": "Gestão do Agronegócio (Bacharelado · D)",
+      "shortName": "Gestão do Agronegócio (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-gestao-do-agronegocio-bacharelado-d.json"
+    },
+    {
+      "id": "unb-historia-bacharelado-d",
+      "name": "História (Bacharelado · D)",
+      "shortName": "História (Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/unb-historia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-historia-licenciatura-d",
+      "name": "História (Licenciatura · D)",
+      "shortName": "História (Licenciatura · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-historia-licenciatura-d.json"
+    },
+    {
+      "id": "unb-historia-licenciatura-n",
+      "name": "História (Licenciatura · N)",
+      "shortName": "História (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-historia-licenciatura-n.json"
+    },
+    {
+      "id": "unb-inteligencia-artificial-bacharelado-engenharia-de-inteligenc",
+      "name": "Inteligência Artificial (Bacharelado · Engenharia de Inteligência Artificial · D)",
+      "shortName": "Inteligência Artificial (Bacharelado · Engenharia de Inteligência Artificial · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unb-inteligencia-artificial-bacharelado-engenharia-de-inteligenc.json"
+    },
+    {
+      "id": "unb-jornalismo-bacharelado-d",
+      "name": "Jornalismo (Bacharelado · D)",
+      "shortName": "Jornalismo (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-jornalismo-bacharelado-d.json"
+    },
+    {
+      "id": "unb-letras-lingua-e-literatura-japonesa-let-licenciatura-n",
+      "name": "Letras (Língua e Literatura Japonesa/let · Licenciatura · N)",
+      "shortName": "Letras (Língua e Literatura Japonesa/let · Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-letras-lingua-e-literatura-japonesa-let-licenciatura-n.json"
+    },
+    {
+      "id": "unb-letras-lingua-espanhola-e-literatura-espanhola-e-hispano-ame",
+      "name": "Letras (Língua Espanhola e Literatura Espanhola e Hispano-americana/let · Licenciatura · N)",
+      "shortName": "Letras (Língua Espanhola e Literatura Espanhola e Hispano-americana/let · Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-letras-lingua-espanhola-e-literatura-espanhola-e-hispano-ame.json"
+    },
+    {
+      "id": "unb-letras-lingua-francesa-e-respectiva-literatura-let-bacharela",
+      "name": "Letras (Língua Francesa e Respectiva Literatura/let · Bacharelado · D)",
+      "shortName": "Letras (Língua Francesa e Respectiva Literatura/let · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/unb-letras-lingua-francesa-e-respectiva-literatura-let-bacharela.json"
+    },
+    {
+      "id": "unb-letras-lingua-francesa-e-respectiva-literatura-let-licenciat",
+      "name": "Letras (Língua Francesa e Respectiva Literatura/let · Licenciatura · D)",
+      "shortName": "Letras (Língua Francesa e Respectiva Literatura/let · Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-letras-lingua-francesa-e-respectiva-literatura-let-licenciat.json"
+    },
+    {
+      "id": "unb-letras-lingua-inglesa-e-respectiva-literatura-let-bacharelad",
+      "name": "Letras (Língua Inglesa e Respectiva Literatura/let · Bacharelado · D)",
+      "shortName": "Letras (Língua Inglesa e Respectiva Literatura/let · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-letras-lingua-inglesa-e-respectiva-literatura-let-bacharelad.json"
+    },
+    {
+      "id": "unb-letras-lingua-inglesa-e-respectiva-literatura-let-licenciatu",
+      "name": "Letras (Língua Inglesa e Respectiva Literatura/let · Licenciatura · D)",
+      "shortName": "Letras (Língua Inglesa e Respectiva Literatura/let · Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/unb-letras-lingua-inglesa-e-respectiva-literatura-let-licenciatu.json"
+    },
+    {
+      "id": "unb-letras-lingua-portuguesa-e-respectiva-literatura-ild-licenci",
+      "name": "Letras (Língua Portuguesa e Respectiva Literatura/ild · Licenciatura · A Distância · D)",
+      "shortName": "Letras (Língua Portuguesa e Respectiva Literatura/ild · Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-letras-lingua-portuguesa-e-respectiva-literatura-ild-licenci.json"
+    },
+    {
+      "id": "unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-bachare",
+      "name": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Bacharelado · D)",
+      "shortName": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-bachare.json"
+    },
+    {
+      "id": "unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-licenci-414844",
+      "name": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Licenciatura · D)",
+      "shortName": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-licenci-414844.json"
+    },
+    {
+      "id": "unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-licenci",
+      "name": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Licenciatura · N)",
+      "shortName": "Letras (Língua Portuguesa e Respectiva Literatura/lip · Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-letras-lingua-portuguesa-e-respectiva-literatura-lip-licenci.json"
+    },
+    {
+      "id": "unb-letras-portugues-do-brasil-como-segunda-lingua-lip-licenciat",
+      "name": "Letras (Português do Brasil Como Segunda Língua/lip · Licenciatura · D)",
+      "shortName": "Letras (Português do Brasil Como Segunda Língua/lip · Licenciatura · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unb-letras-portugues-do-brasil-como-segunda-lingua-lip-licenciat.json"
+    },
+    {
+      "id": "unb-letras-traducao-espanhol-ild-bacharelado-n",
+      "name": "Letras (Tradução · Espanhol/ild · Bacharelado · N)",
+      "shortName": "Letras (Tradução · Espanhol/ild · Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-letras-traducao-espanhol-ild-bacharelado-n.json"
+    },
+    {
+      "id": "unb-letras-traducao-frances-let-bacharelado-d",
+      "name": "Letras (Tradução · Francês/let · Bacharelado · D)",
+      "shortName": "Letras (Tradução · Francês/let · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/unb-letras-traducao-frances-let-bacharelado-d.json"
+    },
+    {
+      "id": "unb-letras-traducao-ingles-let-bacharelado-d",
+      "name": "Letras (Tradução · Inglês/let · Bacharelado · D)",
+      "shortName": "Letras (Tradução · Inglês/let · Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/unb-letras-traducao-ingles-let-bacharelado-d.json"
+    },
+    {
+      "id": "unb-lingua-de-sinais-brasileira-portugues-como-segunda-lingua-li",
+      "name": "Língua de Sinais Brasileira (Português Como Segunda Língua/lip · Licenciatura · D)",
+      "shortName": "Língua de Sinais Brasileira (Português Como Segunda Língua/lip · Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/unb-lingua-de-sinais-brasileira-portugues-como-segunda-lingua-li.json"
+    },
+    {
+      "id": "unb-linguas-estrangeiras-aplicadas-msi-let-bacharelado-d",
+      "name": "Línguas Estrangeiras Aplicadas (Msi/let · Bacharelado · D)",
+      "shortName": "Línguas Estrangeiras Aplicadas (Msi/let · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-linguas-estrangeiras-aplicadas-msi-let-bacharelado-d.json"
+    },
+    {
+      "id": "unb-matematica-bacharelado-d",
+      "name": "Matemática (Bacharelado · D)",
+      "shortName": "Matemática (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/unb-matematica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-matematica-licenciatura-d",
+      "name": "Matemática (Licenciatura · D)",
+      "shortName": "Matemática (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-matematica-licenciatura-d.json"
+    },
+    {
+      "id": "unb-matematica-licenciatura-n",
+      "name": "Matemática (Licenciatura · N)",
+      "shortName": "Matemática (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/unb-matematica-licenciatura-n.json"
+    },
+    {
+      "id": "unb-medicina-medico-d",
+      "name": "Medicina (Médico · D)",
+      "shortName": "Medicina (Médico · D) · UnB",
+      "totalPeriods": 12,
+      "totalCredits": 530,
+      "curriculumFile": "curricula/unb-medicina-medico-d.json"
+    },
+    {
+      "id": "unb-medicina-veterinaria-medico-veterinario-d",
+      "name": "Medicina Veterinária (Médico Veterinário · D)",
+      "shortName": "Medicina Veterinária (Médico Veterinário · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 280,
+      "curriculumFile": "curricula/unb-medicina-veterinaria-medico-veterinario-d.json"
+    },
+    {
+      "id": "unb-museologia-bacharelado-d",
+      "name": "Museologia (Bacharelado · D)",
+      "shortName": "Museologia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/unb-museologia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-bacharelado-d",
+      "name": "Música (Bacharelado · D)",
+      "shortName": "Música (Bacharelado · D) · UnB",
+      "totalPeriods": 12,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/unb-musica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-canto-mus-bacharelado-d",
+      "name": "Música (Canto/mus · Bacharelado · D)",
+      "shortName": "Música (Canto/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-canto-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-clarineta-mus-bacharelado-d",
+      "name": "Música (Clarineta/mus · Bacharelado · D)",
+      "shortName": "Música (Clarineta/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-clarineta-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-composicao-mus-bacharelado-d",
+      "name": "Música (Composição/mus · Bacharelado · D)",
+      "shortName": "Música (Composição/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 12,
+      "totalCredits": 222,
+      "curriculumFile": "curricula/unb-musica-composicao-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-contrabaixo-mus-bacharelado-d",
+      "name": "Música (Contrabaixo/mus · Bacharelado · D)",
+      "shortName": "Música (Contrabaixo/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-contrabaixo-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-fagote-mus-bacharelado-d",
+      "name": "Música (Fagote/mus · Bacharelado · D)",
+      "shortName": "Música (Fagote/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-fagote-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-flauta-mus-bacharelado-d",
+      "name": "Música (Flauta/mus · Bacharelado · D)",
+      "shortName": "Música (Flauta/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-flauta-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-licenciatura-a-distancia-d",
+      "name": "Música (Licenciatura · A Distância · D)",
+      "shortName": "Música (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/unb-musica-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-musica-licenciatura-d",
+      "name": "Música (Licenciatura · D)",
+      "shortName": "Música (Licenciatura · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unb-musica-licenciatura-d.json"
+    },
+    {
+      "id": "unb-musica-licenciatura-n",
+      "name": "Música (Licenciatura · N)",
+      "shortName": "Música (Licenciatura · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unb-musica-licenciatura-n.json"
+    },
+    {
+      "id": "unb-musica-oboe-mus-bacharelado-d",
+      "name": "Música (Oboé/mus · Bacharelado · D)",
+      "shortName": "Música (Oboé/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-oboe-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-piano-mus-bacharelado-d",
+      "name": "Música (Piano/mus · Bacharelado · D)",
+      "shortName": "Música (Piano/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-piano-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-regencia-mus-bacharelado-d",
+      "name": "Música (Regência/mus · Bacharelado · D)",
+      "shortName": "Música (Regência/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 14,
+      "totalCredits": 222,
+      "curriculumFile": "curricula/unb-musica-regencia-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-saxofone-mus-bacharelado-d",
+      "name": "Música (Saxofone/mus · Bacharelado · D)",
+      "shortName": "Música (Saxofone/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-saxofone-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-trombone-mus-bacharelado-d",
+      "name": "Música (Trombone/mus · Bacharelado · D)",
+      "shortName": "Música (Trombone/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-trombone-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-trompa-mus-bacharelado-d",
+      "name": "Música (Trompa/mus · Bacharelado · D)",
+      "shortName": "Música (Trompa/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-trompa-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-trompete-mus-bacharelado-d",
+      "name": "Música (Trompete/mus · Bacharelado · D)",
+      "shortName": "Música (Trompete/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-trompete-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-viola-mus-bacharelado-d",
+      "name": "Música (Viola/mus · Bacharelado · D)",
+      "shortName": "Música (Viola/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-viola-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-violao-mus-bacharelado-d",
+      "name": "Música (Violão/mus · Bacharelado · D)",
+      "shortName": "Música (Violão/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-violao-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-violino-mus-bacharelado-d",
+      "name": "Música (Violino/mus · Bacharelado · D)",
+      "shortName": "Música (Violino/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-violino-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-musica-violoncelo-mus-bacharelado-d",
+      "name": "Música (Violoncelo/mus · Bacharelado · D)",
+      "shortName": "Música (Violoncelo/mus · Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/unb-musica-violoncelo-mus-bacharelado-d.json"
+    },
+    {
+      "id": "unb-nutricao-nutricionista-d",
+      "name": "Nutrição (Nutricionista · D)",
+      "shortName": "Nutrição (Nutricionista · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 228,
+      "curriculumFile": "curricula/unb-nutricao-nutricionista-d.json"
+    },
+    {
+      "id": "unb-odontologia-cirurgiao-dentista-d",
+      "name": "Odontologia (Cirurgião Dentista · D)",
+      "shortName": "Odontologia (Cirurgião Dentista · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/unb-odontologia-cirurgiao-dentista-d.json"
+    },
+    {
+      "id": "unb-pedagogia-licenciatura-a-distancia-d",
+      "name": "Pedagogia (Licenciatura · A Distância · D)",
+      "shortName": "Pedagogia (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-pedagogia-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-pedagogia-licenciatura-d",
+      "name": "Pedagogia (Licenciatura · D)",
+      "shortName": "Pedagogia (Licenciatura · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-pedagogia-licenciatura-d.json"
+    },
+    {
+      "id": "unb-pedagogia-licenciatura-n",
+      "name": "Pedagogia (Licenciatura · N)",
+      "shortName": "Pedagogia (Licenciatura · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/unb-pedagogia-licenciatura-n.json"
+    },
+    {
+      "id": "unb-psicologia-bacharelado-d",
+      "name": "Psicologia (Bacharelado · D)",
+      "shortName": "Psicologia (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 228,
+      "curriculumFile": "curricula/unb-psicologia-bacharelado-d.json"
+    },
+    {
+      "id": "unb-psicologia-licenciatura-d",
+      "name": "Psicologia (Licenciatura · D)",
+      "shortName": "Psicologia (Licenciatura · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/unb-psicologia-licenciatura-d.json"
+    },
+    {
+      "id": "unb-psicologia-psicologo-d",
+      "name": "Psicologia (Psicólogo · D)",
+      "shortName": "Psicologia (Psicólogo · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 282,
+      "curriculumFile": "curricula/unb-psicologia-psicologo-d.json"
+    },
+    {
+      "id": "unb-quimica-bacharelado-d",
+      "name": "Química (Bacharelado · D)",
+      "shortName": "Química (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/unb-quimica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-quimica-licenciatura-n",
+      "name": "Química (Licenciatura · N)",
+      "shortName": "Química (Licenciatura · N) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/unb-quimica-licenciatura-n.json"
+    },
+    {
+      "id": "unb-quimica-tecnologica-bacharelado-d",
+      "name": "Química Tecnológica (Bacharelado · D)",
+      "shortName": "Química Tecnológica (Bacharelado · D) · UnB",
+      "totalPeriods": 10,
+      "totalCredits": 220,
+      "curriculumFile": "curricula/unb-quimica-tecnologica-bacharelado-d.json"
+    },
+    {
+      "id": "unb-relacoes-internacionais-bacharelado-d",
+      "name": "Relações Internacionais (Bacharelado · D)",
+      "shortName": "Relações Internacionais (Bacharelado · D) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 186,
+      "curriculumFile": "curricula/unb-relacoes-internacionais-bacharelado-d.json"
+    },
+    {
+      "id": "unb-saude-coletiva-bacharelado-d",
+      "name": "Saúde Coletiva (Bacharelado · D)",
+      "shortName": "Saúde Coletiva (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/unb-saude-coletiva-bacharelado-d.json"
+    },
+    {
+      "id": "unb-saude-coletiva-bacharelado-n",
+      "name": "Saúde Coletiva (Bacharelado · N)",
+      "shortName": "Saúde Coletiva (Bacharelado · N) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/unb-saude-coletiva-bacharelado-n.json"
+    },
+    {
+      "id": "unb-servico-social-bacharelado-d",
+      "name": "Serviço Social (Bacharelado · D)",
+      "shortName": "Serviço Social (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-servico-social-bacharelado-d.json"
+    },
+    {
+      "id": "unb-servico-social-bacharelado-n",
+      "name": "Serviço Social (Bacharelado · N)",
+      "shortName": "Serviço Social (Bacharelado · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unb-servico-social-bacharelado-n.json"
+    },
+    {
+      "id": "unb-teatro-licenciatura-a-distancia-d",
+      "name": "Teatro (Licenciatura · A Distância · D)",
+      "shortName": "Teatro (Licenciatura · A Distância · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/unb-teatro-licenciatura-a-distancia-d.json"
+    },
+    {
+      "id": "unb-teoria-critica-e-historia-da-arte-bacharelado-n",
+      "name": "Teoria, Crítica e História da Arte (Bacharelado · N)",
+      "shortName": "Teoria, Crítica e História da Arte (Bacharelado · N) · UnB",
+      "totalPeriods": 9,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/unb-teoria-critica-e-historia-da-arte-bacharelado-n.json"
+    },
+    {
+      "id": "unb-terapia-ocupacional-bacharelado-d",
+      "name": "Terapia Ocupacional (Bacharelado · D)",
+      "shortName": "Terapia Ocupacional (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 224,
+      "curriculumFile": "curricula/unb-terapia-ocupacional-bacharelado-d.json"
+    },
+    {
+      "id": "unb-turismo-bacharelado-a-distancia-d",
+      "name": "Turismo (Bacharelado · A Distância · D)",
+      "shortName": "Turismo (Bacharelado · A Distância · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unb-turismo-bacharelado-a-distancia-d.json"
+    },
+    {
+      "id": "unb-turismo-bacharelado-d",
+      "name": "Turismo (Bacharelado · D)",
+      "shortName": "Turismo (Bacharelado · D) · UnB",
+      "totalPeriods": 8,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/unb-turismo-bacharelado-d.json"
+    }
+  ]
+}

@@ -2,12 +2,12 @@
   "id": "puc-rio",
   "name": "Pontifícia Universidade Católica do Rio de Janeiro",
   "shortName": "PUC-Rio",
-  "currentTerm": "2026-2",
-  "currentTermLabel": "2026.2",
+  "currentTerm": "2027-1",
+  "currentTermLabel": "2027.1",
   "maxCreditsPerTerm": null,
   "defaultCreditsWarning": 26,
   "availableTerms": [
-    "2026-2"
+    "2027-1"
   ],
   "courses": [
     {

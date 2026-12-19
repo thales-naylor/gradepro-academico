@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildUniversityElective,
   deduplicateOffers,
+  loadUniversityWideCatalog,
   findBuiltInCurriculumById,
   getUniversity,
   getUniversityOffers,
@@ -292,5 +294,53 @@ describe('normalized university data layer & resolveCurriculum', () => {
     expect(loaded?.isStub).toBeFalsy();
     expect((loaded?.courses.length ?? 0)).toBeGreaterThan(40);
     expect(loaded?.defaultSettings?.maxCreditsLimit).toBe(0);
+
+    // Optative group members (INF0400 -> INF1407 ...) become real restricted electives with offers
+    const restricted = loaded?.courses.filter((c) => c.category === 'restrita' && !c.isElectiveSlot) ?? [];
+    expect(restricted.some((c) => c.code === 'INF1407')).toBe(true);
+    expect(getUniversity('puc-rio')?.currentTerm).toBe('2027-1');
+    expect((loaded?.classOffers.length ?? 0)).toBeGreaterThan(50);
+    const offer = loaded?.classOffers.find((o) => o.slots.length > 0);
+    expect(offer?.slots[0].startMinutes).toBeGreaterThanOrEqual(7 * 60);
+  });
+
+  it('builds any PUC-Rio subject (even from another course) as a free elective with its offers', async () => {
+    const data = await loadUniversityWideCatalog('puc-rio');
+    expect(Object.keys(data?.subjects ?? {}).length).toBeGreaterThan(2000);
+
+    // LET1271 (Mandarim Básico I) belongs to no curriculum we ship
+    const built = buildUniversityElective('puc-rio', 'LET1271', 3);
+    expect(built?.course).toMatchObject({ code: 'LET1271', category: 'livre', inStudentPlan: true, recommendedPeriod: 3 });
+    expect(built?.classOffers.length).toBeGreaterThan(0);
+    expect(built?.classOffers.every((o) => o.courseCode === 'LET1271')).toBe(true);
+    expect(buildUniversityElective('puc-rio', 'XXX9999', 1)).toBeNull();
+  });
+});
+
+describe('universidades importadas automaticamente (Unicamp, USP, SIGAA)', () => {
+  const cases: Array<{ uni: string; term: string; course: RegExp; code: string }> = [
+    { uni: 'unicamp', term: '2027-1', course: /^Ciência da Computação/, code: 'MC102' },
+    { uni: 'usp', term: '2027-1', course: /^Bacharelado em Ciência da Computação \(/, code: 'MAC0110' },
+    { uni: 'unb', term: '2027-1', course: /^Administração/, code: 'ADM0023' },
+    { uni: 'ufba', term: '2026-2', course: /^Matemática/, code: 'MATA01' },
+  ];
+
+  it.each(cases)('$uni: carrega um curso com obrigatórias, slots de optativa e turmas do período', async ({ uni, term, course, code }) => {
+    const university = getUniversity(uni);
+    expect(university?.currentTerm).toBe(term);
+    const entry = university?.courses.find((c) => course.test(c.name));
+    expect(entry, `curso ${course} em ${uni}`).toBeTruthy();
+
+    const loaded = await loadBuiltInCurriculum(entry!.id);
+    const obrig = loaded?.courses.filter((c) => c.category === 'obrigatoria') ?? [];
+    expect(obrig.length).toBeGreaterThan(15);
+    expect(obrig.every((c) => c.recommendedPeriod >= 1 && c.recommendedPeriod <= entry!.totalPeriods)).toBe(true);
+    expect(loaded?.courses.some((c) => c.isElectiveSlot)).toBe(true);
+    expect(loaded?.classOffers.length).toBeGreaterThan(10);
+    expect(loaded?.classOffers.every((o) => o.slots.length > 0)).toBe(true);
+
+    await loadUniversityWideCatalog(uni); // a gaveta "Outros cursos" carrega o catálogo antes de montar
+    const built = buildUniversityElective(uni, code, 1);
+    expect(built?.classOffers.length, `turmas de ${code}`).toBeGreaterThan(0);
   });
 });

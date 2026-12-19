@@ -5,6 +5,7 @@ import {
   Flame,
   GitBranch,
   HelpCircle,
+  Library,
   Lightbulb,
   Pin,
   Plus,
@@ -33,6 +34,8 @@ import { CourseCard, type HoverHighlightRole } from './CourseCard';
 import { CourseEditorModal } from './CourseEditorModal';
 import { DifficultyCalibrationModal } from './DifficultyCalibrationModal';
 import { ElectivesCatalogDrawer } from './ElectivesCatalogDrawer';
+import { UniversitySubjectsDrawer } from './UniversitySubjectsDrawer';
+import { findBuiltInCourseEntry } from '../../data/universities/resolver';
 import { PrerequisitesManagerModal } from './PrerequisitesManagerModal';
 import { ProgressDashboard } from './ProgressDashboard';
 
@@ -71,6 +74,12 @@ export const FlowchartTab: React.FC = () => {
   const [prereqManagerOpen, setPrereqManagerOpen] = useState(false);
   const [difficultyModalOpen, setDifficultyModalOpen] = useState(false);
   const [electivesDrawerOpen, setElectivesDrawerOpen] = useState(false);
+  const [universityDrawerOpen, setUniversityDrawerOpen] = useState(false);
+  // Only official courses know their university (custom catalogs have no university-wide catalog)
+  const activeUniversity = useMemo(
+    () => findBuiltInCourseEntry(activeCatalog.id)?.university ?? null,
+    [activeCatalog.id]
+  );
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [activeMobilePeriod, setActiveMobilePeriod] = useState<number>(
     state.settings.currentPeriod || 1
@@ -381,6 +390,16 @@ export const FlowchartTab: React.FC = () => {
               <span>{chosenElectivesCount}</span>
             </button>
           )}
+          {activeUniversity && (
+            <button
+              type="button"
+              onClick={() => setUniversityDrawerOpen(true)}
+              aria-label="Disciplinas de outros cursos"
+              className="md:hidden inline-flex items-center gap-1 px-2.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold border border-violet-500/45 bg-violet-500/12 text-violet-700 dark:text-violet-300 cursor-pointer shrink-0"
+            >
+              <Library className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           {/* Desktop inline selects */}
           <select
@@ -540,6 +559,18 @@ export const FlowchartTab: React.FC = () => {
             >
               <BookMarked className="w-3.5 h-3.5" />
               Eletivas ({chosenElectivesCount}/{catalogElectives.length})
+            </button>
+          )}
+
+          {activeUniversity && (
+            <button
+              type="button"
+              onClick={() => setUniversityDrawerOpen(true)}
+              title="Incluir qualquer disciplina da universidade (inclusive de outros cursos) como eletiva livre"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-violet-500/45 bg-violet-500/12 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 transition-colors cursor-pointer"
+            >
+              <Library className="w-3.5 h-3.5" />
+              Outros cursos
             </button>
           )}
 
@@ -759,6 +790,14 @@ export const FlowchartTab: React.FC = () => {
 
       {electivesDrawerOpen && (
         <ElectivesCatalogDrawer onClose={() => setElectivesDrawerOpen(false)} />
+      )}
+
+      {universityDrawerOpen && activeUniversity && (
+        <UniversitySubjectsDrawer
+          universityId={activeUniversity.id}
+          universityName={activeUniversity.shortName}
+          onClose={() => setUniversityDrawerOpen(false)}
+        />
       )}
     </div>
   );

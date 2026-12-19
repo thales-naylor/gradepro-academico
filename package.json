@@ -17,7 +17,10 @@
     "sync:uff": "node scripts/fetch-uff.mjs && node scripts/build-uff-data.mjs",
     "sync:puc": "node scripts/sync-puc-rio.mjs",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:unicamp": "node scripts/sync-unicamp.mjs",
+    "sync:usp": "node scripts/sync-usp.mjs",
+    "sync:sigaa": "node scripts/sync-sigaa.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.469.0",

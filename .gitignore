@@ -21,3 +21,8 @@ npm-debug.log*
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Instrucoes locais de agentes (nao versionar)
+AGENTS.md
+CLAUDE.md
+.claude/launch.json
