@@ -106,7 +106,8 @@ function extractPdfPages(pdfPath) {
     }
     if (!dec.includes('BT')) continue;
     const items = [];
-    const btRe = /BT([\s\S]*?)ET/g;
+    // BT/ET so como operadores isolados: "METODOLOGIAS" contem "ET" e cortava o bloco antes do nome
+    const btRe = /(?:^|\s)BT\s([\s\S]*?)\sET(?=\s|$)/g;
     let bm;
     while ((bm = btRe.exec(dec)) !== null) {
       const blk = bm[1];
@@ -415,6 +416,8 @@ for (const p of parsed) {
 
   for (const s of p.courses) {
     allOfferableCodes.add(s.code);
+    // O PDF de um curso as vezes perde o nome (vira o codigo); outro curso pode trazer o nome certo
+    if (subjectsToShard[s.code]?.name === s.code && s.name !== s.code) subjectsToShard[s.code].name = s.name;
     if (!existingSubjects[s.code] && !subjectsToShard[s.code]) {
       subjectsToShard[s.code] = {
         code: s.code,
@@ -459,6 +462,24 @@ for (const p of parsed) {
         }
   );
 }
+
+// Nome ainda ausente no PDF (nameParts vazio): usa o nome do Quadro de Horarios, quando a disciplina tem turma
+const qhNames = new Map();
+if (fs.existsSync(QH_DIR)) {
+  for (const file of fs.readdirSync(QH_DIR).filter((f) => f.endsWith('.json'))) {
+    for (const row of JSON.parse(fs.readFileSync(path.join(QH_DIR, file), 'utf8')).rows || []) {
+      const code = String(row.courseCode || '').toUpperCase();
+      if (code && row.subjectName && !qhNames.has(code)) qhNames.set(code, titleCasePt(String(row.subjectName)));
+    }
+  }
+}
+let unnamed = 0;
+for (const s of Object.values(subjectsToShard)) {
+  if (s.name !== s.code) continue;
+  if (qhNames.has(s.code)) s.name = qhNames.get(s.code);
+  else unnamed++;
+}
+console.log(`[UFF] disciplinas ainda sem nome (sem turma no QH e sem nome no PDF): ${unnamed}`);
 
 // Write subject shards by 3-char prefix
 const shards = {};
