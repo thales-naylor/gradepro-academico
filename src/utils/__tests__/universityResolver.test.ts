@@ -10,6 +10,7 @@ import {
   isBuiltInCurriculumLoaded,
   loadBuiltInCurriculum,
   resolveCurriculum,
+  splitLargeElectiveSlot,
   resolveCurriculumFromRawData,
 } from '../../data/universities/resolver';
 import type { UserProfileData } from '../../types';
@@ -35,7 +36,8 @@ describe('normalized university data layer & resolveCurriculum', () => {
     expect(resolved.id).toBe('ufrj-eel');
     expect(resolved.sigaOid).toBe('AD403453-92A4-F799-108D-AD9C754FD6A7');
     expect(resolved.totalCredits).toBe(237);
-    expect(resolved.courses).toHaveLength(54);
+    // 2 slots condicionados de 12 cr viram 3 blocos de 4 cr cada
+    expect(resolved.courses).toHaveLength(58);
     expect(resolved.classOffers).toHaveLength(53);
 
     // Preserves updated FIM240 prerequisite (only FIM230, no MAC238)
@@ -105,7 +107,7 @@ describe('normalized university data layer & resolveCurriculum', () => {
       schemaVersion: 2,
       catalogId: 'ufrj-eng-eletronica',
       updatedAt: '2026-12-01T00:00:00.000Z',
-      courseStatuses: { EEL410: 'cursando', MAC118: 'concluida' },
+      courseStatuses: { EEL410: 'cursando', MAC118: 'concluida', 'OPT-COND-8': 'concluida' },
       courseDifficulties: { EEL410: 4.5, MAC118: 3.5 },
       courseOverrides: {},
       customCourses: [],
@@ -153,6 +155,12 @@ describe('normalized university data layer & resolveCurriculum', () => {
     };
 
     const hydrated = hydrateAppStateFromProfile(legacyProfile);
+    // Slot grande salvo como concluido continua concluido em todos os blocos
+    expect(hydrated.courses.filter((c) => c.code.startsWith('OPT-COND-8')).map((c) => c.status)).toEqual([
+      'concluida',
+      'concluida',
+      'concluida',
+    ]);
     expect(hydrated.catalogId).toBe('ufrj-eel');
     expect(hydrated.courses.find((c) => c.code === 'EEL410')).toMatchObject({
       status: 'cursando',
@@ -342,5 +350,22 @@ describe('universidades importadas automaticamente (Unicamp, USP, SIGAA)', () =>
     await loadUniversityWideCatalog(uni); // a gaveta "Outros cursos" carrega o catálogo antes de montar
     const built = buildUniversityElective(uni, code, 1);
     expect(built?.classOffers.length, `turmas de ${code}`).toBeGreaterThan(0);
+  });
+});
+
+describe('splitLargeElectiveSlot', () => {
+  const base = {
+    id: 'ELL0900', code: 'ELL0900', name: 'Eletivas', recommendedPeriod: 8,
+    credits: { total: 10, theory: 10, practice: 0 }, category: 'livre' as const,
+    prerequisites: [], corequisites: [], status: 'pendente' as const, difficulty: 3, isElectiveSlot: true,
+  };
+  it('divide slots grandes em blocos de ~4 créditos mantendo o total e o código original no 1º', () => {
+    const parts = splitLargeElectiveSlot(base);
+    expect(parts.map((p) => p.credits.total)).toEqual([4, 4, 2]);
+    expect(parts.map((p) => p.code)).toEqual(['ELL0900', 'ELL0900.2', 'ELL0900.3']);
+    expect(parts[1].name).toBe('Eletivas (2/3)');
+  });
+  it('mantém slots pequenos intactos', () => {
+    expect(splitLargeElectiveSlot({ ...base, credits: { total: 8, theory: 8, practice: 0 } })).toHaveLength(1);
   });
 });

@@ -355,6 +355,36 @@ function resolveCachedCatalog(
  * a course curriculum definition, and a term's deduplicated class offers into
  * a complete UI-ready ResolvedCurriculum (CourseCatalog).
  */
+const ELECTIVE_SLOT_CHUNK_CREDITS = 4;
+
+/**
+ * Generic elective slots like "Eletivas livres - 28 cr" become ~4-credit pieces, because each
+ * chosen elective discounts one whole slot and the balancer places a slot in a single semester.
+ * The first piece keeps the original code; the others get ".2", ".3"... and inherit the saved
+ * status of the original slot (see hydrateAppStateFromProfile).
+ */
+export function electiveSlotParentCode(course: Pick<Course, 'code' | 'isElectiveSlot'>): string {
+  return course.isElectiveSlot ? course.code.replace(/\.\d+$/, '') : course.code;
+}
+
+export function splitLargeElectiveSlot(course: Course): Course[] {
+  const total = course.credits.total;
+  if (total <= 2 * ELECTIVE_SLOT_CHUNK_CREDITS) return [course];
+  const pieces = Math.ceil(total / ELECTIVE_SLOT_CHUNK_CREDITS);
+  return Array.from({ length: pieces }, (_, i) => {
+    const cr = i < pieces - 1 ? ELECTIVE_SLOT_CHUNK_CREDITS : total - ELECTIVE_SLOT_CHUNK_CREDITS * (pieces - 1);
+    const theory = Math.round((cr * course.credits.theory) / total);
+    const code = i === 0 ? course.code : `${course.code}.${i + 1}`;
+    return {
+      ...course,
+      id: code,
+      code,
+      name: `${course.name} (${i + 1}/${pieces})`,
+      credits: { total: cr, theory, practice: cr - theory },
+    };
+  });
+}
+
 export function resolveCurriculumFromRawData(
   university: UniversityMetadata,
   subjects: UniversitySubjectsMap,
@@ -365,7 +395,7 @@ export function resolveCurriculumFromRawData(
 ): ResolvedCurriculum {
   const startBlank = options?.startBlank ?? false;
 
-  const courses: Course[] = curriculumDef.curriculum.map((ref) => {
+  const courses: Course[] = curriculumDef.curriculum.flatMap((ref) => {
     const code = ref.courseCode.trim().toUpperCase();
     const subject = subjects[code];
     const credits = normalizeSubjectCredits(ref.creditsOverride ?? subject?.credits);
@@ -387,7 +417,7 @@ export function resolveCurriculumFromRawData(
     const isElectiveSlot =
       ref.isElectiveSlot ?? subject?.isElectiveSlot ?? (code.startsWith('OPT-') ? true : undefined);
 
-    return {
+    const course: Course = {
       id: code,
       code,
       name: ref.nameOverride ?? subject?.name ?? code,
@@ -404,6 +434,7 @@ export function resolveCurriculumFromRawData(
       difficulty,
       ...(isElectiveSlot ? { isElectiveSlot: true } : {}),
     };
+    return isElectiveSlot ? splitLargeElectiveSlot(course) : [course];
   });
 
   const courseCodeSet = new Set(courses.map((c) => c.code));

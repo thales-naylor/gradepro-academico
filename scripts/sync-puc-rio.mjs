@@ -135,6 +135,8 @@ function parsePucCourseHtml(html) {
     const crVal = Math.round(parseFloat(cells[2].replace(',', '.')) || 0);
 
     if (/^(C[ÓO]DIGO|PER[ÍI]ODO|TOTAL|SUBTOTAL)/i.test(rawCode) || /^TOTAL/i.test(rawName)) continue;
+    // Rodape das engenharias: "Carga Horaria de Extensao/Total" vem em horas, nao e disciplina
+    if (/^carga\s+hor[áa]ria/i.test(cells[1].trim()) || /^carga\s+hor[áa]ria/i.test(cells[0].trim())) continue;
     if (!rawName || crVal <= 0) continue;
 
     const isValidCode = /^[A-Z]{2,4}\d{3,5}$/.test(rawCode);

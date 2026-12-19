@@ -11,7 +11,7 @@ import {
   LEGACY_OFFER_REMAP,
   LEGACY_SEED_OFFER_IDS,
 } from '../data/defaultCurriculum';
-import { getGlobalLegacyOfferIdMap } from '../data/universities/resolver';
+import { electiveSlotParentCode, getGlobalLegacyOfferIdMap } from '../data/universities/resolver';
 import type {
   AppState,
   ClassOffer,
@@ -260,7 +260,9 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
   const seenCourseCodes = new Set<string>();
 
   for (const base of defaultCourses) {
-    if (deletedCourses.has(base.code)) continue;
+    // Pieces of a split elective slot (CODE.2, CODE.3) follow the original slot's saved state
+    const parentCode = electiveSlotParentCode(base);
+    if (deletedCourses.has(base.code) || deletedCourses.has(parentCode)) continue;
     const override = overrides[base.code];
     const merged: Course = override
       ? {
@@ -270,7 +272,7 @@ export function hydrateAppStateFromProfile(profile: UserProfileData): AppState {
         }
       : {
           ...base,
-          status: statuses[base.code] ?? base.status,
+          status: statuses[base.code] ?? statuses[parentCode] ?? base.status,
           difficulty: clampDifficulty(difficulties[base.code] ?? base.difficulty),
         };
     hydratedCatalogCourses.push(merged);

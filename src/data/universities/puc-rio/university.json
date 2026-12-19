@@ -71,7 +71,7 @@
       "name": "Engenharia Ambiental",
       "shortName": "Engenharia Ambiental (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4540,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-ambiental.json"
     },
     {
@@ -79,7 +79,7 @@
       "name": "Engenharia Civil",
       "shortName": "Engenharia Civil (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4553,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-civil.json"
     },
     {
@@ -103,7 +103,7 @@
       "name": "Engenharia de Materiais e Nanotecnologia",
       "shortName": "Engenharia de Materiais e Nanotecnologia (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4628,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-de-materiais-e-nanotecnologia.json"
     },
     {
@@ -119,7 +119,7 @@
       "name": "Engenharia de Produção",
       "shortName": "Engenharia de Produção (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4615,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-de-producao.json"
     },
     {
@@ -127,7 +127,7 @@
       "name": "Engenharia Elétrica",
       "shortName": "Engenharia Elétrica (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4540,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-eletrica.json"
     },
     {
@@ -135,7 +135,7 @@
       "name": "Engenharia Mecânica",
       "shortName": "Engenharia Mecânica (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4559,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-mecanica.json"
     },
     {
@@ -143,7 +143,7 @@
       "name": "Engenharia Química",
       "shortName": "Engenharia Química (PUC-Rio)",
       "totalPeriods": 10,
-      "totalCredits": 4544,
+      "totalCredits": 250,
       "curriculumFile": "curricula/puc-rio-engenharia-quimica.json"
     },
     {
