@@ -1,0 +1,3158 @@
+{
+  "id": "usp",
+  "name": "Universidade de São Paulo",
+  "shortName": "USP",
+  "currentTerm": "2027-1",
+  "currentTermLabel": "2027.1",
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 30,
+  "availableTerms": [
+    "2027-1"
+  ],
+  "courses": [
+    {
+      "id": "usp-3023-3000-3023-3000",
+      "name": "3023 3000 (EP)",
+      "shortName": "3023 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 171,
+      "curriculumFile": "curricula/usp-3023-3000-3023-3000.json"
+    },
+    {
+      "id": "usp-3033-0-3033-0",
+      "name": "3033 0 (EP)",
+      "shortName": "3033 0 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/usp-3033-0-3033-0.json"
+    },
+    {
+      "id": "usp-3045-3000-3045-3000",
+      "name": "3045 3000 (EP)",
+      "shortName": "3045 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 155,
+      "curriculumFile": "curricula/usp-3045-3000-3045-3000.json"
+    },
+    {
+      "id": "usp-3053-3000-3053-3000",
+      "name": "3053 3000 (EP)",
+      "shortName": "3053 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/usp-3053-3000-3053-3000.json"
+    },
+    {
+      "id": "usp-3057-3000-3057-3000",
+      "name": "3057 3000 (EP)",
+      "shortName": "3057 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/usp-3057-3000-3057-3000.json"
+    },
+    {
+      "id": "usp-3073-3000-3073-3000",
+      "name": "3073 3000 (EP)",
+      "shortName": "3073 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-3073-3000-3073-3000.json"
+    },
+    {
+      "id": "usp-3084-3000-3084-3000",
+      "name": "3084 3000 (EP)",
+      "shortName": "3084 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/usp-3084-3000-3084-3000.json"
+    },
+    {
+      "id": "usp-3093-3000-3093-3000",
+      "name": "3093 3000 (EP)",
+      "shortName": "3093 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 153,
+      "curriculumFile": "curricula/usp-3093-3000-3093-3000.json"
+    },
+    {
+      "id": "usp-3113-3000-3113-3000",
+      "name": "3113 3000 (EP)",
+      "shortName": "3113 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 163,
+      "curriculumFile": "curricula/usp-3113-3000-3113-3000.json"
+    },
+    {
+      "id": "usp-3123-3000-3123-3000",
+      "name": "3123 3000 (EP)",
+      "shortName": "3123 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 197,
+      "curriculumFile": "curricula/usp-3123-3000-3123-3000.json"
+    },
+    {
+      "id": "usp-3152-3000-3152-3000",
+      "name": "3152 3000 (EP)",
+      "shortName": "3152 3000 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-3152-3000-3152-3000.json"
+    },
+    {
+      "id": "usp-3201-0-3201-0",
+      "name": "3201 0 (EP)",
+      "shortName": "3201 0 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/usp-3201-0-3201-0.json"
+    },
+    {
+      "id": "usp-3251-0-3251-0",
+      "name": "3251 0 (EP)",
+      "shortName": "3251 0 (USP · EP)",
+      "totalPeriods": 10,
+      "totalCredits": 109,
+      "curriculumFile": "curricula/usp-3251-0-3251-0.json"
+    },
+    {
+      "id": "usp-16011-100-arquitetura-e-urbanismo-dupla-formacao-fau-epusp",
+      "name": "Arquitetura e Urbanismo - Dupla Formação FAU - EPUSP (FAUD)",
+      "shortName": "Arquitetura e Urbanismo - Dupla Formação FAU - EPUSP (USP · FAUD)",
+      "totalPeriods": 4,
+      "totalCredits": 109,
+      "curriculumFile": "curricula/usp-16011-100-arquitetura-e-urbanismo-dupla-formacao-fau-epusp.json"
+    },
+    {
+      "id": "usp-99002-100-arquitetura-e-urbanismo-dupla-formacao-iau-eesc",
+      "name": "Arquitetura e Urbanismo - Dupla Formação IAU - EESC (IAUSC)",
+      "shortName": "Arquitetura e Urbanismo - Dupla Formação IAU - EESC (USP · IAUSC)",
+      "totalPeriods": 4,
+      "totalCredits": 116,
+      "curriculumFile": "curricula/usp-99002-100-arquitetura-e-urbanismo-dupla-formacao-iau-eesc.json"
+    },
+    {
+      "id": "usp-16011-0-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo (FAUD)",
+      "shortName": "Arquitetura e Urbanismo (USP · FAUD)",
+      "totalPeriods": 10,
+      "totalCredits": 307,
+      "curriculumFile": "curricula/usp-16011-0-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "usp-99002-0-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo (IAUSC)",
+      "shortName": "Arquitetura e Urbanismo (USP · IAUSC)",
+      "totalPeriods": 10,
+      "totalCredits": 334,
+      "curriculumFile": "curricula/usp-99002-0-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "usp-27223-200-artes-cenicas-bacharelado",
+      "name": "Artes Cênicas - Bacharelado (ECA)",
+      "shortName": "Artes Cênicas - Bacharelado (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/usp-27223-200-artes-cenicas-bacharelado.json"
+    },
+    {
+      "id": "usp-27223-100-artes-cenicas-ciclo-basico",
+      "name": "Artes Cênicas - Ciclo Básico (ECA)",
+      "shortName": "Artes Cênicas - Ciclo Básico (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 102,
+      "curriculumFile": "curricula/usp-27223-100-artes-cenicas-ciclo-basico.json"
+    },
+    {
+      "id": "usp-27223-300-artes-cenicas-licenciatura",
+      "name": "Artes Cênicas - Licenciatura (ECA)",
+      "shortName": "Artes Cênicas - Licenciatura (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 208,
+      "curriculumFile": "curricula/usp-27223-300-artes-cenicas-licenciatura.json"
+    },
+    {
+      "id": "usp-27302-200-artes-visuais-bacharelado",
+      "name": "Artes Visuais - Bacharelado (ECA)",
+      "shortName": "Artes Visuais - Bacharelado (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/usp-27302-200-artes-visuais-bacharelado.json"
+    },
+    {
+      "id": "usp-27302-100-artes-visuais-ciclo-basico",
+      "name": "Artes Visuais - Ciclo Básico (ECA)",
+      "shortName": "Artes Visuais - Ciclo Básico (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 86,
+      "curriculumFile": "curricula/usp-27302-100-artes-visuais-ciclo-basico.json"
+    },
+    {
+      "id": "usp-27302-300-artes-visuais-licenciatura",
+      "name": "Artes Visuais - Licenciatura (ECA)",
+      "shortName": "Artes Visuais - Licenciatura (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/usp-27302-300-artes-visuais-licenciatura.json"
+    },
+    {
+      "id": "usp-12012-0-bacharelado-em-administracao",
+      "name": "Bacharelado em Administração - integral (FEACA)",
+      "shortName": "Bacharelado em Administração - integral (USP · FEACA)",
+      "totalPeriods": 8,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/usp-12012-0-bacharelado-em-administracao.json"
+    },
+    {
+      "id": "usp-81004-2-bacharelado-em-administracao",
+      "name": "Bacharelado em Administração - matutino (FEACRP)",
+      "shortName": "Bacharelado em Administração - matutino (USP · FEACRP)",
+      "totalPeriods": 10,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/usp-81004-2-bacharelado-em-administracao.json"
+    },
+    {
+      "id": "usp-12012-4-bacharelado-em-administracao",
+      "name": "Bacharelado em Administração - noturno (FEACA)",
+      "shortName": "Bacharelado em Administração - noturno (USP · FEACA)",
+      "totalPeriods": 10,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/usp-12012-4-bacharelado-em-administracao.json"
+    },
+    {
+      "id": "usp-81004-4-bacharelado-em-administracao",
+      "name": "Bacharelado em Administração - noturno (FEACRP)",
+      "shortName": "Bacharelado em Administração - noturno (USP · FEACRP)",
+      "totalPeriods": 10,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/usp-81004-4-bacharelado-em-administracao.json"
+    },
+    {
+      "id": "usp-11090-0-bacharelado-em-administracao",
+      "name": "Bacharelado em Administração (ESA)",
+      "shortName": "Bacharelado em Administração (USP · ESA)",
+      "totalPeriods": 8,
+      "totalCredits": 186,
+      "curriculumFile": "curricula/usp-11090-0-bacharelado-em-administracao.json"
+    },
+    {
+      "id": "usp-14031-0-bacharelado-em-astronomia",
+      "name": "Bacharelado em Astronomia (IAGCA)",
+      "shortName": "Bacharelado em Astronomia (USP · IAGCA)",
+      "totalPeriods": 8,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-14031-0-bacharelado-em-astronomia.json"
+    },
+    {
+      "id": "usp-59061-4-bacharelado-em-biblioteconomia-e-ciencia-da-informacao",
+      "name": "Bacharelado em Biblioteconomia e Ciência da Informação (FFCLRP)",
+      "shortName": "Bacharelado em Biblioteconomia e Ciência da Informação (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/usp-59061-4-bacharelado-em-biblioteconomia-e-ciencia-da-informacao.json"
+    },
+    {
+      "id": "usp-86551-100-bacharelado-em-biotecnologia-ciclo-basico",
+      "name": "Bacharelado em Biotecnologia - Ciclo Básico (EACH)",
+      "shortName": "Bacharelado em Biotecnologia - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 52,
+      "curriculumFile": "curricula/usp-86551-100-bacharelado-em-biotecnologia-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86551-200-bacharelado-em-biotecnologia",
+      "name": "Bacharelado em Biotecnologia (EACH)",
+      "shortName": "Bacharelado em Biotecnologia (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/usp-86551-200-bacharelado-em-biotecnologia.json"
+    },
+    {
+      "id": "usp-59080-0-bacharelado-em-ciencia-da-computacao",
+      "name": "Bacharelado em Ciência da Computação (FFCLRP)",
+      "shortName": "Bacharelado em Ciência da Computação (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/usp-59080-0-bacharelado-em-ciencia-da-computacao.json"
+    },
+    {
+      "id": "usp-45052-0-bacharelado-em-ciencia-da-computacao",
+      "name": "Bacharelado em Ciência da Computação (IMECC)",
+      "shortName": "Bacharelado em Ciência da Computação (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 198,
+      "curriculumFile": "curricula/usp-45052-0-bacharelado-em-ciencia-da-computacao.json"
+    },
+    {
+      "id": "usp-55090-0-bacharelado-em-ciencia-de-dados",
+      "name": "Bacharelado em Ciência de Dados (ICMC)",
+      "shortName": "Bacharelado em Ciência de Dados (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 193,
+      "curriculumFile": "curricula/usp-55090-0-bacharelado-em-ciencia-de-dados.json"
+    },
+    {
+      "id": "usp-12042-4-bacharelado-em-ciencias-atuariais",
+      "name": "Bacharelado em Ciências Atuariais (FEACA)",
+      "shortName": "Bacharelado em Ciências Atuariais (USP · FEACA)",
+      "totalPeriods": 8,
+      "totalCredits": 179,
+      "curriculumFile": "curricula/usp-12042-4-bacharelado-em-ciencias-atuariais.json"
+    },
+    {
+      "id": "usp-41012-200-bacharelado-em-ciencias-biologicas",
+      "name": "Bacharelado em Ciências Biológicas - integral (IB)",
+      "shortName": "Bacharelado em Ciências Biológicas - integral (USP · IB)",
+      "totalPeriods": 8,
+      "totalCredits": 219,
+      "curriculumFile": "curricula/usp-41012-200-bacharelado-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-41012-204-bacharelado-em-ciencias-biologicas",
+      "name": "Bacharelado em Ciências Biológicas - noturno (IB)",
+      "shortName": "Bacharelado em Ciências Biológicas - noturno (USP · IB)",
+      "totalPeriods": 12,
+      "totalCredits": 219,
+      "curriculumFile": "curricula/usp-41012-204-bacharelado-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-59012-600-bacharelado-em-ciencias-biologicas",
+      "name": "Bacharelado em Ciências Biológicas (FFCLRP)",
+      "shortName": "Bacharelado em Ciências Biológicas (USP · FFCLRP)",
+      "totalPeriods": 10,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/usp-59012-600-bacharelado-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-42081-0-bacharelado-em-ciencias-biomedicas",
+      "name": "Bacharelado em Ciências Biomédicas (ICB)",
+      "shortName": "Bacharelado em Ciências Biomédicas (USP · ICB)",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/usp-42081-0-bacharelado-em-ciencias-biomedicas.json"
+    },
+    {
+      "id": "usp-12033-1-bacharelado-em-ciencias-contabeis",
+      "name": "Bacharelado em Ciências Contábeis - diurno (FEACA)",
+      "shortName": "Bacharelado em Ciências Contábeis - diurno (USP · FEACA)",
+      "totalPeriods": 8,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/usp-12033-1-bacharelado-em-ciencias-contabeis.json"
+    },
+    {
+      "id": "usp-12033-4-bacharelado-em-ciencias-contabeis",
+      "name": "Bacharelado em Ciências Contábeis - noturno (FEACA)",
+      "shortName": "Bacharelado em Ciências Contábeis - noturno (USP · FEACA)",
+      "totalPeriods": 8,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/usp-12033-4-bacharelado-em-ciencias-contabeis.json"
+    },
+    {
+      "id": "usp-55041-0-bacharelado-em-ciencias-de-computacao",
+      "name": "Bacharelado em Ciências de Computação (ICMC)",
+      "shortName": "Bacharelado em Ciências de Computação (USP · ICMC)",
+      "totalPeriods": 10,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/usp-55041-0-bacharelado-em-ciencias-de-computacao.json"
+    },
+    {
+      "id": "usp-12052-0-bacharelado-em-ciencias-economicas",
+      "name": "Bacharelado em Ciências Econômicas - integral (FEACA)",
+      "shortName": "Bacharelado em Ciências Econômicas - integral (USP · FEACA)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-12052-0-bacharelado-em-ciencias-economicas.json"
+    },
+    {
+      "id": "usp-12052-4-bacharelado-em-ciencias-economicas",
+      "name": "Bacharelado em Ciências Econômicas - noturno (FEACA)",
+      "shortName": "Bacharelado em Ciências Econômicas - noturno (USP · FEACA)",
+      "totalPeriods": 10,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-12052-4-bacharelado-em-ciencias-economicas.json"
+    },
+    {
+      "id": "usp-81102-2-bacharelado-em-ciencias-economicas",
+      "name": "Bacharelado em Ciências Econômicas (FEACRP)",
+      "shortName": "Bacharelado em Ciências Econômicas (USP · FEACRP)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/usp-81102-2-bacharelado-em-ciencias-economicas.json"
+    },
+    {
+      "id": "usp-8040-104-bacharelado-em-ciencias-sociais",
+      "name": "Bacharelado em Ciências Sociais - noturno (FFLCH)",
+      "shortName": "Bacharelado em Ciências Sociais - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/usp-8040-104-bacharelado-em-ciencias-sociais.json"
+    },
+    {
+      "id": "usp-8040-103-bacharelado-em-ciencias-sociais",
+      "name": "Bacharelado em Ciências Sociais - vespertino (FFLCH)",
+      "shortName": "Bacharelado em Ciências Sociais - vespertino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/usp-8040-103-bacharelado-em-ciencias-sociais.json"
+    },
+    {
+      "id": "usp-27100-302-bacharelado-em-comunicacao-social-habilitacao-em-editoracao",
+      "name": "Bacharelado em Comunicação Social - Habilitação em Editoração - matutino (ECA)",
+      "shortName": "Bacharelado em Comunicação Social - Habilitação em Editoração - matutino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/usp-27100-302-bacharelado-em-comunicacao-social-habilitacao-em-editoracao.json"
+    },
+    {
+      "id": "usp-27011-502-bacharelado-em-comunicacao-social-habilitacao-em-publicidade-e-p",
+      "name": "Bacharelado em Comunicação Social - Habilitação em Publicidade e Propaganda - matutino (ECA)",
+      "shortName": "Bacharelado em Comunicação Social - Habilitação em Publicidade e Propaganda - matutino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-27011-502-bacharelado-em-comunicacao-social-habilitacao-em-publicidade-e-p.json"
+    },
+    {
+      "id": "usp-27011-504-bacharelado-em-comunicacao-social-habilitacao-em-publicidade-e-p",
+      "name": "Bacharelado em Comunicação Social - Habilitação em Publicidade e Propaganda - noturno (ECA)",
+      "shortName": "Bacharelado em Comunicação Social - Habilitação em Publicidade e Propaganda - noturno (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-27011-504-bacharelado-em-comunicacao-social-habilitacao-em-publicidade-e-p.json"
+    },
+    {
+      "id": "usp-39041-200-bacharelado-em-educacao-fisica-com-enfase-em-desenvolvimento-hum",
+      "name": "Bacharelado em Educação Física com Ênfase em Desenvolvimento Humano (EEFE)",
+      "shortName": "Bacharelado em Educação Física com Ênfase em Desenvolvimento Humano (USP · EEFE)",
+      "totalPeriods": 8,
+      "totalCredits": 217,
+      "curriculumFile": "curricula/usp-39041-200-bacharelado-em-educacao-fisica-com-enfase-em-desenvolvimento-hum.json"
+    },
+    {
+      "id": "usp-39041-300-bacharelado-em-educacao-fisica-com-enfase-em-treinamento-e-gesta",
+      "name": "Bacharelado em Educação Física com Ênfase em Treinamento e Gestão no Esporte (EEFE)",
+      "shortName": "Bacharelado em Educação Física com Ênfase em Treinamento e Gestão no Esporte (USP · EEFE)",
+      "totalPeriods": 8,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/usp-39041-300-bacharelado-em-educacao-fisica-com-enfase-em-treinamento-e-gesta.json"
+    },
+    {
+      "id": "usp-86050-100-bacharelado-em-educacao-fisica-e-saude-ciclo-basico",
+      "name": "Bacharelado em Educação Física e Saúde - Ciclo Básico (EACH)",
+      "shortName": "Bacharelado em Educação Física e Saúde - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 44,
+      "curriculumFile": "curricula/usp-86050-100-bacharelado-em-educacao-fisica-e-saude-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86050-200-bacharelado-em-educacao-fisica-e-saude",
+      "name": "Bacharelado em Educação Física e Saúde (EACH)",
+      "shortName": "Bacharelado em Educação Física e Saúde (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/usp-86050-200-bacharelado-em-educacao-fisica-e-saude.json"
+    },
+    {
+      "id": "usp-22101-104-bacharelado-em-enfermagem",
+      "name": "Bacharelado em Enfermagem (EERP)",
+      "shortName": "Bacharelado em Enfermagem (USP · EERP)",
+      "totalPeriods": 10,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/usp-22101-104-bacharelado-em-enfermagem.json"
+    },
+    {
+      "id": "usp-55071-4-bacharelado-em-estatistica-e-ciencia-de-dados",
+      "name": "Bacharelado em Estatística e Ciência de Dados (ICMC)",
+      "shortName": "Bacharelado em Estatística e Ciência de Dados (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/usp-55071-4-bacharelado-em-estatistica-e-ciencia-de-dados.json"
+    },
+    {
+      "id": "usp-8010-104-bacharelado-em-filosofia",
+      "name": "Bacharelado em Filosofia - noturno (FFLCH)",
+      "shortName": "Bacharelado em Filosofia - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 150,
+      "curriculumFile": "curricula/usp-8010-104-bacharelado-em-filosofia.json"
+    },
+    {
+      "id": "usp-8010-103-bacharelado-em-filosofia",
+      "name": "Bacharelado em Filosofia - vespertino (FFLCH)",
+      "shortName": "Bacharelado em Filosofia - vespertino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 150,
+      "curriculumFile": "curricula/usp-8010-103-bacharelado-em-filosofia.json"
+    },
+    {
+      "id": "usp-81302-4-bacharelado-em-financas-e-negocios",
+      "name": "Bacharelado em Finanças e Negócios (FEACRP)",
+      "shortName": "Bacharelado em Finanças e Negócios (USP · FEACRP)",
+      "totalPeriods": 10,
+      "totalCredits": 171,
+      "curriculumFile": "curricula/usp-81302-4-bacharelado-em-financas-e-negocios.json"
+    },
+    {
+      "id": "usp-76062-0-bacharelado-em-fisica-biomolecular",
+      "name": "Bacharelado em Física Biomolecular (IFSC)",
+      "shortName": "Bacharelado em Física Biomolecular (USP · IFSC)",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-76062-0-bacharelado-em-fisica-biomolecular.json"
+    },
+    {
+      "id": "usp-76041-0-bacharelado-em-fisica-computacional",
+      "name": "Bacharelado em Física Computacional (IFSC)",
+      "shortName": "Bacharelado em Física Computacional (USP · IFSC)",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/usp-76041-0-bacharelado-em-fisica-computacional.json"
+    },
+    {
+      "id": "usp-59041-0-bacharelado-em-fisica-medica",
+      "name": "Bacharelado em Física Médica (FFCLRP)",
+      "shortName": "Bacharelado em Física Médica (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/usp-59041-0-bacharelado-em-fisica-medica.json"
+    },
+    {
+      "id": "usp-66001-4-bacharelado-em-fisica-medica",
+      "name": "Bacharelado em Física Médica (FMIFFM)",
+      "shortName": "Bacharelado em Física Médica (USP · FMIFFM)",
+      "totalPeriods": 10,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/usp-66001-4-bacharelado-em-fisica-medica.json"
+    },
+    {
+      "id": "usp-14022-0-bacharelado-em-geofisica",
+      "name": "Bacharelado em Geofísica (IAGCA)",
+      "shortName": "Bacharelado em Geofísica (USP · IAGCA)",
+      "totalPeriods": 10,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/usp-14022-0-bacharelado-em-geofisica.json"
+    },
+    {
+      "id": "usp-8021-104-bacharelado-em-geografia",
+      "name": "Bacharelado em Geografia - noturno (FFLCH)",
+      "shortName": "Bacharelado em Geografia - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/usp-8021-104-bacharelado-em-geografia.json"
+    },
+    {
+      "id": "usp-8021-103-bacharelado-em-geografia",
+      "name": "Bacharelado em Geografia - vespertino (FFLCH)",
+      "shortName": "Bacharelado em Geografia - vespertino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/usp-8021-103-bacharelado-em-geografia.json"
+    },
+    {
+      "id": "usp-86100-102-bacharelado-em-gestao-ambiental-ciclo-basico",
+      "name": "Bacharelado em Gestão Ambiental - Ciclo Básico - matutino (EACH)",
+      "shortName": "Bacharelado em Gestão Ambiental - Ciclo Básico - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 44,
+      "curriculumFile": "curricula/usp-86100-102-bacharelado-em-gestao-ambiental-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86100-104-bacharelado-em-gestao-ambiental-ciclo-basico",
+      "name": "Bacharelado em Gestão Ambiental - Ciclo Básico - noturno (EACH)",
+      "shortName": "Bacharelado em Gestão Ambiental - Ciclo Básico - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 44,
+      "curriculumFile": "curricula/usp-86100-104-bacharelado-em-gestao-ambiental-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86100-202-bacharelado-em-gestao-ambiental",
+      "name": "Bacharelado em Gestão Ambiental - matutino (EACH)",
+      "shortName": "Bacharelado em Gestão Ambiental - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 187,
+      "curriculumFile": "curricula/usp-86100-202-bacharelado-em-gestao-ambiental.json"
+    },
+    {
+      "id": "usp-86100-204-bacharelado-em-gestao-ambiental",
+      "name": "Bacharelado em Gestão Ambiental - noturno (EACH)",
+      "shortName": "Bacharelado em Gestão Ambiental - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 187,
+      "curriculumFile": "curricula/usp-86100-204-bacharelado-em-gestao-ambiental.json"
+    },
+    {
+      "id": "usp-8031-104-bacharelado-em-historia",
+      "name": "Bacharelado em História - noturno (FFLCH)",
+      "shortName": "Bacharelado em História - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/usp-8031-104-bacharelado-em-historia.json"
+    },
+    {
+      "id": "usp-8031-103-bacharelado-em-historia",
+      "name": "Bacharelado em História - vespertino (FFLCH)",
+      "shortName": "Bacharelado em História - vespertino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/usp-8031-103-bacharelado-em-historia.json"
+    },
+    {
+      "id": "usp-27120-2-bacharelado-em-jornalismo",
+      "name": "Bacharelado em Jornalismo - matutino (ECA)",
+      "shortName": "Bacharelado em Jornalismo - matutino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/usp-27120-2-bacharelado-em-jornalismo.json"
+    },
+    {
+      "id": "usp-27120-4-bacharelado-em-jornalismo",
+      "name": "Bacharelado em Jornalismo - noturno (ECA)",
+      "shortName": "Bacharelado em Jornalismo - noturno (USP · ECA)",
+      "totalPeriods": 9,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/usp-27120-4-bacharelado-em-jornalismo.json"
+    },
+    {
+      "id": "usp-86150-104-bacharelado-em-lazer-e-turismo-ciclo-basico",
+      "name": "Bacharelado em Lazer e Turismo - Ciclo Básico - noturno (EACH)",
+      "shortName": "Bacharelado em Lazer e Turismo - Ciclo Básico - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 34,
+      "curriculumFile": "curricula/usp-86150-104-bacharelado-em-lazer-e-turismo-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86150-103-bacharelado-em-lazer-e-turismo-ciclo-basico",
+      "name": "Bacharelado em Lazer e Turismo - Ciclo Básico - vespertino (EACH)",
+      "shortName": "Bacharelado em Lazer e Turismo - Ciclo Básico - vespertino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 34,
+      "curriculumFile": "curricula/usp-86150-103-bacharelado-em-lazer-e-turismo-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86150-204-bacharelado-em-lazer-e-turismo",
+      "name": "Bacharelado em Lazer e Turismo - noturno (EACH)",
+      "shortName": "Bacharelado em Lazer e Turismo - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/usp-86150-204-bacharelado-em-lazer-e-turismo.json"
+    },
+    {
+      "id": "usp-86150-203-bacharelado-em-lazer-e-turismo",
+      "name": "Bacharelado em Lazer e Turismo - vespertino (EACH)",
+      "shortName": "Bacharelado em Lazer e Turismo - vespertino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/usp-86150-203-bacharelado-em-lazer-e-turismo.json"
+    },
+    {
+      "id": "usp-55030-200-bacharelado-em-matematica",
+      "name": "Bacharelado em Matemática (ICMC)",
+      "shortName": "Bacharelado em Matemática (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 143,
+      "curriculumFile": "curricula/usp-55030-200-bacharelado-em-matematica.json"
+    },
+    {
+      "id": "usp-59110-0-bacharelado-em-matematica-aplicada-a-negocios",
+      "name": "Bacharelado em Matemática Aplicada a Negócios (FFCLRP)",
+      "shortName": "Bacharelado em Matemática Aplicada a Negócios (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 173,
+      "curriculumFile": "curricula/usp-59110-0-bacharelado-em-matematica-aplicada-a-negocios.json"
+    },
+    {
+      "id": "usp-55060-0-bacharelado-em-matematica-aplicada-e-computacao-cientifica",
+      "name": "Bacharelado em Matemática Aplicada e Computação Científica (ICMC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computação Científica (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/usp-55060-0-bacharelado-em-matematica-aplicada-e-computacao-cientifica.json"
+    },
+    {
+      "id": "usp-45070-1004-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Atuária (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Atuária (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 139,
+      "curriculumFile": "curricula/usp-45070-1004-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-104-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Ciências Biológicas - noturno (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Ciências Biológicas - noturno (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/usp-45070-104-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-704-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Comunicação Científica (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Comunicação Científica (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-45070-704-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-404-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Estatística Econômica (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Estatística Econômica (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 140,
+      "curriculumFile": "curricula/usp-45070-404-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-204-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Fisiologia e Biofísica (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Fisiologia e Biofísica (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/usp-45070-204-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-604-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Mecatrônica e Sistemas Mecânicos (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Mecatrônica e Sistemas Mecânicos (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/usp-45070-604-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-804-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Métodos Matemáticos - noturno (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Métodos Matemáticos - noturno (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/usp-45070-804-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-904-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Saúde Pública (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Saúde Pública (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/usp-45070-904-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-504-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Sistemas e Controle - noturno (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - Habilitação em Sistemas e Controle - noturno (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/usp-45070-504-bacharelado-em-matematica-aplicada-e-computacional-habilitacao-e.json"
+    },
+    {
+      "id": "usp-45070-4-bacharelado-em-matematica-aplicada-e-computacional",
+      "name": "Bacharelado em Matemática Aplicada e Computacional - noturno (IMECC)",
+      "shortName": "Bacharelado em Matemática Aplicada e Computacional - noturno (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 55,
+      "curriculumFile": "curricula/usp-45070-4-bacharelado-em-matematica-aplicada-e-computacional.json"
+    },
+    {
+      "id": "usp-14011-0-bacharelado-em-meteorologia",
+      "name": "Bacharelado em Meteorologia (IAGCA)",
+      "shortName": "Bacharelado em Meteorologia (USP · IAGCA)",
+      "totalPeriods": 8,
+      "totalCredits": 185,
+      "curriculumFile": "curricula/usp-14011-0-bacharelado-em-meteorologia.json"
+    },
+    {
+      "id": "usp-21011-0-bacharelado-em-oceanografia",
+      "name": "Bacharelado em Oceanografia (IO)",
+      "shortName": "Bacharelado em Oceanografia (USP · IO)",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/usp-21011-0-bacharelado-em-oceanografia.json"
+    },
+    {
+      "id": "usp-59032-0-bacharelado-em-psicologia",
+      "name": "Bacharelado em Psicologia (FFCLRP)",
+      "shortName": "Bacharelado em Psicologia (USP · FFCLRP)",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/usp-59032-0-bacharelado-em-psicologia.json"
+    },
+    {
+      "id": "usp-59023-400-bacharelado-em-quimica-habilitacao-em-quimica-forense",
+      "name": "Bacharelado em Química - Habilitação em Química Forense (FFCLRP)",
+      "shortName": "Bacharelado em Química - Habilitação em Química Forense (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/usp-59023-400-bacharelado-em-quimica-habilitacao-em-quimica-forense.json"
+    },
+    {
+      "id": "usp-59023-500-bacharelado-em-quimica-habilitacao-em-quimica-tecnologica-biotec",
+      "name": "Bacharelado em Química - Habilitação em Química Tecnológica, Biotecnologia e Agroindústria (FFCLRP)",
+      "shortName": "Bacharelado em Química - Habilitação em Química Tecnológica, Biotecnologia e Agroindústria (USP · FFCLRP)",
+      "totalPeriods": 9,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/usp-59023-500-bacharelado-em-quimica-habilitacao-em-quimica-tecnologica-biotec.json"
+    },
+    {
+      "id": "usp-75014-200-bacharelado-em-quimica-habilitacao-fundamental",
+      "name": "Bacharelado em Química - Habilitação: Fundamental (IQSC)",
+      "shortName": "Bacharelado em Química - Habilitação: Fundamental (USP · IQSC)",
+      "totalPeriods": 8,
+      "totalCredits": 184,
+      "curriculumFile": "curricula/usp-75014-200-bacharelado-em-quimica-habilitacao-fundamental.json"
+    },
+    {
+      "id": "usp-75014-300-bacharelado-em-quimica-habilitacao-tecnologica-enfase-alimentos",
+      "name": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Alimentos (IQSC)",
+      "shortName": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Alimentos (USP · IQSC)",
+      "totalPeriods": 9,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/usp-75014-300-bacharelado-em-quimica-habilitacao-tecnologica-enfase-alimentos.json"
+    },
+    {
+      "id": "usp-75014-400-bacharelado-em-quimica-habilitacao-tecnologica-enfase-ambiental",
+      "name": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Ambiental (IQSC)",
+      "shortName": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Ambiental (USP · IQSC)",
+      "totalPeriods": 9,
+      "totalCredits": 217,
+      "curriculumFile": "curricula/usp-75014-400-bacharelado-em-quimica-habilitacao-tecnologica-enfase-ambiental.json"
+    },
+    {
+      "id": "usp-75014-500-bacharelado-em-quimica-habilitacao-tecnologica-enfase-gestao-de-",
+      "name": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Gestão de Qualidade (IQSC)",
+      "shortName": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Gestão de Qualidade (USP · IQSC)",
+      "totalPeriods": 9,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/usp-75014-500-bacharelado-em-quimica-habilitacao-tecnologica-enfase-gestao-de-.json"
+    },
+    {
+      "id": "usp-75014-600-bacharelado-em-quimica-habilitacao-tecnologica-enfase-materiais",
+      "name": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Materiais (IQSC)",
+      "shortName": "Bacharelado em Química - Habilitação: Tecnológica - Ênfase: Materiais (USP · IQSC)",
+      "totalPeriods": 9,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/usp-75014-600-bacharelado-em-quimica-habilitacao-tecnologica-enfase-materiais.json"
+    },
+    {
+      "id": "usp-59023-200-bacharelado-em-quimica",
+      "name": "Bacharelado em Química - integral (FFCLRP)",
+      "shortName": "Bacharelado em Química - integral (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/usp-59023-200-bacharelado-em-quimica.json"
+    },
+    {
+      "id": "usp-59072-104-bacharelado-em-quimica",
+      "name": "Bacharelado em Química - noturno (FFCLRP)",
+      "shortName": "Bacharelado em Química - noturno (USP · FFCLRP)",
+      "totalPeriods": 10,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/usp-59072-104-bacharelado-em-quimica.json"
+    },
+    {
+      "id": "usp-46300-500-bacharelado-em-quimica-com-enfase-em-biotecnologia",
+      "name": "Bacharelado em Química com Ênfase em Biotecnologia (IQ)",
+      "shortName": "Bacharelado em Química com Ênfase em Biotecnologia (USP · IQ)",
+      "totalPeriods": 8,
+      "totalCredits": 52,
+      "curriculumFile": "curricula/usp-46300-500-bacharelado-em-quimica-com-enfase-em-biotecnologia.json"
+    },
+    {
+      "id": "usp-46300-704-bacharelado-em-quimica-com-enfase-em-quimica-ambiental",
+      "name": "Bacharelado em Química com Ênfase em Química Ambiental (IQ)",
+      "shortName": "Bacharelado em Química com Ênfase em Química Ambiental (USP · IQ)",
+      "totalPeriods": 10,
+      "totalCredits": 51,
+      "curriculumFile": "curricula/usp-46300-704-bacharelado-em-quimica-com-enfase-em-quimica-ambiental.json"
+    },
+    {
+      "id": "usp-46300-400-bacharelado-em-quimica-com-enfase-em-quimica-tecnologica",
+      "name": "Bacharelado em Química com Ênfase em Química Tecnológica (IQ)",
+      "shortName": "Bacharelado em Química com Ênfase em Química Tecnológica (USP · IQ)",
+      "totalPeriods": 8,
+      "totalCredits": 53,
+      "curriculumFile": "curricula/usp-46300-400-bacharelado-em-quimica-com-enfase-em-quimica-tecnologica.json"
+    },
+    {
+      "id": "usp-87003-4-bacharelado-em-relacoes-internacionais",
+      "name": "Bacharelado em Relações Internacionais - noturno (IRI)",
+      "shortName": "Bacharelado em Relações Internacionais - noturno (USP · IRI)",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-87003-4-bacharelado-em-relacoes-internacionais.json"
+    },
+    {
+      "id": "usp-87003-3-bacharelado-em-relacoes-internacionais",
+      "name": "Bacharelado em Relações Internacionais - vespertino (IRI)",
+      "shortName": "Bacharelado em Relações Internacionais - vespertino (USP · IRI)",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-87003-3-bacharelado-em-relacoes-internacionais.json"
+    },
+    {
+      "id": "usp-27110-2-bacharelado-em-relacoes-publicas",
+      "name": "Bacharelado em Relações Públicas - matutino (ECA)",
+      "shortName": "Bacharelado em Relações Públicas - matutino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/usp-27110-2-bacharelado-em-relacoes-publicas.json"
+    },
+    {
+      "id": "usp-27110-4-bacharelado-em-relacoes-publicas",
+      "name": "Bacharelado em Relações Públicas - noturno (ECA)",
+      "shortName": "Bacharelado em Relações Públicas - noturno (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/usp-27110-4-bacharelado-em-relacoes-publicas.json"
+    },
+    {
+      "id": "usp-6023-3-bacharelado-em-saude-publica",
+      "name": "Bacharelado em Saúde Pública (FSP)",
+      "shortName": "Bacharelado em Saúde Pública (USP · FSP)",
+      "totalPeriods": 8,
+      "totalCredits": 187,
+      "curriculumFile": "curricula/usp-6023-3-bacharelado-em-saude-publica.json"
+    },
+    {
+      "id": "usp-86200-102-bacharelado-em-sistemas-de-informacao-ciclo-basico",
+      "name": "Bacharelado em Sistemas de Informação - Ciclo Básico - matutino (EACH)",
+      "shortName": "Bacharelado em Sistemas de Informação - Ciclo Básico - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 48,
+      "curriculumFile": "curricula/usp-86200-102-bacharelado-em-sistemas-de-informacao-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86200-104-bacharelado-em-sistemas-de-informacao-ciclo-basico",
+      "name": "Bacharelado em Sistemas de Informação - Ciclo Básico - noturno (EACH)",
+      "shortName": "Bacharelado em Sistemas de Informação - Ciclo Básico - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 48,
+      "curriculumFile": "curricula/usp-86200-104-bacharelado-em-sistemas-de-informacao-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86200-202-bacharelado-em-sistemas-de-informacao",
+      "name": "Bacharelado em Sistemas de Informação - matutino (EACH)",
+      "shortName": "Bacharelado em Sistemas de Informação - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/usp-86200-202-bacharelado-em-sistemas-de-informacao.json"
+    },
+    {
+      "id": "usp-86200-204-bacharelado-em-sistemas-de-informacao",
+      "name": "Bacharelado em Sistemas de Informação - noturno (EACH)",
+      "shortName": "Bacharelado em Sistemas de Informação - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/usp-86200-204-bacharelado-em-sistemas-de-informacao.json"
+    },
+    {
+      "id": "usp-55051-4-bacharelado-em-sistemas-de-informacao",
+      "name": "Bacharelado em Sistemas de Informação (ICMC)",
+      "shortName": "Bacharelado em Sistemas de Informação (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 196,
+      "curriculumFile": "curricula/usp-55051-4-bacharelado-em-sistemas-de-informacao.json"
+    },
+    {
+      "id": "usp-86250-102-bacharelado-em-textil-e-moda-ciclo-basico",
+      "name": "Bacharelado em Têxtil e Moda - Ciclo Básico (EACH)",
+      "shortName": "Bacharelado em Têxtil e Moda - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 43,
+      "curriculumFile": "curricula/usp-86250-102-bacharelado-em-textil-e-moda-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86250-202-bacharelado-em-textil-e-moda",
+      "name": "Bacharelado em Têxtil e Moda (EACH)",
+      "shortName": "Bacharelado em Têxtil e Moda (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 193,
+      "curriculumFile": "curricula/usp-86250-202-bacharelado-em-textil-e-moda.json"
+    },
+    {
+      "id": "usp-27502-2-biblioteconomia-e-ciencia-da-informacao",
+      "name": "Biblioteconomia e Ciência da Informação - matutino (ECA)",
+      "shortName": "Biblioteconomia e Ciência da Informação - matutino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/usp-27502-2-biblioteconomia-e-ciencia-da-informacao.json"
+    },
+    {
+      "id": "usp-27502-4-biblioteconomia-e-ciencia-da-informacao",
+      "name": "Biblioteconomia e Ciência da Informação - noturno (ECA)",
+      "shortName": "Biblioteconomia e Ciência da Informação - noturno (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/usp-27502-4-biblioteconomia-e-ciencia-da-informacao.json"
+    },
+    {
+      "id": "usp-59012-200-ciencias-biologicas-licenciatura",
+      "name": "Ciências Biológicas - Licenciatura (FFCLRP)",
+      "shortName": "Ciências Biológicas - Licenciatura (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 224,
+      "curriculumFile": "curricula/usp-59012-200-ciencias-biologicas-licenciatura.json"
+    },
+    {
+      "id": "usp-59012-100-ciencias-biologicas-nucleo-geral",
+      "name": "Ciências Biológicas - Núcleo Geral (FFCLRP)",
+      "shortName": "Ciências Biológicas - Núcleo Geral (USP · FFCLRP)",
+      "totalPeriods": 10,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/usp-59012-100-ciencias-biologicas-nucleo-geral.json"
+    },
+    {
+      "id": "usp-11070-4-ciencias-biologicas",
+      "name": "Ciências Biológicas (ESA)",
+      "shortName": "Ciências Biológicas (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-11070-4-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-17500-300-ciencias-biomedicas-enfase-em-biotecnologia-em-saude",
+      "name": "Ciências Biomédicas - Ênfase em Biotecnologia em Saúde (FMRP)",
+      "shortName": "Ciências Biomédicas - Ênfase em Biotecnologia em Saúde (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 198,
+      "curriculumFile": "curricula/usp-17500-300-ciencias-biomedicas-enfase-em-biotecnologia-em-saude.json"
+    },
+    {
+      "id": "usp-17500-200-ciencias-biomedicas-enfase-em-ciencias-basicas-da-saude",
+      "name": "Ciências Biomédicas - Ênfase em Ciências Básicas da Saúde (FMRP)",
+      "shortName": "Ciências Biomédicas - Ênfase em Ciências Básicas da Saúde (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 198,
+      "curriculumFile": "curricula/usp-17500-200-ciencias-biomedicas-enfase-em-ciencias-basicas-da-saude.json"
+    },
+    {
+      "id": "usp-17500-100-ciencias-biomedicas-nucleo-geral",
+      "name": "Ciências Biomédicas - Núcleo Geral (FMRP)",
+      "shortName": "Ciências Biomédicas - Núcleo Geral (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/usp-17500-100-ciencias-biomedicas-nucleo-geral.json"
+    },
+    {
+      "id": "usp-81201-4-ciencias-contabeis",
+      "name": "Ciências Contábeis (FEACRP)",
+      "shortName": "Ciências Contábeis (USP · FEACRP)",
+      "totalPeriods": 8,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/usp-81201-4-ciencias-contabeis.json"
+    },
+    {
+      "id": "usp-11062-4-ciencias-dos-alimentos",
+      "name": "Ciências dos Alimentos (ESA)",
+      "shortName": "Ciências dos Alimentos (USP · ESA)",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/usp-11062-4-ciencias-dos-alimentos.json"
+    },
+    {
+      "id": "usp-11050-0-ciencias-economicas",
+      "name": "Ciências Econômicas (ESA)",
+      "shortName": "Ciências Econômicas (USP · ESA)",
+      "totalPeriods": 8,
+      "totalCredits": 181,
+      "curriculumFile": "curricula/usp-11050-0-ciencias-economicas.json"
+    },
+    {
+      "id": "usp-42011-0-ciencias-fundamentais-para-a-saude",
+      "name": "Ciências Fundamentais para a Saúde (ICB)",
+      "shortName": "Ciências Fundamentais para a Saúde (USP · ICB)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-42011-0-ciencias-fundamentais-para-a-saude.json"
+    },
+    {
+      "id": "usp-1020-0-ciencias-moleculares",
+      "name": "Ciências Moleculares (PRGCI)",
+      "shortName": "Ciências Moleculares (USP · PRGCI)",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/usp-1020-0-ciencias-moleculares.json"
+    },
+    {
+      "id": "usp-27021-0-curso-superior-do-audiovisual",
+      "name": "Curso Superior do Audiovisual (ECA)",
+      "shortName": "Curso Superior do Audiovisual (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/usp-27021-0-curso-superior-do-audiovisual.json"
+    },
+    {
+      "id": "usp-16100-4-design",
+      "name": "Design (FAUD)",
+      "shortName": "Design (USP · FAUD)",
+      "totalPeriods": 10,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/usp-16100-4-design.json"
+    },
+    {
+      "id": "usp-2014-102-direito",
+      "name": "Direito - matutino (FD)",
+      "shortName": "Direito - matutino (USP · FD)",
+      "totalPeriods": 10,
+      "totalCredits": 241,
+      "curriculumFile": "curricula/usp-2014-102-direito.json"
+    },
+    {
+      "id": "usp-2014-104-direito",
+      "name": "Direito - noturno (FD)",
+      "shortName": "Direito - noturno (USP · FD)",
+      "totalPeriods": 10,
+      "totalCredits": 241,
+      "curriculumFile": "curricula/usp-2014-104-direito.json"
+    },
+    {
+      "id": "usp-89003-0-direito",
+      "name": "Direito (FDRP)",
+      "shortName": "Direito (USP · FDRP)",
+      "totalPeriods": 10,
+      "totalCredits": 258,
+      "curriculumFile": "curricula/usp-89003-0-direito.json"
+    },
+    {
+      "id": "usp-39041-100-educacao-fisica-nucleo-geral",
+      "name": "Educação Física - Núcleo Geral (EEFE)",
+      "shortName": "Educação Física - Núcleo Geral (USP · EEFE)",
+      "totalPeriods": 8,
+      "totalCredits": 117,
+      "curriculumFile": "curricula/usp-39041-100-educacao-fisica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-98002-0-educacao-fisica",
+      "name": "Educação Física (EEFERP)",
+      "shortName": "Educação Física (USP · EEFERP)",
+      "totalPeriods": 8,
+      "totalCredits": 212,
+      "curriculumFile": "curricula/usp-98002-0-educacao-fisica.json"
+    },
+    {
+      "id": "usp-7012-0-enfermagem",
+      "name": "Enfermagem (EE)",
+      "shortName": "Enfermagem (USP · EE)",
+      "totalPeriods": 8,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/usp-7012-0-enfermagem.json"
+    },
+    {
+      "id": "usp-22013-0-enfermagem",
+      "name": "Enfermagem (EERP)",
+      "shortName": "Enfermagem (USP · EERP)",
+      "totalPeriods": 8,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/usp-22013-0-enfermagem.json"
+    },
+    {
+      "id": "usp-18070-0-engenharia-aeronautica",
+      "name": "Engenharia Aeronáutica (EESC)",
+      "shortName": "Engenharia Aeronáutica (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 265,
+      "curriculumFile": "curricula/usp-18070-0-engenharia-aeronautica.json"
+    },
+    {
+      "id": "usp-11010-204-engenharia-agronomica-licenciatura-em-ciencias-agrarias",
+      "name": "Engenharia Agronômica - Licenciatura em Ciências Agrárias (ESA)",
+      "shortName": "Engenharia Agronômica - Licenciatura em Ciências Agrárias (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 85,
+      "curriculumFile": "curricula/usp-11010-204-engenharia-agronomica-licenciatura-em-ciencias-agrarias.json"
+    },
+    {
+      "id": "usp-11010-0-engenharia-agronomica",
+      "name": "Engenharia Agronômica (ESA)",
+      "shortName": "Engenharia Agronômica (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/usp-11010-0-engenharia-agronomica.json"
+    },
+    {
+      "id": "usp-88251-0-engenharia-ambiental",
+      "name": "Engenharia Ambiental (EEL)",
+      "shortName": "Engenharia Ambiental (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 245,
+      "curriculumFile": "curricula/usp-88251-0-engenharia-ambiental.json"
+    },
+    {
+      "id": "usp-18030-0-engenharia-ambiental",
+      "name": "Engenharia Ambiental (EESC)",
+      "shortName": "Engenharia Ambiental (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/usp-18030-0-engenharia-ambiental.json"
+    },
+    {
+      "id": "usp-88152-0-engenharia-bioquimica",
+      "name": "Engenharia Bioquímica (EEL)",
+      "shortName": "Engenharia Bioquímica (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/usp-88152-0-engenharia-bioquimica.json"
+    },
+    {
+      "id": "usp-18023-100-engenharia-civil-dupla-formacao-eesc-iau",
+      "name": "Engenharia Civil - Dupla Formação EESC - IAU - integral (EESC) [18023-100]",
+      "shortName": "Engenharia Civil - Dupla Formação EESC - IAU - integral (USP · EESC)",
+      "totalPeriods": 4,
+      "totalCredits": 123,
+      "curriculumFile": "curricula/usp-18023-100-engenharia-civil-dupla-formacao-eesc-iau.json"
+    },
+    {
+      "id": "usp-18023-200-engenharia-civil-dupla-formacao-eesc-iau",
+      "name": "Engenharia Civil - Dupla Formação EESC - IAU - integral (EESC) [18023-200]",
+      "shortName": "Engenharia Civil - Dupla Formação EESC - IAU - integral (USP · EESC)",
+      "totalPeriods": 4,
+      "totalCredits": 123,
+      "curriculumFile": "curricula/usp-18023-200-engenharia-civil-dupla-formacao-eesc-iau.json"
+    },
+    {
+      "id": "usp-18023-0-engenharia-civil",
+      "name": "Engenharia Civil (EESC)",
+      "shortName": "Engenharia Civil (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 285,
+      "curriculumFile": "curricula/usp-18023-0-engenharia-civil.json"
+    },
+    {
+      "id": "usp-74100-0-engenharia-de-alimentos",
+      "name": "Engenharia de Alimentos - integral (FZEA)",
+      "shortName": "Engenharia de Alimentos - integral (USP · FZEA)",
+      "totalPeriods": 10,
+      "totalCredits": 231,
+      "curriculumFile": "curricula/usp-74100-0-engenharia-de-alimentos.json"
+    },
+    {
+      "id": "usp-74100-4-engenharia-de-alimentos",
+      "name": "Engenharia de Alimentos - noturno (FZEA)",
+      "shortName": "Engenharia de Alimentos - noturno (USP · FZEA)",
+      "totalPeriods": 10,
+      "totalCredits": 231,
+      "curriculumFile": "curricula/usp-74100-4-engenharia-de-alimentos.json"
+    },
+    {
+      "id": "usp-74300-0-engenharia-de-biossistemas",
+      "name": "Engenharia de Biossistemas (FZEA)",
+      "shortName": "Engenharia de Biossistemas (USP · FZEA)",
+      "totalPeriods": 10,
+      "totalCredits": 249,
+      "curriculumFile": "curricula/usp-74300-0-engenharia-de-biossistemas.json"
+    },
+    {
+      "id": "usp-97001-0-engenharia-de-computacao",
+      "name": "Engenharia de Computação (EESCICMC)",
+      "shortName": "Engenharia de Computação (USP · EESCICMC)",
+      "totalPeriods": 10,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/usp-97001-0-engenharia-de-computacao.json"
+    },
+    {
+      "id": "usp-88202-0-engenharia-de-materiais",
+      "name": "Engenharia de Materiais (EEL)",
+      "shortName": "Engenharia de Materiais (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/usp-88202-0-engenharia-de-materiais.json"
+    },
+    {
+      "id": "usp-18350-0-engenharia-de-materiais-e-manufatura",
+      "name": "Engenharia de Materiais e Manufatura (EESC)",
+      "shortName": "Engenharia de Materiais e Manufatura (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 258,
+      "curriculumFile": "curricula/usp-18350-0-engenharia-de-materiais-e-manufatura.json"
+    },
+    {
+      "id": "usp-88352-4-engenharia-de-producao",
+      "name": "Engenharia de Produção (EEL)",
+      "shortName": "Engenharia de Produção (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 221,
+      "curriculumFile": "curricula/usp-88352-4-engenharia-de-producao.json"
+    },
+    {
+      "id": "usp-18084-0-engenharia-de-producao",
+      "name": "Engenharia de Produção (EESC)",
+      "shortName": "Engenharia de Produção (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 248,
+      "curriculumFile": "curricula/usp-18084-0-engenharia-de-producao.json"
+    },
+    {
+      "id": "usp-18045-0-engenharia-eletrica-enfase-em-eletronica",
+      "name": "Engenharia Elétrica - Ênfase em Eletrônica (EESC)",
+      "shortName": "Engenharia Elétrica - Ênfase em Eletrônica (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 227,
+      "curriculumFile": "curricula/usp-18045-0-engenharia-eletrica-enfase-em-eletronica.json"
+    },
+    {
+      "id": "usp-18050-0-engenharia-eletrica-enfase-em-sistemas-de-energia-e-automacao",
+      "name": "Engenharia Elétrica - Ênfase em Sistemas de Energia e Automação (EESC)",
+      "shortName": "Engenharia Elétrica - Ênfase em Sistemas de Energia e Automação (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 241,
+      "curriculumFile": "curricula/usp-18050-0-engenharia-eletrica-enfase-em-sistemas-de-energia-e-automacao.json"
+    },
+    {
+      "id": "usp-88301-0-engenharia-fisica",
+      "name": "Engenharia Física (EEL)",
+      "shortName": "Engenharia Física (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/usp-88301-0-engenharia-fisica.json"
+    },
+    {
+      "id": "usp-11020-204-engenharia-florestal-licenciatura-em-ciencias-agrarias",
+      "name": "Engenharia Florestal - Licenciatura em Ciências Agrárias (ESA)",
+      "shortName": "Engenharia Florestal - Licenciatura em Ciências Agrárias (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 85,
+      "curriculumFile": "curricula/usp-11020-204-engenharia-florestal-licenciatura-em-ciencias-agrarias.json"
+    },
+    {
+      "id": "usp-11020-0-engenharia-florestal",
+      "name": "Engenharia Florestal (ESA)",
+      "shortName": "Engenharia Florestal (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/usp-11020-0-engenharia-florestal.json"
+    },
+    {
+      "id": "usp-18063-0-engenharia-mecanica",
+      "name": "Engenharia Mecânica (EESC)",
+      "shortName": "Engenharia Mecânica (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 229,
+      "curriculumFile": "curricula/usp-18063-0-engenharia-mecanica.json"
+    },
+    {
+      "id": "usp-18250-0-engenharia-mecatronica",
+      "name": "Engenharia Mecatrônica (EESC)",
+      "shortName": "Engenharia Mecatrônica (USP · EESC)",
+      "totalPeriods": 10,
+      "totalCredits": 236,
+      "curriculumFile": "curricula/usp-18250-0-engenharia-mecatronica.json"
+    },
+    {
+      "id": "usp-88052-0-engenharia-quimica",
+      "name": "Engenharia Química - integral (EEL)",
+      "shortName": "Engenharia Química - integral (USP · EEL)",
+      "totalPeriods": 10,
+      "totalCredits": 227,
+      "curriculumFile": "curricula/usp-88052-0-engenharia-quimica.json"
+    },
+    {
+      "id": "usp-88052-4-engenharia-quimica",
+      "name": "Engenharia Química - noturno (EEL)",
+      "shortName": "Engenharia Química - noturno (USP · EEL)",
+      "totalPeriods": 12,
+      "totalCredits": 227,
+      "curriculumFile": "curricula/usp-88052-4-engenharia-quimica.json"
+    },
+    {
+      "id": "usp-45062-0-estatistica-bacharelado",
+      "name": "Estatística - Bacharelado (IMECC)",
+      "shortName": "Estatística - Bacharelado (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/usp-45062-0-estatistica-bacharelado.json"
+    },
+    {
+      "id": "usp-9013-100-farmacia",
+      "name": "Farmácia - integral (FCF)",
+      "shortName": "Farmácia - integral (USP · FCF)",
+      "totalPeriods": 10,
+      "totalCredits": 245,
+      "curriculumFile": "curricula/usp-9013-100-farmacia.json"
+    },
+    {
+      "id": "usp-9013-104-farmacia",
+      "name": "Farmácia - noturno (FCF)",
+      "shortName": "Farmácia - noturno (USP · FCF)",
+      "totalPeriods": 10,
+      "totalCredits": 245,
+      "curriculumFile": "curricula/usp-9013-104-farmacia.json"
+    },
+    {
+      "id": "usp-60015-0-farmacia",
+      "name": "Farmácia (FCFRP)",
+      "shortName": "Farmácia (USP · FCFRP)",
+      "totalPeriods": 10,
+      "totalCredits": 248,
+      "curriculumFile": "curricula/usp-60015-0-farmacia.json"
+    },
+    {
+      "id": "usp-43021-100-fisica-bacharelado",
+      "name": "Física - Bacharelado - integral (IF)",
+      "shortName": "Física - Bacharelado - integral (USP · IF)",
+      "totalPeriods": 8,
+      "totalCredits": 144,
+      "curriculumFile": "curricula/usp-43021-100-fisica-bacharelado.json"
+    },
+    {
+      "id": "usp-43021-104-fisica-bacharelado",
+      "name": "Física - Bacharelado - noturno (IF)",
+      "shortName": "Física - Bacharelado - noturno (USP · IF)",
+      "totalPeriods": 10,
+      "totalCredits": 144,
+      "curriculumFile": "curricula/usp-43021-104-fisica-bacharelado.json"
+    },
+    {
+      "id": "usp-76014-300-fisica-habilitacao-optica-e-fotonica",
+      "name": "Física - Habilitação: Óptica e Fotônica (IFSC)",
+      "shortName": "Física - Habilitação: Óptica e Fotônica (USP · IFSC)",
+      "totalPeriods": 8,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/usp-76014-300-fisica-habilitacao-optica-e-fotonica.json"
+    },
+    {
+      "id": "usp-76014-200-fisica-habilitacao-teorico-experimental",
+      "name": "Física - Habilitação: Teórico-Experimental (IFSC)",
+      "shortName": "Física - Habilitação: Teórico-Experimental (USP · IFSC)",
+      "totalPeriods": 8,
+      "totalCredits": 154,
+      "curriculumFile": "curricula/usp-76014-200-fisica-habilitacao-teorico-experimental.json"
+    },
+    {
+      "id": "usp-43031-0-fisica-licenciatura",
+      "name": "Física - Licenciatura - integral (IF)",
+      "shortName": "Física - Licenciatura - integral (USP · IF)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-43031-0-fisica-licenciatura.json"
+    },
+    {
+      "id": "usp-43031-4-fisica-licenciatura",
+      "name": "Física - Licenciatura - noturno (IF)",
+      "shortName": "Física - Licenciatura - noturno (USP · IF)",
+      "totalPeriods": 10,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-43031-4-fisica-licenciatura.json"
+    },
+    {
+      "id": "usp-76014-100-fisica-nucleo-geral",
+      "name": "Física - Núcleo Geral (IFSC)",
+      "shortName": "Física - Núcleo Geral (USP · IFSC)",
+      "totalPeriods": 8,
+      "totalCredits": 110,
+      "curriculumFile": "curricula/usp-76014-100-fisica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-5052-0-fisioterapia",
+      "name": "Fisioterapia (FM)",
+      "shortName": "Fisioterapia (USP · FM)",
+      "totalPeriods": 10,
+      "totalCredits": 283,
+      "curriculumFile": "curricula/usp-5052-0-fisioterapia.json"
+    },
+    {
+      "id": "usp-17101-0-fisioterapia",
+      "name": "Fisioterapia (FMRP)",
+      "shortName": "Fisioterapia (USP · FMRP)",
+      "totalPeriods": 10,
+      "totalCredits": 234,
+      "curriculumFile": "curricula/usp-17101-0-fisioterapia.json"
+    },
+    {
+      "id": "usp-5065-0-fonoaudiologia",
+      "name": "Fonoaudiologia (FM)",
+      "shortName": "Fonoaudiologia (USP · FM)",
+      "totalPeriods": 10,
+      "totalCredits": 217,
+      "curriculumFile": "curricula/usp-5065-0-fonoaudiologia.json"
+    },
+    {
+      "id": "usp-17300-0-fonoaudiologia",
+      "name": "Fonoaudiologia (FMRP)",
+      "shortName": "Fonoaudiologia (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 222,
+      "curriculumFile": "curricula/usp-17300-0-fonoaudiologia.json"
+    },
+    {
+      "id": "usp-25022-0-fonoaudiologia",
+      "name": "Fonoaudiologia (FOB)",
+      "shortName": "Fonoaudiologia (USP · FOB)",
+      "totalPeriods": 8,
+      "totalCredits": 171,
+      "curriculumFile": "curricula/usp-25022-0-fonoaudiologia.json"
+    },
+    {
+      "id": "usp-44011-100-geologia",
+      "name": "Geologia (IG)",
+      "shortName": "Geologia (USP · IG)",
+      "totalPeriods": 10,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/usp-44011-100-geologia.json"
+    },
+    {
+      "id": "usp-86300-103-gerontologia-ciclo-basico",
+      "name": "Gerontologia - Ciclo Básico (EACH)",
+      "shortName": "Gerontologia - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 43,
+      "curriculumFile": "curricula/usp-86300-103-gerontologia-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86300-203-gerontologia",
+      "name": "Gerontologia (EACH)",
+      "shortName": "Gerontologia (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/usp-86300-203-gerontologia.json"
+    },
+    {
+      "id": "usp-11080-4-gestao-ambiental",
+      "name": "Gestão Ambiental (ESA)",
+      "shortName": "Gestão Ambiental (USP · ESA)",
+      "totalPeriods": 8,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/usp-11080-4-gestao-ambiental.json"
+    },
+    {
+      "id": "usp-86350-102-gestao-de-politicas-publicas-ciclo-basico",
+      "name": "Gestão de Políticas Públicas - Ciclo Básico - matutino (EACH)",
+      "shortName": "Gestão de Políticas Públicas - Ciclo Básico - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 42,
+      "curriculumFile": "curricula/usp-86350-102-gestao-de-politicas-publicas-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86350-104-gestao-de-politicas-publicas-ciclo-basico",
+      "name": "Gestão de Políticas Públicas - Ciclo Básico - noturno (EACH)",
+      "shortName": "Gestão de Políticas Públicas - Ciclo Básico - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 42,
+      "curriculumFile": "curricula/usp-86350-104-gestao-de-politicas-publicas-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86350-202-gestao-de-politicas-publicas",
+      "name": "Gestão de Políticas Públicas - matutino (EACH)",
+      "shortName": "Gestão de Políticas Públicas - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-86350-202-gestao-de-politicas-publicas.json"
+    },
+    {
+      "id": "usp-86350-204-gestao-de-politicas-publicas",
+      "name": "Gestão de Políticas Públicas - noturno (EACH)",
+      "shortName": "Gestão de Políticas Públicas - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-86350-204-gestao-de-politicas-publicas.json"
+    },
+    {
+      "id": "usp-17060-0-informatica-biomedica",
+      "name": "Informática Biomédica - integral (FMRP) [17060-0]",
+      "shortName": "Informática Biomédica - integral (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/usp-17060-0-informatica-biomedica.json"
+    },
+    {
+      "id": "usp-17061-0-informatica-biomedica",
+      "name": "Informática Biomédica - integral (FMRP) [17061-0]",
+      "shortName": "Informática Biomédica - integral (USP · FMRP)",
+      "totalPeriods": 8,
+      "totalCredits": 141,
+      "curriculumFile": "curricula/usp-17061-0-informatica-biomedica.json"
+    },
+    {
+      "id": "usp-8051-502-letras-bacharelado-habilitacao-alemao",
+      "name": "Letras - Bacharelado - Habilitação: Alemão - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Alemão - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-502-letras-bacharelado-habilitacao-alemao.json"
+    },
+    {
+      "id": "usp-8051-504-letras-bacharelado-habilitacao-alemao",
+      "name": "Letras - Bacharelado - Habilitação: Alemão - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Alemão - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-504-letras-bacharelado-habilitacao-alemao.json"
+    },
+    {
+      "id": "usp-8051-1102-letras-bacharelado-habilitacao-arabe",
+      "name": "Letras - Bacharelado - Habilitação: Árabe (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Árabe (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1102-letras-bacharelado-habilitacao-arabe.json"
+    },
+    {
+      "id": "usp-8051-1202-letras-bacharelado-habilitacao-armenio",
+      "name": "Letras - Bacharelado - Habilitação: Armênio (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Armênio (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1202-letras-bacharelado-habilitacao-armenio.json"
+    },
+    {
+      "id": "usp-8051-1302-letras-bacharelado-habilitacao-chines",
+      "name": "Letras - Bacharelado - Habilitação: Chinês (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Chinês (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1302-letras-bacharelado-habilitacao-chines.json"
+    },
+    {
+      "id": "usp-8051-1702-letras-bacharelado-habilitacao-coreano",
+      "name": "Letras - Bacharelado - Habilitação: Coreano (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Coreano (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1702-letras-bacharelado-habilitacao-coreano.json"
+    },
+    {
+      "id": "usp-8051-602-letras-bacharelado-habilitacao-espanhol",
+      "name": "Letras - Bacharelado - Habilitação: Espanhol - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Espanhol - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-602-letras-bacharelado-habilitacao-espanhol.json"
+    },
+    {
+      "id": "usp-8051-604-letras-bacharelado-habilitacao-espanhol",
+      "name": "Letras - Bacharelado - Habilitação: Espanhol - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Espanhol - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-604-letras-bacharelado-habilitacao-espanhol.json"
+    },
+    {
+      "id": "usp-8051-702-letras-bacharelado-habilitacao-frances",
+      "name": "Letras - Bacharelado - Habilitação: Francês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Francês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-702-letras-bacharelado-habilitacao-frances.json"
+    },
+    {
+      "id": "usp-8051-704-letras-bacharelado-habilitacao-frances",
+      "name": "Letras - Bacharelado - Habilitação: Francês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Francês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-704-letras-bacharelado-habilitacao-frances.json"
+    },
+    {
+      "id": "usp-8051-402-letras-bacharelado-habilitacao-grego",
+      "name": "Letras - Bacharelado - Habilitação: Grego - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Grego - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-402-letras-bacharelado-habilitacao-grego.json"
+    },
+    {
+      "id": "usp-8051-404-letras-bacharelado-habilitacao-grego",
+      "name": "Letras - Bacharelado - Habilitação: Grego - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Grego - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-404-letras-bacharelado-habilitacao-grego.json"
+    },
+    {
+      "id": "usp-8051-1404-letras-bacharelado-habilitacao-hebraico",
+      "name": "Letras - Bacharelado - Habilitação: Hebraico (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Hebraico (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/usp-8051-1404-letras-bacharelado-habilitacao-hebraico.json"
+    },
+    {
+      "id": "usp-8051-802-letras-bacharelado-habilitacao-ingles",
+      "name": "Letras - Bacharelado - Habilitação: Inglês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Inglês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-802-letras-bacharelado-habilitacao-ingles.json"
+    },
+    {
+      "id": "usp-8051-804-letras-bacharelado-habilitacao-ingles",
+      "name": "Letras - Bacharelado - Habilitação: Inglês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Inglês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-804-letras-bacharelado-habilitacao-ingles.json"
+    },
+    {
+      "id": "usp-8051-902-letras-bacharelado-habilitacao-italiano",
+      "name": "Letras - Bacharelado - Habilitação: Italiano - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Italiano - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-902-letras-bacharelado-habilitacao-italiano.json"
+    },
+    {
+      "id": "usp-8051-904-letras-bacharelado-habilitacao-italiano",
+      "name": "Letras - Bacharelado - Habilitação: Italiano - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Italiano - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-904-letras-bacharelado-habilitacao-italiano.json"
+    },
+    {
+      "id": "usp-8051-1502-letras-bacharelado-habilitacao-japones",
+      "name": "Letras - Bacharelado - Habilitação: Japonês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Japonês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1502-letras-bacharelado-habilitacao-japones.json"
+    },
+    {
+      "id": "usp-8051-1504-letras-bacharelado-habilitacao-japones",
+      "name": "Letras - Bacharelado - Habilitação: Japonês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Japonês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1504-letras-bacharelado-habilitacao-japones.json"
+    },
+    {
+      "id": "usp-8051-302-letras-bacharelado-habilitacao-latim",
+      "name": "Letras - Bacharelado - Habilitação: Latim - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Latim - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-302-letras-bacharelado-habilitacao-latim.json"
+    },
+    {
+      "id": "usp-8051-304-letras-bacharelado-habilitacao-latim",
+      "name": "Letras - Bacharelado - Habilitação: Latim - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Latim - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-304-letras-bacharelado-habilitacao-latim.json"
+    },
+    {
+      "id": "usp-8051-1602-letras-bacharelado-habilitacao-linguistica",
+      "name": "Letras - Bacharelado - Habilitação: Linguística - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Linguística - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/usp-8051-1602-letras-bacharelado-habilitacao-linguistica.json"
+    },
+    {
+      "id": "usp-8051-1604-letras-bacharelado-habilitacao-linguistica",
+      "name": "Letras - Bacharelado - Habilitação: Linguística - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Linguística - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/usp-8051-1604-letras-bacharelado-habilitacao-linguistica.json"
+    },
+    {
+      "id": "usp-8051-202-letras-bacharelado-habilitacao-portugues",
+      "name": "Letras - Bacharelado - Habilitação: Português - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-8051-202-letras-bacharelado-habilitacao-portugues.json"
+    },
+    {
+      "id": "usp-8051-204-letras-bacharelado-habilitacao-portugues",
+      "name": "Letras - Bacharelado - Habilitação: Português - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/usp-8051-204-letras-bacharelado-habilitacao-portugues.json"
+    },
+    {
+      "id": "usp-8051-2502-letras-bacharelado-habilitacao-portugues-e-alemao",
+      "name": "Letras - Bacharelado - Habilitação: Português e Alemão - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Alemão - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2502-letras-bacharelado-habilitacao-portugues-e-alemao.json"
+    },
+    {
+      "id": "usp-8051-2504-letras-bacharelado-habilitacao-portugues-e-alemao",
+      "name": "Letras - Bacharelado - Habilitação: Português e Alemão - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Alemão - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2504-letras-bacharelado-habilitacao-portugues-e-alemao.json"
+    },
+    {
+      "id": "usp-8051-3102-letras-bacharelado-habilitacao-portugues-e-arabe",
+      "name": "Letras - Bacharelado - Habilitação: Português e Árabe (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Árabe (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 173,
+      "curriculumFile": "curricula/usp-8051-3102-letras-bacharelado-habilitacao-portugues-e-arabe.json"
+    },
+    {
+      "id": "usp-8051-3202-letras-bacharelado-habilitacao-portugues-e-armenio",
+      "name": "Letras - Bacharelado - Habilitação: Português e Armênio (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Armênio (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-8051-3202-letras-bacharelado-habilitacao-portugues-e-armenio.json"
+    },
+    {
+      "id": "usp-8051-3302-letras-bacharelado-habilitacao-portugues-e-chines",
+      "name": "Letras - Bacharelado - Habilitação: Português e Chinês (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Chinês (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-8051-3302-letras-bacharelado-habilitacao-portugues-e-chines.json"
+    },
+    {
+      "id": "usp-8051-3702-letras-bacharelado-habilitacao-portugues-e-coreano",
+      "name": "Letras - Bacharelado - Habilitação: Português e Coreano (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Coreano (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-8051-3702-letras-bacharelado-habilitacao-portugues-e-coreano.json"
+    },
+    {
+      "id": "usp-8051-2602-letras-bacharelado-habilitacao-portugues-e-espanhol",
+      "name": "Letras - Bacharelado - Habilitação: Português e Espanhol - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Espanhol - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2602-letras-bacharelado-habilitacao-portugues-e-espanhol.json"
+    },
+    {
+      "id": "usp-8051-2604-letras-bacharelado-habilitacao-portugues-e-espanhol",
+      "name": "Letras - Bacharelado - Habilitação: Português e Espanhol - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Espanhol - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2604-letras-bacharelado-habilitacao-portugues-e-espanhol.json"
+    },
+    {
+      "id": "usp-8051-2702-letras-bacharelado-habilitacao-portugues-e-frances",
+      "name": "Letras - Bacharelado - Habilitação: Português e Francês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Francês - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2702-letras-bacharelado-habilitacao-portugues-e-frances.json"
+    },
+    {
+      "id": "usp-8051-2704-letras-bacharelado-habilitacao-portugues-e-frances",
+      "name": "Letras - Bacharelado - Habilitação: Português e Francês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Francês - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2704-letras-bacharelado-habilitacao-portugues-e-frances.json"
+    },
+    {
+      "id": "usp-8051-2402-letras-bacharelado-habilitacao-portugues-e-grego",
+      "name": "Letras - Bacharelado - Habilitação: Português e Grego - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Grego - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2402-letras-bacharelado-habilitacao-portugues-e-grego.json"
+    },
+    {
+      "id": "usp-8051-2404-letras-bacharelado-habilitacao-portugues-e-grego",
+      "name": "Letras - Bacharelado - Habilitação: Português e Grego - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Grego - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2404-letras-bacharelado-habilitacao-portugues-e-grego.json"
+    },
+    {
+      "id": "usp-8051-3404-letras-bacharelado-habilitacao-portugues-e-hebraico",
+      "name": "Letras - Bacharelado - Habilitação: Português e Hebraico (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Hebraico (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/usp-8051-3404-letras-bacharelado-habilitacao-portugues-e-hebraico.json"
+    },
+    {
+      "id": "usp-8051-2802-letras-bacharelado-habilitacao-portugues-e-ingles",
+      "name": "Letras - Bacharelado - Habilitação: Português e Inglês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Inglês - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2802-letras-bacharelado-habilitacao-portugues-e-ingles.json"
+    },
+    {
+      "id": "usp-8051-2804-letras-bacharelado-habilitacao-portugues-e-ingles",
+      "name": "Letras - Bacharelado - Habilitação: Português e Inglês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Inglês - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/usp-8051-2804-letras-bacharelado-habilitacao-portugues-e-ingles.json"
+    },
+    {
+      "id": "usp-8051-2902-letras-bacharelado-habilitacao-portugues-e-italiano",
+      "name": "Letras - Bacharelado - Habilitação: Português e Italiano - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Italiano - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2902-letras-bacharelado-habilitacao-portugues-e-italiano.json"
+    },
+    {
+      "id": "usp-8051-2904-letras-bacharelado-habilitacao-portugues-e-italiano",
+      "name": "Letras - Bacharelado - Habilitação: Português e Italiano - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Italiano - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2904-letras-bacharelado-habilitacao-portugues-e-italiano.json"
+    },
+    {
+      "id": "usp-8051-3502-letras-bacharelado-habilitacao-portugues-e-japones",
+      "name": "Letras - Bacharelado - Habilitação: Português e Japonês - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Japonês - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-8051-3502-letras-bacharelado-habilitacao-portugues-e-japones.json"
+    },
+    {
+      "id": "usp-8051-3504-letras-bacharelado-habilitacao-portugues-e-japones",
+      "name": "Letras - Bacharelado - Habilitação: Português e Japonês - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Japonês - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/usp-8051-3504-letras-bacharelado-habilitacao-portugues-e-japones.json"
+    },
+    {
+      "id": "usp-8051-2302-letras-bacharelado-habilitacao-portugues-e-latim",
+      "name": "Letras - Bacharelado - Habilitação: Português e Latim - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Latim - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2302-letras-bacharelado-habilitacao-portugues-e-latim.json"
+    },
+    {
+      "id": "usp-8051-2304-letras-bacharelado-habilitacao-portugues-e-latim",
+      "name": "Letras - Bacharelado - Habilitação: Português e Latim - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Latim - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 167,
+      "curriculumFile": "curricula/usp-8051-2304-letras-bacharelado-habilitacao-portugues-e-latim.json"
+    },
+    {
+      "id": "usp-8051-3602-letras-bacharelado-habilitacao-portugues-e-linguistica",
+      "name": "Letras - Bacharelado - Habilitação: Português e Linguística - matutino (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Linguística - matutino (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 149,
+      "curriculumFile": "curricula/usp-8051-3602-letras-bacharelado-habilitacao-portugues-e-linguistica.json"
+    },
+    {
+      "id": "usp-8051-3604-letras-bacharelado-habilitacao-portugues-e-linguistica",
+      "name": "Letras - Bacharelado - Habilitação: Português e Linguística - noturno (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Linguística - noturno (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 149,
+      "curriculumFile": "curricula/usp-8051-3604-letras-bacharelado-habilitacao-portugues-e-linguistica.json"
+    },
+    {
+      "id": "usp-8051-3002-letras-bacharelado-habilitacao-portugues-e-russo",
+      "name": "Letras - Bacharelado - Habilitação: Português e Russo (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Português e Russo (USP · FFLCH)",
+      "totalPeriods": 10,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/usp-8051-3002-letras-bacharelado-habilitacao-portugues-e-russo.json"
+    },
+    {
+      "id": "usp-8051-1002-letras-bacharelado-habilitacao-russo",
+      "name": "Letras - Bacharelado - Habilitação: Russo (FFLCH)",
+      "shortName": "Letras - Bacharelado - Habilitação: Russo (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/usp-8051-1002-letras-bacharelado-habilitacao-russo.json"
+    },
+    {
+      "id": "usp-8051-102-letras-ciclo-basico",
+      "name": "Letras - Ciclo Básico - matutino (FFLCH)",
+      "shortName": "Letras - Ciclo Básico - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 32,
+      "curriculumFile": "curricula/usp-8051-102-letras-ciclo-basico.json"
+    },
+    {
+      "id": "usp-8051-104-letras-ciclo-basico",
+      "name": "Letras - Ciclo Básico - noturno (FFLCH)",
+      "shortName": "Letras - Ciclo Básico - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 32,
+      "curriculumFile": "curricula/usp-8051-104-letras-ciclo-basico.json"
+    },
+    {
+      "id": "usp-8051-6502-letras-licenciatura-habilitacao-alemao",
+      "name": "Letras - Licenciatura - Habilitação: Alemão - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Alemão - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6502-letras-licenciatura-habilitacao-alemao.json"
+    },
+    {
+      "id": "usp-8051-6504-letras-licenciatura-habilitacao-alemao",
+      "name": "Letras - Licenciatura - Habilitação: Alemão - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Alemão - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6504-letras-licenciatura-habilitacao-alemao.json"
+    },
+    {
+      "id": "usp-8051-7102-letras-licenciatura-habilitacao-arabe",
+      "name": "Letras - Licenciatura - Habilitação: Árabe (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Árabe (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7102-letras-licenciatura-habilitacao-arabe.json"
+    },
+    {
+      "id": "usp-8051-7202-letras-licenciatura-habilitacao-armenio",
+      "name": "Letras - Licenciatura - Habilitação: Armênio (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Armênio (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7202-letras-licenciatura-habilitacao-armenio.json"
+    },
+    {
+      "id": "usp-8051-7302-letras-licenciatura-habilitacao-chines",
+      "name": "Letras - Licenciatura - Habilitação: Chinês (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Chinês (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7302-letras-licenciatura-habilitacao-chines.json"
+    },
+    {
+      "id": "usp-8051-7702-letras-licenciatura-habilitacao-coreano",
+      "name": "Letras - Licenciatura - Habilitação: Coreano (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Coreano (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 44,
+      "curriculumFile": "curricula/usp-8051-7702-letras-licenciatura-habilitacao-coreano.json"
+    },
+    {
+      "id": "usp-8051-6602-letras-licenciatura-habilitacao-espanhol",
+      "name": "Letras - Licenciatura - Habilitação: Espanhol - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Espanhol - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6602-letras-licenciatura-habilitacao-espanhol.json"
+    },
+    {
+      "id": "usp-8051-6604-letras-licenciatura-habilitacao-espanhol",
+      "name": "Letras - Licenciatura - Habilitação: Espanhol - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Espanhol - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6604-letras-licenciatura-habilitacao-espanhol.json"
+    },
+    {
+      "id": "usp-8051-6702-letras-licenciatura-habilitacao-frances",
+      "name": "Letras - Licenciatura - Habilitação: Francês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Francês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6702-letras-licenciatura-habilitacao-frances.json"
+    },
+    {
+      "id": "usp-8051-6704-letras-licenciatura-habilitacao-frances",
+      "name": "Letras - Licenciatura - Habilitação: Francês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Francês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6704-letras-licenciatura-habilitacao-frances.json"
+    },
+    {
+      "id": "usp-8051-6402-letras-licenciatura-habilitacao-grego",
+      "name": "Letras - Licenciatura - Habilitação: Grego - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Grego - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6402-letras-licenciatura-habilitacao-grego.json"
+    },
+    {
+      "id": "usp-8051-6404-letras-licenciatura-habilitacao-grego",
+      "name": "Letras - Licenciatura - Habilitação: Grego - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Grego - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6404-letras-licenciatura-habilitacao-grego.json"
+    },
+    {
+      "id": "usp-8051-7404-letras-licenciatura-habilitacao-hebraico",
+      "name": "Letras - Licenciatura - Habilitação: Hebraico (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Hebraico (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7404-letras-licenciatura-habilitacao-hebraico.json"
+    },
+    {
+      "id": "usp-8051-6802-letras-licenciatura-habilitacao-ingles",
+      "name": "Letras - Licenciatura - Habilitação: Inglês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Inglês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6802-letras-licenciatura-habilitacao-ingles.json"
+    },
+    {
+      "id": "usp-8051-6804-letras-licenciatura-habilitacao-ingles",
+      "name": "Letras - Licenciatura - Habilitação: Inglês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Inglês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6804-letras-licenciatura-habilitacao-ingles.json"
+    },
+    {
+      "id": "usp-8051-6902-letras-licenciatura-habilitacao-italiano",
+      "name": "Letras - Licenciatura - Habilitação: Italiano - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Italiano - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6902-letras-licenciatura-habilitacao-italiano.json"
+    },
+    {
+      "id": "usp-8051-6904-letras-licenciatura-habilitacao-italiano",
+      "name": "Letras - Licenciatura - Habilitação: Italiano - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Italiano - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8051-6904-letras-licenciatura-habilitacao-italiano.json"
+    },
+    {
+      "id": "usp-8051-7502-letras-licenciatura-habilitacao-japones",
+      "name": "Letras - Licenciatura - Habilitação: Japonês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Japonês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7502-letras-licenciatura-habilitacao-japones.json"
+    },
+    {
+      "id": "usp-8051-7504-letras-licenciatura-habilitacao-japones",
+      "name": "Letras - Licenciatura - Habilitação: Japonês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Japonês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7504-letras-licenciatura-habilitacao-japones.json"
+    },
+    {
+      "id": "usp-8051-6302-letras-licenciatura-habilitacao-latim",
+      "name": "Letras - Licenciatura - Habilitação: Latim - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Latim - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6302-letras-licenciatura-habilitacao-latim.json"
+    },
+    {
+      "id": "usp-8051-6304-letras-licenciatura-habilitacao-latim",
+      "name": "Letras - Licenciatura - Habilitação: Latim - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Latim - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6304-letras-licenciatura-habilitacao-latim.json"
+    },
+    {
+      "id": "usp-8051-7602-letras-licenciatura-habilitacao-linguistica",
+      "name": "Letras - Licenciatura - Habilitação: Linguística - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Linguística - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7602-letras-licenciatura-habilitacao-linguistica.json"
+    },
+    {
+      "id": "usp-8051-7604-letras-licenciatura-habilitacao-linguistica",
+      "name": "Letras - Licenciatura - Habilitação: Linguística - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Linguística - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7604-letras-licenciatura-habilitacao-linguistica.json"
+    },
+    {
+      "id": "usp-8051-6202-letras-licenciatura-habilitacao-portugues",
+      "name": "Letras - Licenciatura - Habilitação: Português - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6202-letras-licenciatura-habilitacao-portugues.json"
+    },
+    {
+      "id": "usp-8051-6204-letras-licenciatura-habilitacao-portugues",
+      "name": "Letras - Licenciatura - Habilitação: Português - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-6204-letras-licenciatura-habilitacao-portugues.json"
+    },
+    {
+      "id": "usp-8051-8502-letras-licenciatura-habilitacao-portugues-e-alemao",
+      "name": "Letras - Licenciatura - Habilitação: Português e Alemão - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Alemão - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8502-letras-licenciatura-habilitacao-portugues-e-alemao.json"
+    },
+    {
+      "id": "usp-8051-8504-letras-licenciatura-habilitacao-portugues-e-alemao",
+      "name": "Letras - Licenciatura - Habilitação: Português e Alemão - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Alemão - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8504-letras-licenciatura-habilitacao-portugues-e-alemao.json"
+    },
+    {
+      "id": "usp-8051-9102-letras-licenciatura-habilitacao-portugues-e-arabe",
+      "name": "Letras - Licenciatura - Habilitação: Português e Árabe (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Árabe (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9102-letras-licenciatura-habilitacao-portugues-e-arabe.json"
+    },
+    {
+      "id": "usp-8051-9202-letras-licenciatura-habilitacao-portugues-e-armenio",
+      "name": "Letras - Licenciatura - Habilitação: Português e Armênio (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Armênio (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9202-letras-licenciatura-habilitacao-portugues-e-armenio.json"
+    },
+    {
+      "id": "usp-8051-9302-letras-licenciatura-habilitacao-portugues-e-chines",
+      "name": "Letras - Licenciatura - Habilitação: Português e Chinês (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Chinês (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9302-letras-licenciatura-habilitacao-portugues-e-chines.json"
+    },
+    {
+      "id": "usp-8051-9702-letras-licenciatura-habilitacao-portugues-e-coreano",
+      "name": "Letras - Licenciatura - Habilitação: Português e Coreano (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Coreano (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 57,
+      "curriculumFile": "curricula/usp-8051-9702-letras-licenciatura-habilitacao-portugues-e-coreano.json"
+    },
+    {
+      "id": "usp-8051-8602-letras-licenciatura-habilitacao-portugues-e-espanhol",
+      "name": "Letras - Licenciatura - Habilitação: Português e Espanhol - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Espanhol - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8602-letras-licenciatura-habilitacao-portugues-e-espanhol.json"
+    },
+    {
+      "id": "usp-8051-8604-letras-licenciatura-habilitacao-portugues-e-espanhol",
+      "name": "Letras - Licenciatura - Habilitação: Português e Espanhol - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Espanhol - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8604-letras-licenciatura-habilitacao-portugues-e-espanhol.json"
+    },
+    {
+      "id": "usp-8051-8402-letras-licenciatura-habilitacao-portugues-e-grego",
+      "name": "Letras - Licenciatura - Habilitação: Português e Grego - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Grego - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-8402-letras-licenciatura-habilitacao-portugues-e-grego.json"
+    },
+    {
+      "id": "usp-8051-8404-letras-licenciatura-habilitacao-portugues-e-grego",
+      "name": "Letras - Licenciatura - Habilitação: Português e Grego - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Grego - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-8404-letras-licenciatura-habilitacao-portugues-e-grego.json"
+    },
+    {
+      "id": "usp-8051-9404-letras-licenciatura-habilitacao-portugues-e-hebraico",
+      "name": "Letras - Licenciatura - Habilitação: Português e Hebraico (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Hebraico (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9404-letras-licenciatura-habilitacao-portugues-e-hebraico.json"
+    },
+    {
+      "id": "usp-8051-8802-letras-licenciatura-habilitacao-portugues-e-ingles",
+      "name": "Letras - Licenciatura - Habilitação: Português e Inglês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Inglês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8802-letras-licenciatura-habilitacao-portugues-e-ingles.json"
+    },
+    {
+      "id": "usp-8051-8804-letras-licenciatura-habilitacao-portugues-e-ingles",
+      "name": "Letras - Licenciatura - Habilitação: Português e Inglês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Inglês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8804-letras-licenciatura-habilitacao-portugues-e-ingles.json"
+    },
+    {
+      "id": "usp-8051-8902-letras-licenciatura-habilitacao-portugues-e-italiano",
+      "name": "Letras - Licenciatura - Habilitação: Português e Italiano - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Italiano - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8902-letras-licenciatura-habilitacao-portugues-e-italiano.json"
+    },
+    {
+      "id": "usp-8051-8904-letras-licenciatura-habilitacao-portugues-e-italiano",
+      "name": "Letras - Licenciatura - Habilitação: Português e Italiano - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Italiano - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8904-letras-licenciatura-habilitacao-portugues-e-italiano.json"
+    },
+    {
+      "id": "usp-8051-9502-letras-licenciatura-habilitacao-portugues-e-japones",
+      "name": "Letras - Licenciatura - Habilitação: Português e Japonês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Japonês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9502-letras-licenciatura-habilitacao-portugues-e-japones.json"
+    },
+    {
+      "id": "usp-8051-9504-letras-licenciatura-habilitacao-portugues-e-japones",
+      "name": "Letras - Licenciatura - Habilitação: Português e Japonês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Japonês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9504-letras-licenciatura-habilitacao-portugues-e-japones.json"
+    },
+    {
+      "id": "usp-8051-8304-letras-licenciatura-habilitacao-portugues-e-latim",
+      "name": "Letras - Licenciatura - Habilitação: Português e Latim (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Latim (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-8304-letras-licenciatura-habilitacao-portugues-e-latim.json"
+    },
+    {
+      "id": "usp-8051-9602-letras-licenciatura-habilitacao-portugues-e-linguistica",
+      "name": "Letras - Licenciatura - Habilitação: Português e Linguística - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Linguística - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9602-letras-licenciatura-habilitacao-portugues-e-linguistica.json"
+    },
+    {
+      "id": "usp-8051-9604-letras-licenciatura-habilitacao-portugues-e-linguistica",
+      "name": "Letras - Licenciatura - Habilitação: Português e Linguística - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Linguística - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9604-letras-licenciatura-habilitacao-portugues-e-linguistica.json"
+    },
+    {
+      "id": "usp-8051-9002-letras-licenciatura-habilitacao-portugues-e-russo",
+      "name": "Letras - Licenciatura - Habilitação: Português e Russo (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Português e Russo (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-9002-letras-licenciatura-habilitacao-portugues-e-russo.json"
+    },
+    {
+      "id": "usp-8051-7002-letras-licenciatura-habilitacao-russo",
+      "name": "Letras - Licenciatura - Habilitação: Russo (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitação: Russo (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 47,
+      "curriculumFile": "curricula/usp-8051-7002-letras-licenciatura-habilitacao-russo.json"
+    },
+    {
+      "id": "usp-8051-8702-letras-licenciatura-habilitacoes-portugues-e-frances",
+      "name": "Letras - Licenciatura - Habilitações: Português e Francês - matutino (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitações: Português e Francês - matutino (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8702-letras-licenciatura-habilitacoes-portugues-e-frances.json"
+    },
+    {
+      "id": "usp-8051-8704-letras-licenciatura-habilitacoes-portugues-e-frances",
+      "name": "Letras - Licenciatura - Habilitações: Português e Francês - noturno (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitações: Português e Francês - noturno (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 63,
+      "curriculumFile": "curricula/usp-8051-8704-letras-licenciatura-habilitacoes-portugues-e-frances.json"
+    },
+    {
+      "id": "usp-8051-8302-letras-licenciatura-habilitacoes-portugues-e-latim",
+      "name": "Letras - Licenciatura - Habilitações: Português e Latim (FFLCH)",
+      "shortName": "Letras - Licenciatura - Habilitações: Português e Latim (USP · FFLCH)",
+      "totalPeriods": 8,
+      "totalCredits": 61,
+      "curriculumFile": "curricula/usp-8051-8302-letras-licenciatura-habilitacoes-portugues-e-latim.json"
+    },
+    {
+      "id": "usp-41012-300-licenciatura-em-ciencias-biologicas",
+      "name": "Licenciatura em Ciências Biológicas - integral (IB)",
+      "shortName": "Licenciatura em Ciências Biológicas - integral (USP · IB)",
+      "totalPeriods": 8,
+      "totalCredits": 223,
+      "curriculumFile": "curricula/usp-41012-300-licenciatura-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-41012-304-licenciatura-em-ciencias-biologicas",
+      "name": "Licenciatura em Ciências Biológicas - noturno (IB)",
+      "shortName": "Licenciatura em Ciências Biológicas - noturno (USP · IB)",
+      "totalPeriods": 12,
+      "totalCredits": 223,
+      "curriculumFile": "curricula/usp-41012-304-licenciatura-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-11070-104-licenciatura-em-ciencias-biologicas",
+      "name": "Licenciatura em Ciências Biológicas (ESA)",
+      "shortName": "Licenciatura em Ciências Biológicas (USP · ESA)",
+      "totalPeriods": 10,
+      "totalCredits": 199,
+      "curriculumFile": "curricula/usp-11070-104-licenciatura-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "usp-86400-104-licenciatura-em-ciencias-da-natureza-ciclo-basico",
+      "name": "Licenciatura em Ciências da Natureza - Ciclo Básico (EACH)",
+      "shortName": "Licenciatura em Ciências da Natureza - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 40,
+      "curriculumFile": "curricula/usp-86400-104-licenciatura-em-ciencias-da-natureza-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86400-204-licenciatura-em-ciencias-da-natureza",
+      "name": "Licenciatura em Ciências da Natureza (EACH)",
+      "shortName": "Licenciatura em Ciências da Natureza (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 198,
+      "curriculumFile": "curricula/usp-86400-204-licenciatura-em-ciencias-da-natureza.json"
+    },
+    {
+      "id": "usp-90011-204-licenciatura-em-ciencias-exatas-habilitacao-em-fisica",
+      "name": "Licenciatura em Ciências Exatas - Habilitação em Física (LCESC)",
+      "shortName": "Licenciatura em Ciências Exatas - Habilitação em Física (USP · LCESC)",
+      "totalPeriods": 8,
+      "totalCredits": 193,
+      "curriculumFile": "curricula/usp-90011-204-licenciatura-em-ciencias-exatas-habilitacao-em-fisica.json"
+    },
+    {
+      "id": "usp-90011-404-licenciatura-em-ciencias-exatas-habilitacao-em-matematica",
+      "name": "Licenciatura em Ciências Exatas - Habilitação em Matemática (LCESC)",
+      "shortName": "Licenciatura em Ciências Exatas - Habilitação em Matemática (USP · LCESC)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-90011-404-licenciatura-em-ciencias-exatas-habilitacao-em-matematica.json"
+    },
+    {
+      "id": "usp-90011-304-licenciatura-em-ciencias-exatas-habilitacao-em-quimica",
+      "name": "Licenciatura em Ciências Exatas - Habilitação em Química (LCESC)",
+      "shortName": "Licenciatura em Ciências Exatas - Habilitação em Química (USP · LCESC)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-90011-304-licenciatura-em-ciencias-exatas-habilitacao-em-quimica.json"
+    },
+    {
+      "id": "usp-90011-104-licenciatura-em-ciencias-exatas-nucleo-geral",
+      "name": "Licenciatura em Ciências Exatas - Núcleo Geral (LCESC)",
+      "shortName": "Licenciatura em Ciências Exatas - Núcleo Geral (USP · LCESC)",
+      "totalPeriods": 8,
+      "totalCredits": 134,
+      "curriculumFile": "curricula/usp-90011-104-licenciatura-em-ciencias-exatas-nucleo-geral.json"
+    },
+    {
+      "id": "usp-8040-200-licenciatura-em-ciencias-sociais",
+      "name": "Licenciatura em Ciências Sociais (FFLCH)",
+      "shortName": "Licenciatura em Ciências Sociais (USP · FFLCH)",
+      "totalPeriods": 4,
+      "totalCredits": 54,
+      "curriculumFile": "curricula/usp-8040-200-licenciatura-em-ciencias-sociais.json"
+    },
+    {
+      "id": "usp-39041-400-licenciatura-em-educacao-fisica",
+      "name": "Licenciatura em Educação Física (EEFE)",
+      "shortName": "Licenciatura em Educação Física (USP · EEFE)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/usp-39041-400-licenciatura-em-educacao-fisica.json"
+    },
+    {
+      "id": "usp-27570-4-licenciatura-em-educomunicacao",
+      "name": "Licenciatura em Educomunicação (ECA)",
+      "shortName": "Licenciatura em Educomunicação (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/usp-27570-4-licenciatura-em-educomunicacao.json"
+    },
+    {
+      "id": "usp-7012-100-licenciatura-em-enfermagem",
+      "name": "Licenciatura em Enfermagem (EE)",
+      "shortName": "Licenciatura em Enfermagem (USP · EE)",
+      "totalPeriods": 9,
+      "totalCredits": 67,
+      "curriculumFile": "curricula/usp-7012-100-licenciatura-em-enfermagem.json"
+    },
+    {
+      "id": "usp-22101-204-licenciatura-em-enfermagem",
+      "name": "Licenciatura em Enfermagem (EERP)",
+      "shortName": "Licenciatura em Enfermagem (USP · EERP)",
+      "totalPeriods": 10,
+      "totalCredits": 60,
+      "curriculumFile": "curricula/usp-22101-204-licenciatura-em-enfermagem.json"
+    },
+    {
+      "id": "usp-8010-200-licenciatura-em-filosofia",
+      "name": "Licenciatura em Filosofia (FFLCH)",
+      "shortName": "Licenciatura em Filosofia (USP · FFLCH)",
+      "totalPeriods": 4,
+      "totalCredits": 49,
+      "curriculumFile": "curricula/usp-8010-200-licenciatura-em-filosofia.json"
+    },
+    {
+      "id": "usp-44100-4-licenciatura-em-geociencias-e-educacao-ambiental",
+      "name": "Licenciatura em Geociências e Educação Ambiental (IG)",
+      "shortName": "Licenciatura em Geociências e Educação Ambiental (USP · IG)",
+      "totalPeriods": 8,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/usp-44100-4-licenciatura-em-geociencias-e-educacao-ambiental.json"
+    },
+    {
+      "id": "usp-8021-200-licenciatura-em-geografia",
+      "name": "Licenciatura em Geografia (FFLCH)",
+      "shortName": "Licenciatura em Geografia (USP · FFLCH)",
+      "totalPeriods": 4,
+      "totalCredits": 58,
+      "curriculumFile": "curricula/usp-8021-200-licenciatura-em-geografia.json"
+    },
+    {
+      "id": "usp-8031-200-licenciatura-em-historia",
+      "name": "Licenciatura em História (FFLCH)",
+      "shortName": "Licenciatura em História (USP · FFLCH)",
+      "totalPeriods": 4,
+      "totalCredits": 46,
+      "curriculumFile": "curricula/usp-8031-200-licenciatura-em-historia.json"
+    },
+    {
+      "id": "usp-55030-300-licenciatura-em-matematica",
+      "name": "Licenciatura em Matemática (ICMC)",
+      "shortName": "Licenciatura em Matemática (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/usp-55030-300-licenciatura-em-matematica.json"
+    },
+    {
+      "id": "usp-59072-204-licenciatura-em-quimica",
+      "name": "Licenciatura em Química (FFCLRP)",
+      "shortName": "Licenciatura em Química (USP · FFCLRP)",
+      "totalPeriods": 10,
+      "totalCredits": 224,
+      "curriculumFile": "curricula/usp-59072-204-licenciatura-em-quimica.json"
+    },
+    {
+      "id": "usp-86450-102-marketing-ciclo-basico",
+      "name": "Marketing - Ciclo Básico - matutino (EACH)",
+      "shortName": "Marketing - Ciclo Básico - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 40,
+      "curriculumFile": "curricula/usp-86450-102-marketing-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86450-104-marketing-ciclo-basico",
+      "name": "Marketing - Ciclo Básico - noturno (EACH)",
+      "shortName": "Marketing - Ciclo Básico - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 40,
+      "curriculumFile": "curricula/usp-86450-104-marketing-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86450-202-marketing",
+      "name": "Marketing - matutino (EACH)",
+      "shortName": "Marketing - matutino (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 175,
+      "curriculumFile": "curricula/usp-86450-202-marketing.json"
+    },
+    {
+      "id": "usp-86450-204-marketing",
+      "name": "Marketing - noturno (EACH)",
+      "shortName": "Marketing - noturno (USP · EACH)",
+      "totalPeriods": 8,
+      "totalCredits": 175,
+      "curriculumFile": "curricula/usp-86450-204-marketing.json"
+    },
+    {
+      "id": "usp-45031-0-matematica-bacharelado",
+      "name": "Matemática - Bacharelado (IMECC)",
+      "shortName": "Matemática - Bacharelado (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/usp-45031-0-matematica-bacharelado.json"
+    },
+    {
+      "id": "usp-45024-2-matematica-licenciatura",
+      "name": "Matemática - Licenciatura - matutino (IMECC)",
+      "shortName": "Matemática - Licenciatura - matutino (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-45024-2-matematica-licenciatura.json"
+    },
+    {
+      "id": "usp-45024-4-matematica-licenciatura",
+      "name": "Matemática - Licenciatura - noturno (IMECC)",
+      "shortName": "Matemática - Licenciatura - noturno (USP · IMECC)",
+      "totalPeriods": 10,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-45024-4-matematica-licenciatura.json"
+    },
+    {
+      "id": "usp-55030-100-matematica-nucleo-geral",
+      "name": "Matemática - Núcleo Geral (ICMC)",
+      "shortName": "Matemática - Núcleo Geral (USP · ICMC)",
+      "totalPeriods": 8,
+      "totalCredits": 28,
+      "curriculumFile": "curricula/usp-55030-100-matematica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-45042-100-matematica-aplicada-bacharelado-habilitacao-em-ciencias-biologic",
+      "name": "Matemática Aplicada - Bacharelado - Habilitação em Ciências Biológicas (IMECC)",
+      "shortName": "Matemática Aplicada - Bacharelado - Habilitação em Ciências Biológicas (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/usp-45042-100-matematica-aplicada-bacharelado-habilitacao-em-ciencias-biologic.json"
+    },
+    {
+      "id": "usp-45042-600-matematica-aplicada-bacharelado-habilitacao-em-controle-e-automa",
+      "name": "Matemática Aplicada - Bacharelado - Habilitação em Controle e Automação (IMECC)",
+      "shortName": "Matemática Aplicada - Bacharelado - Habilitação em Controle e Automação (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 138,
+      "curriculumFile": "curricula/usp-45042-600-matematica-aplicada-bacharelado-habilitacao-em-controle-e-automa.json"
+    },
+    {
+      "id": "usp-45042-800-matematica-aplicada-bacharelado-habilitacao-em-metodos-matematic",
+      "name": "Matemática Aplicada - Bacharelado - Habilitação em Métodos Matemáticos (IMECC)",
+      "shortName": "Matemática Aplicada - Bacharelado - Habilitação em Métodos Matemáticos (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/usp-45042-800-matematica-aplicada-bacharelado-habilitacao-em-metodos-matematic.json"
+    },
+    {
+      "id": "usp-45042-500-matematica-aplicada-bacharelado-habilitacao-em-sistemas-e-contro",
+      "name": "Matemática Aplicada - Bacharelado - Habilitação em Sistemas e Controle (IMECC)",
+      "shortName": "Matemática Aplicada - Bacharelado - Habilitação em Sistemas e Controle (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/usp-45042-500-matematica-aplicada-bacharelado-habilitacao-em-sistemas-e-contro.json"
+    },
+    {
+      "id": "usp-45042-0-matematica-aplicada-bacharelado",
+      "name": "Matemática Aplicada - Bacharelado (IMECC)",
+      "shortName": "Matemática Aplicada - Bacharelado (USP · IMECC)",
+      "totalPeriods": 8,
+      "totalCredits": 55,
+      "curriculumFile": "curricula/usp-45042-0-matematica-aplicada-bacharelado.json"
+    },
+    {
+      "id": "usp-5043-0-medicina",
+      "name": "Medicina (FM)",
+      "shortName": "Medicina (USP · FM)",
+      "totalPeriods": 12,
+      "totalCredits": 436,
+      "curriculumFile": "curricula/usp-5043-0-medicina.json"
+    },
+    {
+      "id": "usp-24010-0-medicina",
+      "name": "Medicina (FMB)",
+      "shortName": "Medicina (USP · FMB)",
+      "totalPeriods": 12,
+      "totalCredits": 365,
+      "curriculumFile": "curricula/usp-24010-0-medicina.json"
+    },
+    {
+      "id": "usp-17051-0-medicina",
+      "name": "Medicina (FMRP)",
+      "shortName": "Medicina (USP · FMRP)",
+      "totalPeriods": 12,
+      "totalCredits": 333,
+      "curriculumFile": "curricula/usp-17051-0-medicina.json"
+    },
+    {
+      "id": "usp-10012-0-medicina-veterinaria",
+      "name": "Medicina Veterinária (FMVZ)",
+      "shortName": "Medicina Veterinária (USP · FMVZ)",
+      "totalPeriods": 10,
+      "totalCredits": 279,
+      "curriculumFile": "curricula/usp-10012-0-medicina-veterinaria.json"
+    },
+    {
+      "id": "usp-74201-0-medicina-veterinaria",
+      "name": "Medicina Veterinária (FZEA)",
+      "shortName": "Medicina Veterinária (USP · FZEA)",
+      "totalPeriods": 10,
+      "totalCredits": 259,
+      "curriculumFile": "curricula/usp-74201-0-medicina-veterinaria.json"
+    },
+    {
+      "id": "usp-27421-0-musica-bacharelado-ciclo-basico-composicao-e-regencia",
+      "name": "Música - Bacharelado - Ciclo Básico - Composição e Regência (ECA)",
+      "shortName": "Música - Bacharelado - Ciclo Básico - Composição e Regência (USP · ECA)",
+      "totalPeriods": 10,
+      "totalCredits": 22,
+      "curriculumFile": "curricula/usp-27421-0-musica-bacharelado-ciclo-basico-composicao-e-regencia.json"
+    },
+    {
+      "id": "usp-27421-300-musica-bacharelado-habilitacao-em-canto-e-arte-lirica",
+      "name": "Música - Bacharelado - Habilitação em Canto e Arte Lírica (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Canto e Arte Lírica (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/usp-27421-300-musica-bacharelado-habilitacao-em-canto-e-arte-lirica.json"
+    },
+    {
+      "id": "usp-59250-400-musica-bacharelado-habilitacao-em-canto-e-arte-lirica",
+      "name": "Música - Bacharelado - Habilitação em Canto e Arte Lírica (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Canto e Arte Lírica (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 143,
+      "curriculumFile": "curricula/usp-59250-400-musica-bacharelado-habilitacao-em-canto-e-arte-lirica.json"
+    },
+    {
+      "id": "usp-27421-100-musica-bacharelado-habilitacao-em-composicao",
+      "name": "Música - Bacharelado - Habilitação em Composição (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Composição (USP · ECA)",
+      "totalPeriods": 10,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/usp-27421-100-musica-bacharelado-habilitacao-em-composicao.json"
+    },
+    {
+      "id": "usp-59250-700-musica-bacharelado-habilitacao-em-flauta",
+      "name": "Música - Bacharelado - Habilitação em Flauta (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Flauta (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 147,
+      "curriculumFile": "curricula/usp-59250-700-musica-bacharelado-habilitacao-em-flauta.json"
+    },
+    {
+      "id": "usp-27421-2100-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Contrabaixo (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Contrabaixo (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-2100-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e.json"
+    },
+    {
+      "id": "usp-27421-900-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Viola (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Viola (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-900-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e.json"
+    },
+    {
+      "id": "usp-27421-1000-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Violino (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Violino (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/usp-27421-1000-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e.json"
+    },
+    {
+      "id": "usp-27421-1100-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Violoncelo (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas - Ênfase em Violoncelo (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 151,
+      "curriculumFile": "curricula/usp-27421-1100-musica-bacharelado-habilitacao-em-instrumento-de-cordas-enfase-e.json"
+    },
+    {
+      "id": "usp-27421-500-musica-bacharelado-habilitacao-em-instrumento-de-cordas-dedilhad",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas Dedilhadas - Ênfase em Viola Brasileira (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas Dedilhadas - Ênfase em Viola Brasileira (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-500-musica-bacharelado-habilitacao-em-instrumento-de-cordas-dedilhad.json"
+    },
+    {
+      "id": "usp-27421-400-musica-bacharelado-habilitacao-em-instrumento-de-cordas-dedilhad",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Cordas Dedilhadas - Ênfase em Violão (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Cordas Dedilhadas - Ênfase em Violão (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-400-musica-bacharelado-habilitacao-em-instrumento-de-cordas-dedilhad.json"
+    },
+    {
+      "id": "usp-27421-1400-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Clarinete (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Clarinete (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1400-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-2000-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Clarone (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Clarone (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-2000-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1500-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Fagote (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Fagote (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/usp-27421-1500-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1200-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Flauta (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Flauta (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1200-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1300-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Oboé (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Oboé (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1300-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1800-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trombone (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trombone (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1800-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1600-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trompa (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trompa (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1600-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1700-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trompete (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Trompete (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1700-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-1900-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Tuba (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Sopro - Ênfase em Tuba (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-1900-musica-bacharelado-habilitacao-em-instrumento-de-sopro-enfase-em.json"
+    },
+    {
+      "id": "usp-27421-800-musica-bacharelado-habilitacao-em-instrumento-de-teclado-enfase-",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Teclado - Ênfase em Órgão (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Teclado - Ênfase em Órgão (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-800-musica-bacharelado-habilitacao-em-instrumento-de-teclado-enfase-.json"
+    },
+    {
+      "id": "usp-27421-700-musica-bacharelado-habilitacao-em-instrumento-de-teclado-enfase-",
+      "name": "Música - Bacharelado - Habilitação em Instrumento de Teclado - Ênfase em Piano (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento de Teclado - Ênfase em Piano (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/usp-27421-700-musica-bacharelado-habilitacao-em-instrumento-de-teclado-enfase-.json"
+    },
+    {
+      "id": "usp-27421-600-musica-bacharelado-habilitacao-em-instrumento-percussao",
+      "name": "Música - Bacharelado - Habilitação em Instrumento Percussão (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Instrumento Percussão (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/usp-27421-600-musica-bacharelado-habilitacao-em-instrumento-percussao.json"
+    },
+    {
+      "id": "usp-59250-800-musica-bacharelado-habilitacao-em-percussao",
+      "name": "Música - Bacharelado - Habilitação em Percussão (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Percussão (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 147,
+      "curriculumFile": "curricula/usp-59250-800-musica-bacharelado-habilitacao-em-percussao.json"
+    },
+    {
+      "id": "usp-59250-500-musica-bacharelado-habilitacao-em-piano",
+      "name": "Música - Bacharelado - Habilitação em Piano (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Piano (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 153,
+      "curriculumFile": "curricula/usp-59250-500-musica-bacharelado-habilitacao-em-piano.json"
+    },
+    {
+      "id": "usp-27421-200-musica-bacharelado-habilitacao-em-regencia",
+      "name": "Música - Bacharelado - Habilitação em Regência (ECA)",
+      "shortName": "Música - Bacharelado - Habilitação em Regência (USP · ECA)",
+      "totalPeriods": 12,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/usp-27421-200-musica-bacharelado-habilitacao-em-regencia.json"
+    },
+    {
+      "id": "usp-59250-900-musica-bacharelado-habilitacao-em-viola-brasileira",
+      "name": "Música - Bacharelado - Habilitação em Viola Brasileira (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Viola Brasileira (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 147,
+      "curriculumFile": "curricula/usp-59250-900-musica-bacharelado-habilitacao-em-viola-brasileira.json"
+    },
+    {
+      "id": "usp-59250-1100-musica-bacharelado-habilitacao-em-viola-de-arco",
+      "name": "Música - Bacharelado - Habilitação em Viola de Arco (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Viola de Arco (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/usp-59250-1100-musica-bacharelado-habilitacao-em-viola-de-arco.json"
+    },
+    {
+      "id": "usp-59250-600-musica-bacharelado-habilitacao-em-violao",
+      "name": "Música - Bacharelado - Habilitação em Violão (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Violão (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 147,
+      "curriculumFile": "curricula/usp-59250-600-musica-bacharelado-habilitacao-em-violao.json"
+    },
+    {
+      "id": "usp-59250-1200-musica-bacharelado-habilitacao-em-violino",
+      "name": "Música - Bacharelado - Habilitação em Violino (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Violino (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 161,
+      "curriculumFile": "curricula/usp-59250-1200-musica-bacharelado-habilitacao-em-violino.json"
+    },
+    {
+      "id": "usp-59250-1000-musica-bacharelado-habilitacao-em-violoncelo",
+      "name": "Música - Bacharelado - Habilitação em Violoncelo (FFCLRP)",
+      "shortName": "Música - Bacharelado - Habilitação em Violoncelo (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 151,
+      "curriculumFile": "curricula/usp-59250-1000-musica-bacharelado-habilitacao-em-violoncelo.json"
+    },
+    {
+      "id": "usp-59250-200-musica-bacharelado",
+      "name": "Música - Bacharelado (FFCLRP)",
+      "shortName": "Música - Bacharelado (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 151,
+      "curriculumFile": "curricula/usp-59250-200-musica-bacharelado.json"
+    },
+    {
+      "id": "usp-27411-100-musica-licenciatura",
+      "name": "Música - Licenciatura (ECA)",
+      "shortName": "Música - Licenciatura (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/usp-27411-100-musica-licenciatura.json"
+    },
+    {
+      "id": "usp-6012-2-nutricao",
+      "name": "Nutrição - matutino (FSP)",
+      "shortName": "Nutrição - matutino (USP · FSP)",
+      "totalPeriods": 10,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/usp-6012-2-nutricao.json"
+    },
+    {
+      "id": "usp-6012-4-nutricao",
+      "name": "Nutrição - noturno (FSP)",
+      "shortName": "Nutrição - noturno (USP · FSP)",
+      "totalPeriods": 10,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/usp-6012-4-nutricao.json"
+    },
+    {
+      "id": "usp-17400-0-nutricao-e-metabolismo",
+      "name": "Nutrição e Metabolismo (FMRP)",
+      "shortName": "Nutrição e Metabolismo (USP · FMRP)",
+      "totalPeriods": 10,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/usp-17400-0-nutricao-e-metabolismo.json"
+    },
+    {
+      "id": "usp-86501-100-obstetricia-ciclo-basico",
+      "name": "Obstetrícia - Ciclo Básico (EACH)",
+      "shortName": "Obstetrícia - Ciclo Básico (USP · EACH)",
+      "totalPeriods": 9,
+      "totalCredits": 54,
+      "curriculumFile": "curricula/usp-86501-100-obstetricia-ciclo-basico.json"
+    },
+    {
+      "id": "usp-86501-200-obstetricia",
+      "name": "Obstetrícia (EACH)",
+      "shortName": "Obstetrícia (USP · EACH)",
+      "totalPeriods": 9,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/usp-86501-200-obstetricia.json"
+    },
+    {
+      "id": "usp-23012-0-odontologia",
+      "name": "Odontologia - integral (FO)",
+      "shortName": "Odontologia - integral (USP · FO)",
+      "totalPeriods": 10,
+      "totalCredits": 288,
+      "curriculumFile": "curricula/usp-23012-0-odontologia.json"
+    },
+    {
+      "id": "usp-23012-4-odontologia",
+      "name": "Odontologia - noturno (FO)",
+      "shortName": "Odontologia - noturno (USP · FO)",
+      "totalPeriods": 12,
+      "totalCredits": 288,
+      "curriculumFile": "curricula/usp-23012-4-odontologia.json"
+    },
+    {
+      "id": "usp-25013-0-odontologia",
+      "name": "Odontologia (FOB)",
+      "shortName": "Odontologia (USP · FOB)",
+      "totalPeriods": 8,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/usp-25013-0-odontologia.json"
+    },
+    {
+      "id": "usp-58013-0-odontologia",
+      "name": "Odontologia (FORP)",
+      "shortName": "Odontologia (USP · FORP)",
+      "totalPeriods": 8,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/usp-58013-0-odontologia.json"
+    },
+    {
+      "id": "usp-48015-104-pedagogia",
+      "name": "Pedagogia - noturno (FE)",
+      "shortName": "Pedagogia - noturno (USP · FE)",
+      "totalPeriods": 8,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/usp-48015-104-pedagogia.json"
+    },
+    {
+      "id": "usp-48015-103-pedagogia",
+      "name": "Pedagogia - vespertino (FE)",
+      "shortName": "Pedagogia - vespertino (USP · FE)",
+      "totalPeriods": 8,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/usp-48015-103-pedagogia.json"
+    },
+    {
+      "id": "usp-59052-4-pedagogia",
+      "name": "Pedagogia (FFCLRP)",
+      "shortName": "Pedagogia (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/usp-59052-4-pedagogia.json"
+    },
+    {
+      "id": "usp-47012-100-psicologia-bacharelado",
+      "name": "Psicologia - Bacharelado (IP)",
+      "shortName": "Psicologia - Bacharelado (USP · IP)",
+      "totalPeriods": 8,
+      "totalCredits": 238,
+      "curriculumFile": "curricula/usp-47012-100-psicologia-bacharelado.json"
+    },
+    {
+      "id": "usp-47012-200-psicologia-licenciatura",
+      "name": "Psicologia - Licenciatura (IP)",
+      "shortName": "Psicologia - Licenciatura (USP · IP)",
+      "totalPeriods": 10,
+      "totalCredits": 153,
+      "curriculumFile": "curricula/usp-47012-200-psicologia-licenciatura.json"
+    },
+    {
+      "id": "usp-47012-0-psicologia-psicologo",
+      "name": "Psicologia - Psicólogo (IP)",
+      "shortName": "Psicologia - Psicólogo (USP · IP)",
+      "totalPeriods": 10,
+      "totalCredits": 254,
+      "curriculumFile": "curricula/usp-47012-0-psicologia-psicologo.json"
+    },
+    {
+      "id": "usp-46300-300-quimica-bacharelado",
+      "name": "Química - Bacharelado - integral (IQ)",
+      "shortName": "Química - Bacharelado - integral (USP · IQ)",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/usp-46300-300-quimica-bacharelado.json"
+    },
+    {
+      "id": "usp-46300-304-quimica-bacharelado",
+      "name": "Química - Bacharelado - noturno (IQ)",
+      "shortName": "Química - Bacharelado - noturno (USP · IQ)",
+      "totalPeriods": 10,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/usp-46300-304-quimica-bacharelado.json"
+    },
+    {
+      "id": "usp-46300-200-quimica-licenciatura",
+      "name": "Química - Licenciatura - integral (IQ)",
+      "shortName": "Química - Licenciatura - integral (USP · IQ)",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/usp-46300-200-quimica-licenciatura.json"
+    },
+    {
+      "id": "usp-46300-204-quimica-licenciatura",
+      "name": "Química - Licenciatura - noturno (IQ)",
+      "shortName": "Química - Licenciatura - noturno (USP · IQ)",
+      "totalPeriods": 10,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/usp-46300-204-quimica-licenciatura.json"
+    },
+    {
+      "id": "usp-46300-100-quimica-nucleo-geral",
+      "name": "Química - Núcleo Geral - integral (IQ)",
+      "shortName": "Química - Núcleo Geral - integral (USP · IQ)",
+      "totalPeriods": 8,
+      "totalCredits": 112,
+      "curriculumFile": "curricula/usp-46300-100-quimica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-46300-104-quimica-nucleo-geral",
+      "name": "Química - Núcleo Geral - noturno (IQ)",
+      "shortName": "Química - Núcleo Geral - noturno (USP · IQ)",
+      "totalPeriods": 10,
+      "totalCredits": 112,
+      "curriculumFile": "curricula/usp-46300-104-quimica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-59023-100-quimica-nucleo-geral",
+      "name": "Química - Núcleo Geral (FFCLRP)",
+      "shortName": "Química - Núcleo Geral (USP · FFCLRP)",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/usp-59023-100-quimica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-75014-100-quimica-nucleo-geral",
+      "name": "Química - Núcleo Geral (IQSC)",
+      "shortName": "Química - Núcleo Geral (USP · IQSC)",
+      "totalPeriods": 8,
+      "totalCredits": 140,
+      "curriculumFile": "curricula/usp-75014-100-quimica-nucleo-geral.json"
+    },
+    {
+      "id": "usp-5073-0-terapia-ocupacional",
+      "name": "Terapia Ocupacional (FM)",
+      "shortName": "Terapia Ocupacional (USP · FM)",
+      "totalPeriods": 10,
+      "totalCredits": 229,
+      "curriculumFile": "curricula/usp-5073-0-terapia-ocupacional.json"
+    },
+    {
+      "id": "usp-17201-0-terapia-ocupacional",
+      "name": "Terapia Ocupacional (FMRP)",
+      "shortName": "Terapia Ocupacional (USP · FMRP)",
+      "totalPeriods": 10,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/usp-17201-0-terapia-ocupacional.json"
+    },
+    {
+      "id": "usp-27531-4-turismo",
+      "name": "Turismo (ECA)",
+      "shortName": "Turismo (USP · ECA)",
+      "totalPeriods": 8,
+      "totalCredits": 199,
+      "curriculumFile": "curricula/usp-27531-4-turismo.json"
+    },
+    {
+      "id": "usp-74012-0-zootecnia",
+      "name": "Zootecnia (FZEA)",
+      "shortName": "Zootecnia (USP · FZEA)",
+      "totalPeriods": 10,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/usp-74012-0-zootecnia.json"
+    }
+  ]
+}

@@ -317,3 +317,30 @@ describe('normalized university data layer & resolveCurriculum', () => {
   });
 });
 
+describe('universidades importadas automaticamente (Unicamp, USP, SIGAA)', () => {
+  const cases: Array<{ uni: string; term: string; course: RegExp; code: string }> = [
+    { uni: 'unicamp', term: '2027-1', course: /^Ciência da Computação/, code: 'MC102' },
+    { uni: 'usp', term: '2027-1', course: /^Bacharelado em Ciência da Computação \(/, code: 'MAC0110' },
+    { uni: 'unb', term: '2027-1', course: /^Administração/, code: 'ADM0023' },
+    { uni: 'ufba', term: '2026-2', course: /^Matemática/, code: 'MATA01' },
+  ];
+
+  it.each(cases)('$uni: carrega um curso com obrigatórias, slots de optativa e turmas do período', async ({ uni, term, course, code }) => {
+    const university = getUniversity(uni);
+    expect(university?.currentTerm).toBe(term);
+    const entry = university?.courses.find((c) => course.test(c.name));
+    expect(entry, `curso ${course} em ${uni}`).toBeTruthy();
+
+    const loaded = await loadBuiltInCurriculum(entry!.id);
+    const obrig = loaded?.courses.filter((c) => c.category === 'obrigatoria') ?? [];
+    expect(obrig.length).toBeGreaterThan(15);
+    expect(obrig.every((c) => c.recommendedPeriod >= 1 && c.recommendedPeriod <= entry!.totalPeriods)).toBe(true);
+    expect(loaded?.courses.some((c) => c.isElectiveSlot)).toBe(true);
+    expect(loaded?.classOffers.length).toBeGreaterThan(10);
+    expect(loaded?.classOffers.every((o) => o.slots.length > 0)).toBe(true);
+
+    await loadUniversityWideCatalog(uni); // a gaveta "Outros cursos" carrega o catálogo antes de montar
+    const built = buildUniversityElective(uni, code, 1);
+    expect(built?.classOffers.length, `turmas de ${code}`).toBeGreaterThan(0);
+  });
+});

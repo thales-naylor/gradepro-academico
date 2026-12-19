@@ -1,0 +1,942 @@
+{
+  "id": "ufba",
+  "name": "Universidade Federal da Bahia",
+  "shortName": "UFBA",
+  "currentTerm": "2026-2",
+  "currentTermLabel": "2026.2",
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 30,
+  "availableTerms": [
+    "2026-2"
+  ],
+  "courses": [
+    {
+      "id": "ufba-administracao-salvador-bacharelado-mt",
+      "name": "Administração (Salvador · Bacharelado · Mt)",
+      "shortName": "Administração (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufba-administracao-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-administracao-publica-salvador-bacharelado-a-distancia-mtn",
+      "name": "Administração Pública (Salvador · Bacharelado · A Distância · Mtn)",
+      "shortName": "Administração Pública (Salvador · Bacharelado · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 195,
+      "curriculumFile": "curricula/ufba-administracao-publica-salvador-bacharelado-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-administracao-publica-e-gestao-social-salvador-bacharelado-n",
+      "name": "Administração Pública e Gestão Social (Salvador · Bacharelado · N)",
+      "shortName": "Administração Pública e Gestão Social (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 197,
+      "curriculumFile": "curricula/ufba-administracao-publica-e-gestao-social-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-arquitetura-e-urbanismo-salvador-bacharelado-t",
+      "name": "Arquitetura e Urbanismo (Salvador · Bacharelado · T)",
+      "shortName": "Arquitetura e Urbanismo (Salvador · Bacharelado · T) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 257,
+      "curriculumFile": "curricula/ufba-arquitetura-e-urbanismo-salvador-bacharelado-t.json"
+    },
+    {
+      "id": "ufba-arquivologia-salvador-bacharelado-n",
+      "name": "Arquivologia (Salvador · Bacharelado · N)",
+      "shortName": "Arquivologia (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 151,
+      "curriculumFile": "curricula/ufba-arquivologia-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-artes-salvador-bacharelado-estudos-coreograficos-n",
+      "name": "Artes (Salvador · Bacharelado · Estudos Coreográficos · N)",
+      "shortName": "Artes (Salvador · Bacharelado · Estudos Coreográficos · N) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufba-artes-salvador-bacharelado-estudos-coreograficos-n.json"
+    },
+    {
+      "id": "ufba-artes-cenicas-salvador-bacharelado-interpretacao-teatral-mt",
+      "name": "Artes Cênicas (Salvador · Bacharelado · Interpretação Teatral · Mt)",
+      "shortName": "Artes Cênicas (Salvador · Bacharelado · Interpretação Teatral · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/ufba-artes-cenicas-salvador-bacharelado-interpretacao-teatral-mt.json"
+    },
+    {
+      "id": "ufba-artes-plasticas-salvador-bacharelado-mt",
+      "name": "Artes Plásticas (Salvador · Bacharelado · Mt)",
+      "shortName": "Artes Plásticas (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 199,
+      "curriculumFile": "curricula/ufba-artes-plasticas-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-artes-visuais-salvador-bacharelado-mt",
+      "name": "Artes Visuais (Salvador · Bacharelado · Mt)",
+      "shortName": "Artes Visuais (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 152,
+      "curriculumFile": "curricula/ufba-artes-visuais-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-biblioteconomia-salvador-bacharelado-a-distancia-mtn",
+      "name": "Biblioteconomia (Salvador · Bacharelado · A Distância · Mtn)",
+      "shortName": "Biblioteconomia (Salvador · Bacharelado · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 185,
+      "curriculumFile": "curricula/ufba-biblioteconomia-salvador-bacharelado-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-biblioteconomia-e-documentacao-salvador-bacharelado-mt",
+      "name": "Biblioteconomia e Documentação (Salvador · Bacharelado · Mt)",
+      "shortName": "Biblioteconomia e Documentação (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 133,
+      "curriculumFile": "curricula/ufba-biblioteconomia-e-documentacao-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-biotecnologia-salvador-bacharelado-n",
+      "name": "Biotecnologia (Salvador · Bacharelado · N)",
+      "shortName": "Biotecnologia (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/ufba-biotecnologia-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-biotecnologia-vitoria-da-conquista-bacharelado-mt",
+      "name": "Biotecnologia (Vitória da Conquista · Bacharelado · Mt)",
+      "shortName": "Biotecnologia (Vitória da Conquista · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/ufba-biotecnologia-vitoria-da-conquista-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-canto-lirico-salvador-bacharelado-mt",
+      "name": "Canto Lírico (Salvador · Bacharelado · Mt)",
+      "shortName": "Canto Lírico (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufba-canto-lirico-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencia-da-computacao-salvador-bacharelado-mt",
+      "name": "Ciência da Computação (Salvador · Bacharelado · Mt)",
+      "shortName": "Ciência da Computação (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 191,
+      "curriculumFile": "curricula/ufba-ciencia-da-computacao-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencia-e-tecnologia-salvador-bacharelado-n",
+      "name": "Ciência e Tecnologia (Salvador · Bacharelado · N)",
+      "shortName": "Ciência e Tecnologia (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/ufba-ciencia-e-tecnologia-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-ciencia-tecnologia-e-inovacao-camacari-bacharelado-estudos-d",
+      "name": "Ciência, Tecnologia e Inovação (Camaçari · Bacharelado · Estudos de Engenharia · Mt)",
+      "shortName": "Ciência, Tecnologia e Inovação (Camaçari · Bacharelado · Estudos de Engenharia · Mt) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/ufba-ciencia-tecnologia-e-inovacao-camacari-bacharelado-estudos-d.json"
+    },
+    {
+      "id": "ufba-ciencias-biologicas-salvador-bacharelado-mt",
+      "name": "Ciências Biológicas (Salvador · Bacharelado · Mt)",
+      "shortName": "Ciências Biológicas (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/ufba-ciencias-biologicas-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencias-biologicas-salvador-licenciatura-n",
+      "name": "Ciências Biológicas (Salvador · Licenciatura · N)",
+      "shortName": "Ciências Biológicas (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/ufba-ciencias-biologicas-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-ciencias-biologicas-vitoria-da-conquista-bacharelado-mt",
+      "name": "Ciências Biológicas (Vitória da Conquista · Bacharelado · Mt)",
+      "shortName": "Ciências Biológicas (Vitória da Conquista · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/ufba-ciencias-biologicas-vitoria-da-conquista-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencias-contabeis-salvador-bacharelado-n",
+      "name": "Ciências Contábeis (Salvador · Bacharelado · N)",
+      "shortName": "Ciências Contábeis (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 196,
+      "curriculumFile": "curricula/ufba-ciencias-contabeis-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-ciencias-economicas-salvador-bacharelado-mt",
+      "name": "Ciências Econômicas (Salvador · Bacharelado · Mt)",
+      "shortName": "Ciências Econômicas (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 185,
+      "curriculumFile": "curricula/ufba-ciencias-economicas-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencias-naturais-salvador-licenciatura-mt",
+      "name": "Ciências Naturais (Salvador · Licenciatura · Mt)",
+      "shortName": "Ciências Naturais (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/ufba-ciencias-naturais-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-ciencias-sociais-salvador-bacharelado-mt",
+      "name": "Ciências Sociais (Salvador · Bacharelado · Mt)",
+      "shortName": "Ciências Sociais (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 170,
+      "curriculumFile": "curricula/ufba-ciencias-sociais-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-ciencias-sociais-salvador-licenciatura-mt",
+      "name": "Ciências Sociais (Salvador · Licenciatura · Mt)",
+      "shortName": "Ciências Sociais (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 213,
+      "curriculumFile": "curricula/ufba-ciencias-sociais-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-cinema-e-audiovisual-salvador-bacharelado-n",
+      "name": "Cinema e Audiovisual (Salvador · Bacharelado · N)",
+      "shortName": "Cinema e Audiovisual (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 169,
+      "curriculumFile": "curricula/ufba-cinema-e-audiovisual-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-composicao-e-regencia-salvador-bacharelado-composicao-mt",
+      "name": "Composição e Regência (Salvador · Bacharelado · Composição · Mt)",
+      "shortName": "Composição e Regência (Salvador · Bacharelado · Composição · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/ufba-composicao-e-regencia-salvador-bacharelado-composicao-mt.json"
+    },
+    {
+      "id": "ufba-composicao-e-regencia-salvador-bacharelado-regencia-orquestr",
+      "name": "Composição e Regência (Salvador · Bacharelado · Regência Orquestral · Mt)",
+      "shortName": "Composição e Regência (Salvador · Bacharelado · Regência Orquestral · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/ufba-composicao-e-regencia-salvador-bacharelado-regencia-orquestr.json"
+    },
+    {
+      "id": "ufba-computacao-salvador-licenciatura-n",
+      "name": "Computação (Salvador · Licenciatura · N)",
+      "shortName": "Computação (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 186,
+      "curriculumFile": "curricula/ufba-computacao-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-comunicacao-salvador-bacharelado-jornalismo-mt",
+      "name": "Comunicação (Salvador · Bacharelado · Jornalismo · Mt)",
+      "shortName": "Comunicação (Salvador · Bacharelado · Jornalismo · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/ufba-comunicacao-salvador-bacharelado-jornalismo-mt.json"
+    },
+    {
+      "id": "ufba-comunicacao-salvador-bacharelado-producao-em-comunicacao-e-c",
+      "name": "Comunicação (Salvador · Bacharelado · Produção em Comunicação e Cultura · Mt)",
+      "shortName": "Comunicação (Salvador · Bacharelado · Produção em Comunicação e Cultura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 156,
+      "curriculumFile": "curricula/ufba-comunicacao-salvador-bacharelado-producao-em-comunicacao-e-c.json"
+    },
+    {
+      "id": "ufba-danca-salvador-bacharelado-mt",
+      "name": "Dança (Salvador · Bacharelado · Mt)",
+      "shortName": "Dança (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufba-danca-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-danca-salvador-licenciatura-a-distancia-mtn",
+      "name": "Dança (Salvador · Licenciatura · A Distância · Mtn)",
+      "shortName": "Dança (Salvador · Licenciatura · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufba-danca-salvador-licenciatura-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-danca-salvador-licenciatura-n",
+      "name": "Dança (Salvador · Licenciatura · N)",
+      "shortName": "Dança (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/ufba-danca-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-decoracao-salvador-bacharelado-mt",
+      "name": "Decoração (Salvador · Bacharelado · Mt)",
+      "shortName": "Decoração (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 188,
+      "curriculumFile": "curricula/ufba-decoracao-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-desenho-e-plastica-salvador-licenciatura-mt",
+      "name": "Desenho e Plástica (Salvador · Licenciatura · Mt)",
+      "shortName": "Desenho e Plástica (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 203,
+      "curriculumFile": "curricula/ufba-desenho-e-plastica-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-design-salvador-bacharelado-programacao-visual-mt",
+      "name": "Design (Salvador · Bacharelado · Programação Visual · Mt)",
+      "shortName": "Design (Salvador · Bacharelado · Programação Visual · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 211,
+      "curriculumFile": "curricula/ufba-design-salvador-bacharelado-programacao-visual-mt.json"
+    },
+    {
+      "id": "ufba-design-de-interiores-salvador-bacharelado-mt",
+      "name": "Design de Interiores (Salvador · Bacharelado · Mt)",
+      "shortName": "Design de Interiores (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 168,
+      "curriculumFile": "curricula/ufba-design-de-interiores-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-direito-salvador-bacharelado-n",
+      "name": "Direito (Salvador · Bacharelado · N)",
+      "shortName": "Direito (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 241,
+      "curriculumFile": "curricula/ufba-direito-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-educacao-do-campo-salvador-licenciatura-parfor-ciencias-da-n",
+      "name": "Educação do Campo (Salvador · Licenciatura · Parfor · Ciências da Natureza · Mt)",
+      "shortName": "Educação do Campo (Salvador · Licenciatura · Parfor · Ciências da Natureza · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 228,
+      "curriculumFile": "curricula/ufba-educacao-do-campo-salvador-licenciatura-parfor-ciencias-da-n.json"
+    },
+    {
+      "id": "ufba-educacao-fisica-salvador-licenciatura-mt",
+      "name": "Educação Física (Salvador · Licenciatura · Mt)",
+      "shortName": "Educação Física (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/ufba-educacao-fisica-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-educacao-intercultural-indigena-salvador-licenciatura-parfor",
+      "name": "Educação Intercultural Indígena (Salvador · Licenciatura · Parfor · Matemática e Ciências da Natureza · Mt)",
+      "shortName": "Educação Intercultural Indígena (Salvador · Licenciatura · Parfor · Matemática e Ciências da Natureza · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/ufba-educacao-intercultural-indigena-salvador-licenciatura-parfor.json"
+    },
+    {
+      "id": "ufba-enfermagem-salvador-bacharelado-mt",
+      "name": "Enfermagem (Salvador · Bacharelado · Mt)",
+      "shortName": "Enfermagem (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 247,
+      "curriculumFile": "curricula/ufba-enfermagem-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-enfermagem-vitoria-da-conquista-bacharelado-enfermeiro-mt",
+      "name": "Enfermagem (Vitória da Conquista · Bacharelado · Enfermeiro · Mt)",
+      "shortName": "Enfermagem (Vitória da Conquista · Bacharelado · Enfermeiro · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/ufba-enfermagem-vitoria-da-conquista-bacharelado-enfermeiro-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-civil-salvador-bacharelado-mt",
+      "name": "Engenharia Civil (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia Civil (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/ufba-engenharia-civil-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-da-computacao-salvador-bacharelado-n",
+      "name": "Engenharia da Computação (Salvador · Bacharelado · N)",
+      "shortName": "Engenharia da Computação (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 234,
+      "curriculumFile": "curricula/ufba-engenharia-da-computacao-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-engenharia-de-agrimensura-e-cartografica-salvador-bacharelad",
+      "name": "Engenharia de Agrimensura e Cartográfica (Salvador · Bacharelado · N)",
+      "shortName": "Engenharia de Agrimensura e Cartográfica (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 234,
+      "curriculumFile": "curricula/ufba-engenharia-de-agrimensura-e-cartografica-salvador-bacharelad.json"
+    },
+    {
+      "id": "ufba-engenharia-de-controle-e-automacao-de-processos-salvador-bac",
+      "name": "Engenharia de Controle e Automação de Processos (Salvador · Bacharelado · N)",
+      "shortName": "Engenharia de Controle e Automação de Processos (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 212,
+      "curriculumFile": "curricula/ufba-engenharia-de-controle-e-automacao-de-processos-salvador-bac.json"
+    },
+    {
+      "id": "ufba-engenharia-de-minas-salvador-bacharelado-petroleo-mt",
+      "name": "Engenharia de Minas (Salvador · Bacharelado · Petróleo · Mt)",
+      "shortName": "Engenharia de Minas (Salvador · Bacharelado · Petróleo · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 242,
+      "curriculumFile": "curricula/ufba-engenharia-de-minas-salvador-bacharelado-petroleo-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-de-petroleo-salvador-bacharelado-mt",
+      "name": "Engenharia de Petróleo (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia de Petróleo (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 238,
+      "curriculumFile": "curricula/ufba-engenharia-de-petroleo-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-de-producao-camacari-bacharelado-mt",
+      "name": "Engenharia de Produção (Camaçari · Bacharelado · Mt)",
+      "shortName": "Engenharia de Produção (Camaçari · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 226,
+      "curriculumFile": "curricula/ufba-engenharia-de-producao-camacari-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-de-producao-salvador-bacharelado-n",
+      "name": "Engenharia de Produção (Salvador · Bacharelado · N)",
+      "shortName": "Engenharia de Produção (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 224,
+      "curriculumFile": "curricula/ufba-engenharia-de-producao-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-engenharia-de-transportes-salvador-bacharelado-mt",
+      "name": "Engenharia de Transportes (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia de Transportes (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 258,
+      "curriculumFile": "curricula/ufba-engenharia-de-transportes-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-eletrica-camacari-bacharelado-mt",
+      "name": "Engenharia Elétrica (Camaçari · Bacharelado · Mt)",
+      "shortName": "Engenharia Elétrica (Camaçari · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 239,
+      "curriculumFile": "curricula/ufba-engenharia-eletrica-camacari-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-eletrica-salvador-bacharelado-sistemas-de-energia",
+      "name": "Engenharia Elétrica (Salvador · Bacharelado · Sistemas de Energia Elétrica · Mt)",
+      "shortName": "Engenharia Elétrica (Salvador · Bacharelado · Sistemas de Energia Elétrica · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/ufba-engenharia-eletrica-salvador-bacharelado-sistemas-de-energia.json"
+    },
+    {
+      "id": "ufba-engenharia-mecanica-salvador-bacharelado-mt",
+      "name": "Engenharia Mecânica (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia Mecânica (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 253,
+      "curriculumFile": "curricula/ufba-engenharia-mecanica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-quimica-salvador-bacharelado-mt",
+      "name": "Engenharia Química (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia Química (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 221,
+      "curriculumFile": "curricula/ufba-engenharia-quimica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-engenharia-sanitaria-e-ambiental-salvador-bacharelado-mt",
+      "name": "Engenharia Sanitária e Ambiental (Salvador · Bacharelado · Mt)",
+      "shortName": "Engenharia Sanitária e Ambiental (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 254,
+      "curriculumFile": "curricula/ufba-engenharia-sanitaria-e-ambiental-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-estatistica-salvador-bacharelado-mt",
+      "name": "Estatística (Salvador · Bacharelado · Mt)",
+      "shortName": "Estatística (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 190,
+      "curriculumFile": "curricula/ufba-estatistica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-estudos-de-genero-e-diversidade-salvador-bacharelado-n",
+      "name": "Estudos de Gênero e Diversidade (Salvador · Bacharelado · N)",
+      "shortName": "Estudos de Gênero e Diversidade (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufba-estudos-de-genero-e-diversidade-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-farmacia-salvador-bacharelado-n",
+      "name": "Farmácia (Salvador · Bacharelado · N)",
+      "shortName": "Farmácia (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 13,
+      "totalCredits": 263,
+      "curriculumFile": "curricula/ufba-farmacia-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-farmacia-vitoria-da-conquista-bacharelado-farmaceutico-mt",
+      "name": "Farmácia (Vitória da Conquista · Bacharelado · Farmacêutico · Mt)",
+      "shortName": "Farmácia (Vitória da Conquista · Bacharelado · Farmacêutico · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 262,
+      "curriculumFile": "curricula/ufba-farmacia-vitoria-da-conquista-bacharelado-farmaceutico-mt.json"
+    },
+    {
+      "id": "ufba-filosofia-salvador-bacharelado-mt",
+      "name": "Filosofia (Salvador · Bacharelado · Mt)",
+      "shortName": "Filosofia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 142,
+      "curriculumFile": "curricula/ufba-filosofia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-filosofia-salvador-licenciatura-mt",
+      "name": "Filosofia (Salvador · Licenciatura · Mt)",
+      "shortName": "Filosofia (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/ufba-filosofia-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-fisica-salvador-bacharelado-mt",
+      "name": "Física (Salvador · Bacharelado · Mt)",
+      "shortName": "Física (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 172,
+      "curriculumFile": "curricula/ufba-fisica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-fisica-salvador-licenciatura-n",
+      "name": "Física (Salvador · Licenciatura · N)",
+      "shortName": "Física (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 201,
+      "curriculumFile": "curricula/ufba-fisica-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-fisioterapia-salvador-bacharelado-mt",
+      "name": "Fisioterapia (Salvador · Bacharelado · Mt)",
+      "shortName": "Fisioterapia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 254,
+      "curriculumFile": "curricula/ufba-fisioterapia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-fonoaudiologia-salvador-bacharelado-mt",
+      "name": "Fonoaudiologia (Salvador · Bacharelado · Mt)",
+      "shortName": "Fonoaudiologia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 261,
+      "curriculumFile": "curricula/ufba-fonoaudiologia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-gastronomia-salvador-bacharelado-n",
+      "name": "Gastronomia (Salvador · Bacharelado · N)",
+      "shortName": "Gastronomia (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 139,
+      "curriculumFile": "curricula/ufba-gastronomia-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-geofisica-salvador-bacharelado-mt",
+      "name": "Geofísica (Salvador · Bacharelado · Mt)",
+      "shortName": "Geofísica (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufba-geofisica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-geografia-salvador-bacharelado-mt",
+      "name": "Geografia (Salvador · Bacharelado · Mt)",
+      "shortName": "Geografia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 165,
+      "curriculumFile": "curricula/ufba-geografia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-geografia-salvador-licenciatura-n",
+      "name": "Geografia (Salvador · Licenciatura · N)",
+      "shortName": "Geografia (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufba-geografia-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-geologia-salvador-bacharelado-mt",
+      "name": "Geologia (Salvador · Bacharelado · Mt)",
+      "shortName": "Geologia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/ufba-geologia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-gestao-do-turismo-e-desenvolvimento-sustentavel-salvador-tec",
+      "name": "Gestão do Turismo e Desenvolvimento Sustentável (Salvador · Tecnólogo · A Distância · I)",
+      "shortName": "Gestão do Turismo e Desenvolvimento Sustentável (Salvador · Tecnólogo · A Distância · I) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 111,
+      "curriculumFile": "curricula/ufba-gestao-do-turismo-e-desenvolvimento-sustentavel-salvador-tec.json"
+    },
+    {
+      "id": "ufba-gestao-socioambiental-em-territorios-e-maretorios-tradiciona",
+      "name": "Gestão Socioambiental em Territórios e Maretórios Tradicionais (Salvador · Bacharelado · A Distância · Mtn)",
+      "shortName": "Gestão Socioambiental em Territórios e Maretórios Tradicionais (Salvador · Bacharelado · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 159,
+      "curriculumFile": "curricula/ufba-gestao-socioambiental-em-territorios-e-maretorios-tradiciona.json"
+    },
+    {
+      "id": "ufba-historia-salvador-bacharelado-mt",
+      "name": "História (Salvador · Bacharelado · Mt)",
+      "shortName": "História (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/ufba-historia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-historia-salvador-licenciatura-n",
+      "name": "História (Salvador · Licenciatura · N)",
+      "shortName": "História (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 191,
+      "curriculumFile": "curricula/ufba-historia-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-humanidades-salvador-bacharelado-relacoes-internacionais-n",
+      "name": "Humanidades (Salvador · Bacharelado · Relações Internacionais · N)",
+      "shortName": "Humanidades (Salvador · Bacharelado · Relações Internacionais · N) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufba-humanidades-salvador-bacharelado-relacoes-internacionais-n.json"
+    },
+    {
+      "id": "ufba-instrumento-salvador-bacharelado-violao-mt",
+      "name": "Instrumento (Salvador · Bacharelado · Violão · Mt)",
+      "shortName": "Instrumento (Salvador · Bacharelado · Violão · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 146,
+      "curriculumFile": "curricula/ufba-instrumento-salvador-bacharelado-violao-mt.json"
+    },
+    {
+      "id": "ufba-jornalismo-salvador-bacharelado-mt",
+      "name": "Jornalismo (Salvador · Bacharelado · Mt)",
+      "shortName": "Jornalismo (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 176,
+      "curriculumFile": "curricula/ufba-jornalismo-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-letras-lingua-estrangeira-moderna-ou-classica-salvador-bacha",
+      "name": "Letras Língua Estrangeira Moderna Ou Clássica (Salvador · Bacharelado · Italiano · Mt)",
+      "shortName": "Letras Língua Estrangeira Moderna Ou Clássica (Salvador · Bacharelado · Italiano · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 158,
+      "curriculumFile": "curricula/ufba-letras-lingua-estrangeira-moderna-ou-classica-salvador-bacha.json"
+    },
+    {
+      "id": "ufba-letras-lingua-estrangeira-moderna-ou-classica-salvador-licen",
+      "name": "Letras Língua Estrangeira Moderna Ou Clássica (Salvador · Licenciatura · Espanhol · N)",
+      "shortName": "Letras Língua Estrangeira Moderna Ou Clássica (Salvador · Licenciatura · Espanhol · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 192,
+      "curriculumFile": "curricula/ufba-letras-lingua-estrangeira-moderna-ou-classica-salvador-licen.json"
+    },
+    {
+      "id": "ufba-letras-vernaculas-salvador-bacharelado-portugues-mt",
+      "name": "Letras Vernáculas (Salvador · Bacharelado · Português · Mt)",
+      "shortName": "Letras Vernáculas (Salvador · Bacharelado · Português · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 148,
+      "curriculumFile": "curricula/ufba-letras-vernaculas-salvador-bacharelado-portugues-mt.json"
+    },
+    {
+      "id": "ufba-letras-vernaculas-salvador-licenciatura-n",
+      "name": "Letras Vernáculas (Salvador · Licenciatura · N)",
+      "shortName": "Letras Vernáculas (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/ufba-letras-vernaculas-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-letras-vernaculas-com-lingua-estrangeira-moderna-salvador-li",
+      "name": "Letras Vernáculas com Língua Estrangeira Moderna (Salvador · Licenciatura · Português Como Língua Estrangeira · Mt)",
+      "shortName": "Letras Vernáculas com Língua Estrangeira Moderna (Salvador · Licenciatura · Português Como Língua Estrangeira · Mt) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 196,
+      "curriculumFile": "curricula/ufba-letras-vernaculas-com-lingua-estrangeira-moderna-salvador-li.json"
+    },
+    {
+      "id": "ufba-matematica-salvador-bacharelado-mt",
+      "name": "Matemática (Salvador · Bacharelado · Mt)",
+      "shortName": "Matemática (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/ufba-matematica-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-matematica-salvador-licenciatura-a-distancia-mtn",
+      "name": "Matemática (Salvador · Licenciatura · A Distância · Mtn)",
+      "shortName": "Matemática (Salvador · Licenciatura · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufba-matematica-salvador-licenciatura-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-matematica-salvador-licenciatura-n",
+      "name": "Matemática (Salvador · Licenciatura · N)",
+      "shortName": "Matemática (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 206,
+      "curriculumFile": "curricula/ufba-matematica-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-medicina-salvador-bacharelado-mtn",
+      "name": "Medicina (Salvador · Bacharelado · Mtn)",
+      "shortName": "Medicina (Salvador · Bacharelado · Mtn) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 508,
+      "curriculumFile": "curricula/ufba-medicina-salvador-bacharelado-mtn.json"
+    },
+    {
+      "id": "ufba-medicina-vitoria-da-conquista-bacharelado-mtn",
+      "name": "Medicina (Vitória da Conquista · Bacharelado · Mtn)",
+      "shortName": "Medicina (Vitória da Conquista · Bacharelado · Mtn) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 461,
+      "curriculumFile": "curricula/ufba-medicina-vitoria-da-conquista-bacharelado-mtn.json"
+    },
+    {
+      "id": "ufba-medicina-veterinaria-salvador-bacharelado-mt",
+      "name": "Medicina Veterinária (Salvador · Bacharelado · Mt)",
+      "shortName": "Medicina Veterinária (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 269,
+      "curriculumFile": "curricula/ufba-medicina-veterinaria-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-museologia-salvador-bacharelado-mt",
+      "name": "Museologia (Salvador · Bacharelado · Mt)",
+      "shortName": "Museologia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 7,
+      "totalCredits": 153,
+      "curriculumFile": "curricula/ufba-museologia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-musica-salvador-licenciatura-a-distancia-i",
+      "name": "Música (Salvador · Licenciatura · A Distância · I)",
+      "shortName": "Música (Salvador · Licenciatura · A Distância · I) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 215,
+      "curriculumFile": "curricula/ufba-musica-salvador-licenciatura-a-distancia-i.json"
+    },
+    {
+      "id": "ufba-musica-salvador-licenciatura-mt",
+      "name": "Música (Salvador · Licenciatura · Mt)",
+      "shortName": "Música (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/ufba-musica-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-musica-popular-salvador-bacharelado-mt",
+      "name": "Música Popular (Salvador · Bacharelado · Mt)",
+      "shortName": "Música Popular (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 147,
+      "curriculumFile": "curricula/ufba-musica-popular-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-nutricao-salvador-bacharelado-mt",
+      "name": "Nutrição (Salvador · Bacharelado · Mt)",
+      "shortName": "Nutrição (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 242,
+      "curriculumFile": "curricula/ufba-nutricao-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-nutricao-vitoria-da-conquista-bacharelado-mt",
+      "name": "Nutrição (Vitória da Conquista · Bacharelado · Mt)",
+      "shortName": "Nutrição (Vitória da Conquista · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 223,
+      "curriculumFile": "curricula/ufba-nutricao-vitoria-da-conquista-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-oceanografia-salvador-bacharelado-mt",
+      "name": "Oceanografia (Salvador · Bacharelado · Mt)",
+      "shortName": "Oceanografia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 189,
+      "curriculumFile": "curricula/ufba-oceanografia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-odontologia-salvador-bacharelado-mt",
+      "name": "Odontologia (Salvador · Bacharelado · Mt)",
+      "shortName": "Odontologia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 258,
+      "curriculumFile": "curricula/ufba-odontologia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-pedagogia-salvador-licenciatura-a-distancia-mtn",
+      "name": "Pedagogia (Salvador · Licenciatura · A Distância · Mtn)",
+      "shortName": "Pedagogia (Salvador · Licenciatura · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufba-pedagogia-salvador-licenciatura-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-pedagogia-salvador-licenciatura-n",
+      "name": "Pedagogia (Salvador · Licenciatura · N)",
+      "shortName": "Pedagogia (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 209,
+      "curriculumFile": "curricula/ufba-pedagogia-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-psicologia-salvador-bacharelado-mt",
+      "name": "Psicologia (Salvador · Bacharelado · Mt)",
+      "shortName": "Psicologia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 256,
+      "curriculumFile": "curricula/ufba-psicologia-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-psicologia-vitoria-da-conquista-bacharelado-psicologia-e-pro",
+      "name": "Psicologia (Vitória da Conquista · Bacharelado · Psicologia e Processos de Gestão de Pessoas · Mt)",
+      "shortName": "Psicologia (Vitória da Conquista · Bacharelado · Psicologia e Processos de Gestão de Pessoas · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 260,
+      "curriculumFile": "curricula/ufba-psicologia-vitoria-da-conquista-bacharelado-psicologia-e-pro.json"
+    },
+    {
+      "id": "ufba-quimica-salvador-bacharelado-quimica-industrial-mt",
+      "name": "Química (Salvador · Bacharelado · Química Industrial · Mt)",
+      "shortName": "Química (Salvador · Bacharelado · Química Industrial · Mt) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 221,
+      "curriculumFile": "curricula/ufba-quimica-salvador-bacharelado-quimica-industrial-mt.json"
+    },
+    {
+      "id": "ufba-quimica-salvador-licenciatura-n",
+      "name": "Química (Salvador · Licenciatura · N)",
+      "shortName": "Química (Salvador · Licenciatura · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/ufba-quimica-salvador-licenciatura-n.json"
+    },
+    {
+      "id": "ufba-saude-salvador-bacharelado-estudos-da-subjetividade-e-do-com",
+      "name": "Saúde (Salvador · Bacharelado · Estudos da Subjetividade e do Comportamento Humano · N)",
+      "shortName": "Saúde (Salvador · Bacharelado · Estudos da Subjetividade e do Comportamento Humano · N) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 137,
+      "curriculumFile": "curricula/ufba-saude-salvador-bacharelado-estudos-da-subjetividade-e-do-com.json"
+    },
+    {
+      "id": "ufba-saude-coletiva-salvador-bacharelado-n",
+      "name": "Saúde Coletiva (Salvador · Bacharelado · N)",
+      "shortName": "Saúde Coletiva (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 9,
+      "totalCredits": 174,
+      "curriculumFile": "curricula/ufba-saude-coletiva-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-secretariado-executivo-salvador-bacharelado-mt",
+      "name": "Secretariado Executivo (Salvador · Bacharelado · Mt)",
+      "shortName": "Secretariado Executivo (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 178,
+      "curriculumFile": "curricula/ufba-secretariado-executivo-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-seguranca-publica-salvador-tecnologo-a-distancia-mtn",
+      "name": "Segurança Pública (Salvador · Tecnólogo · A Distância · Mtn)",
+      "shortName": "Segurança Pública (Salvador · Tecnólogo · A Distância · Mtn) · UFBA",
+      "totalPeriods": 5,
+      "totalCredits": 102,
+      "curriculumFile": "curricula/ufba-seguranca-publica-salvador-tecnologo-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-servico-social-salvador-bacharelado-mt",
+      "name": "Serviço Social (Salvador · Bacharelado · Mt)",
+      "shortName": "Serviço Social (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 191,
+      "curriculumFile": "curricula/ufba-servico-social-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-sistemas-de-informacao-salvador-bacharelado-n",
+      "name": "Sistemas de Informação (Salvador · Bacharelado · N)",
+      "shortName": "Sistemas de Informação (Salvador · Bacharelado · N) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 180,
+      "curriculumFile": "curricula/ufba-sistemas-de-informacao-salvador-bacharelado-n.json"
+    },
+    {
+      "id": "ufba-teatro-salvador-licenciatura-a-distancia-mtn",
+      "name": "Teatro (Salvador · Licenciatura · A Distância · Mtn)",
+      "shortName": "Teatro (Salvador · Licenciatura · A Distância · Mtn) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 202,
+      "curriculumFile": "curricula/ufba-teatro-salvador-licenciatura-a-distancia-mtn.json"
+    },
+    {
+      "id": "ufba-teatro-salvador-licenciatura-mt",
+      "name": "Teatro (Salvador · Licenciatura · Mt)",
+      "shortName": "Teatro (Salvador · Licenciatura · Mt) · UFBA",
+      "totalPeriods": 10,
+      "totalCredits": 193,
+      "curriculumFile": "curricula/ufba-teatro-salvador-licenciatura-mt.json"
+    },
+    {
+      "id": "ufba-terapia-ocupacional-salvador-bacharelado-mt",
+      "name": "Terapia Ocupacional (Salvador · Bacharelado · Mt)",
+      "shortName": "Terapia Ocupacional (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 8,
+      "totalCredits": 204,
+      "curriculumFile": "curricula/ufba-terapia-ocupacional-salvador-bacharelado-mt.json"
+    },
+    {
+      "id": "ufba-transporte-terrestre-salvador-tecnologo-n",
+      "name": "Transporte Terrestre (Salvador · Tecnólogo · N)",
+      "shortName": "Transporte Terrestre (Salvador · Tecnólogo · N) · UFBA",
+      "totalPeriods": 6,
+      "totalCredits": 118,
+      "curriculumFile": "curricula/ufba-transporte-terrestre-salvador-tecnologo-n.json"
+    },
+    {
+      "id": "ufba-zootecnia-salvador-bacharelado-mt",
+      "name": "Zootecnia (Salvador · Bacharelado · Mt)",
+      "shortName": "Zootecnia (Salvador · Bacharelado · Mt) · UFBA",
+      "totalPeriods": 12,
+      "totalCredits": 234,
+      "curriculumFile": "curricula/ufba-zootecnia-salvador-bacharelado-mt.json"
+    }
+  ]
+}

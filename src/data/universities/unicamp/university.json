@@ -1,0 +1,606 @@
+{
+  "id": "unicamp",
+  "name": "Universidade Estadual de Campinas",
+  "shortName": "Unicamp",
+  "currentTerm": "2027-1",
+  "currentTermLabel": "2027.1",
+  "maxCreditsPerTerm": null,
+  "defaultCreditsWarning": 30,
+  "availableTerms": [
+    "2027-1"
+  ],
+  "courses": [
+    {
+      "id": "unicamp-109-administracao",
+      "name": "Administração",
+      "shortName": "Administração (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 210,
+      "curriculumFile": "curricula/unicamp-109-administracao.json"
+    },
+    {
+      "id": "unicamp-110-administracao-publica",
+      "name": "Administração Pública",
+      "shortName": "Administração Pública (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 226,
+      "curriculumFile": "curricula/unicamp-110-administracao-publica.json"
+    },
+    {
+      "id": "unicamp-48-arquitetura-e-urbanismo",
+      "name": "Arquitetura e Urbanismo",
+      "shortName": "Arquitetura e Urbanismo (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 295,
+      "curriculumFile": "curricula/unicamp-48-arquitetura-e-urbanismo.json"
+    },
+    {
+      "id": "unicamp-26-artes-cenicas",
+      "name": "Artes Cênicas",
+      "shortName": "Artes Cênicas (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unicamp-26-artes-cenicas.json"
+    },
+    {
+      "id": "unicamp-25-artes-visuais",
+      "name": "Artes Visuais",
+      "shortName": "Artes Visuais (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 136,
+      "curriculumFile": "curricula/unicamp-25-artes-visuais.json"
+    },
+    {
+      "id": "unicamp-42-ciencia-da-computacao",
+      "name": "Ciência da Computação",
+      "shortName": "Ciência da Computação (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unicamp-42-ciencia-da-computacao.json"
+    },
+    {
+      "id": "unicamp-6-ciencias-biologicas",
+      "name": "Ciências Biológicas",
+      "shortName": "Ciências Biológicas (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 244,
+      "curriculumFile": "curricula/unicamp-6-ciencias-biologicas.json"
+    },
+    {
+      "id": "unicamp-100-ciencias-do-esporte",
+      "name": "Ciências do Esporte",
+      "shortName": "Ciências do Esporte (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 240,
+      "curriculumFile": "curricula/unicamp-100-ciencias-do-esporte.json"
+    },
+    {
+      "id": "unicamp-17-ciencias-economicas",
+      "name": "Ciências Econômicas (Integral)",
+      "shortName": "Ciências Econômicas (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unicamp-17-ciencias-economicas.json"
+    },
+    {
+      "id": "unicamp-47-ciencias-economicas",
+      "name": "Ciências Econômicas (Noturno)",
+      "shortName": "Ciências Econômicas (Noturno) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unicamp-47-ciencias-economicas.json"
+    },
+    {
+      "id": "unicamp-16-ciencias-sociais",
+      "name": "Ciências Sociais (Integral)",
+      "shortName": "Ciências Sociais (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/unicamp-16-ciencias-sociais.json"
+    },
+    {
+      "id": "unicamp-44-ciencias-sociais",
+      "name": "Ciências Sociais (Noturno)",
+      "shortName": "Ciências Sociais (Noturno) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 157,
+      "curriculumFile": "curricula/unicamp-44-ciencias-sociais.json"
+    },
+    {
+      "id": "unicamp-64-comunicacao-social-midialogia",
+      "name": "Comunicação Social - Midialogia",
+      "shortName": "Comunicação Social - Midialogia (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 182,
+      "curriculumFile": "curricula/unicamp-64-comunicacao-social-midialogia.json"
+    },
+    {
+      "id": "unicamp-23-danca",
+      "name": "Dança",
+      "shortName": "Dança (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 164,
+      "curriculumFile": "curricula/unicamp-23-danca.json"
+    },
+    {
+      "id": "unicamp-27-educacao-fisica",
+      "name": "Educação Física (Integral)",
+      "shortName": "Educação Física (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unicamp-27-educacao-fisica.json"
+    },
+    {
+      "id": "unicamp-45-educacao-fisica",
+      "name": "Educação Física (Noturno)",
+      "shortName": "Educação Física (Noturno) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 214,
+      "curriculumFile": "curricula/unicamp-45-educacao-fisica.json"
+    },
+    {
+      "id": "unicamp-21-enfermagem",
+      "name": "Enfermagem",
+      "shortName": "Enfermagem (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 270,
+      "curriculumFile": "curricula/unicamp-21-enfermagem.json"
+    },
+    {
+      "id": "unicamp-8-engenharia-agricola",
+      "name": "Engenharia Agrícola",
+      "shortName": "Engenharia Agrícola (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 267,
+      "curriculumFile": "curricula/unicamp-8-engenharia-agricola.json"
+    },
+    {
+      "id": "unicamp-89-engenharia-ambiental",
+      "name": "Engenharia Ambiental",
+      "shortName": "Engenharia Ambiental (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 242,
+      "curriculumFile": "curricula/unicamp-89-engenharia-ambiental.json"
+    },
+    {
+      "id": "unicamp-12-engenharia-civil",
+      "name": "Engenharia Civil",
+      "shortName": "Engenharia Civil (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 275,
+      "curriculumFile": "curricula/unicamp-12-engenharia-civil.json"
+    },
+    {
+      "id": "unicamp-13-engenharia-de-alimentos",
+      "name": "Engenharia de Alimentos (Integral)",
+      "shortName": "Engenharia de Alimentos (Integral) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 272,
+      "curriculumFile": "curricula/unicamp-13-engenharia-de-alimentos.json"
+    },
+    {
+      "id": "unicamp-43-engenharia-de-alimentos",
+      "name": "Engenharia de Alimentos (Noturno)",
+      "shortName": "Engenharia de Alimentos (Noturno) (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 272,
+      "curriculumFile": "curricula/unicamp-43-engenharia-de-alimentos.json"
+    },
+    {
+      "id": "unicamp-34-engenharia-de-computacao",
+      "name": "Engenharia de Computação",
+      "shortName": "Engenharia de Computação (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 183,
+      "curriculumFile": "curricula/unicamp-34-engenharia-de-computacao.json"
+    },
+    {
+      "id": "unicamp-49-engenharia-de-controle-e-automacao",
+      "name": "Engenharia de Controle e Automação",
+      "shortName": "Engenharia de Controle e Automação (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 248,
+      "curriculumFile": "curricula/unicamp-49-engenharia-de-controle-e-automacao.json"
+    },
+    {
+      "id": "unicamp-101-engenharia-de-manufatura",
+      "name": "Engenharia de Manufatura",
+      "shortName": "Engenharia de Manufatura (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 256,
+      "curriculumFile": "curricula/unicamp-101-engenharia-de-manufatura.json"
+    },
+    {
+      "id": "unicamp-102-engenharia-de-producao",
+      "name": "Engenharia de Produção",
+      "shortName": "Engenharia de Produção (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 256,
+      "curriculumFile": "curricula/unicamp-102-engenharia-de-producao.json"
+    },
+    {
+      "id": "unicamp-88-engenharia-de-telecomunicacoes",
+      "name": "Engenharia de Telecomunicações",
+      "shortName": "Engenharia de Telecomunicações (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 257,
+      "curriculumFile": "curricula/unicamp-88-engenharia-de-telecomunicacoes.json"
+    },
+    {
+      "id": "unicamp-111-engenharia-de-transportes",
+      "name": "Engenharia de Transportes",
+      "shortName": "Engenharia de Transportes (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 252,
+      "curriculumFile": "curricula/unicamp-111-engenharia-de-transportes.json"
+    },
+    {
+      "id": "unicamp-11-engenharia-eletrica",
+      "name": "Engenharia Elétrica (Integral)",
+      "shortName": "Engenharia Elétrica (Integral) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 252,
+      "curriculumFile": "curricula/unicamp-11-engenharia-eletrica.json"
+    },
+    {
+      "id": "unicamp-41-engenharia-eletrica",
+      "name": "Engenharia Elétrica (Noturno)",
+      "shortName": "Engenharia Elétrica (Noturno) (Unicamp)",
+      "totalPeriods": 14,
+      "totalCredits": 252,
+      "curriculumFile": "curricula/unicamp-41-engenharia-eletrica.json"
+    },
+    {
+      "id": "unicamp-108-engenharia-fisica",
+      "name": "Engenharia Física",
+      "shortName": "Engenharia Física (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 250,
+      "curriculumFile": "curricula/unicamp-108-engenharia-fisica.json"
+    },
+    {
+      "id": "unicamp-10-engenharia-mecanica",
+      "name": "Engenharia Mecânica",
+      "shortName": "Engenharia Mecânica (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 254,
+      "curriculumFile": "curricula/unicamp-10-engenharia-mecanica.json"
+    },
+    {
+      "id": "unicamp-9-engenharia-quimica",
+      "name": "Engenharia Química (Integral)",
+      "shortName": "Engenharia Química (Integral) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 251,
+      "curriculumFile": "curricula/unicamp-9-engenharia-quimica.json"
+    },
+    {
+      "id": "unicamp-39-engenharia-quimica",
+      "name": "Engenharia Química (Noturno)",
+      "shortName": "Engenharia Química (Noturno) (Unicamp)",
+      "totalPeriods": 12,
+      "totalCredits": 251,
+      "curriculumFile": "curricula/unicamp-39-engenharia-quimica.json"
+    },
+    {
+      "id": "unicamp-2-estatistica",
+      "name": "Estatística",
+      "shortName": "Estatística (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unicamp-2-estatistica.json"
+    },
+    {
+      "id": "unicamp-75-estudos-literarios",
+      "name": "Estudos Literários",
+      "shortName": "Estudos Literários (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 144,
+      "curriculumFile": "curricula/unicamp-75-estudos-literarios.json"
+    },
+    {
+      "id": "unicamp-63-farmacia",
+      "name": "Farmácia",
+      "shortName": "Farmácia (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 288,
+      "curriculumFile": "curricula/unicamp-63-farmacia.json"
+    },
+    {
+      "id": "unicamp-30-filosofia",
+      "name": "Filosofia",
+      "shortName": "Filosofia (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 232,
+      "curriculumFile": "curricula/unicamp-30-filosofia.json"
+    },
+    {
+      "id": "unicamp-4-fisica",
+      "name": "Física",
+      "shortName": "Física (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 177,
+      "curriculumFile": "curricula/unicamp-4-fisica.json"
+    },
+    {
+      "id": "unicamp-58-fonoaudiologia",
+      "name": "Fonoaudiologia",
+      "shortName": "Fonoaudiologia (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 270,
+      "curriculumFile": "curricula/unicamp-58-fonoaudiologia.json"
+    },
+    {
+      "id": "unicamp-54-geografia",
+      "name": "Geografia (Integral)",
+      "shortName": "Geografia (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unicamp-54-geografia.json"
+    },
+    {
+      "id": "unicamp-55-geografia",
+      "name": "Geografia (Noturno)",
+      "shortName": "Geografia (Noturno) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 160,
+      "curriculumFile": "curricula/unicamp-55-geografia.json"
+    },
+    {
+      "id": "unicamp-53-geologia",
+      "name": "Geologia",
+      "shortName": "Geologia (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 279,
+      "curriculumFile": "curricula/unicamp-53-geologia.json"
+    },
+    {
+      "id": "unicamp-19-historia",
+      "name": "História",
+      "shortName": "História (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 162,
+      "curriculumFile": "curricula/unicamp-19-historia.json"
+    },
+    {
+      "id": "unicamp-113-inteligencia-artificial-e-ciencia-de-dados",
+      "name": "Inteligência Artificial e Ciência de Dados",
+      "shortName": "Inteligência Artificial e Ciência de Dados (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 198,
+      "curriculumFile": "curricula/unicamp-113-inteligencia-artificial-e-ciencia-de-dados.json"
+    },
+    {
+      "id": "unicamp-46-licenciatura-em-ciencias-biologicas",
+      "name": "Licenciatura em Ciências Biológicas",
+      "shortName": "Licenciatura em Ciências Biológicas (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 226,
+      "curriculumFile": "curricula/unicamp-46-licenciatura-em-ciencias-biologicas.json"
+    },
+    {
+      "id": "unicamp-40-licenciatura-em-fisica",
+      "name": "Licenciatura em Física",
+      "shortName": "Licenciatura em Física (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 246,
+      "curriculumFile": "curricula/unicamp-40-licenciatura-em-fisica.json"
+    },
+    {
+      "id": "unicamp-7-licenciatura-em-letras-portugues",
+      "name": "Licenciatura em Letras - Português (Integral)",
+      "shortName": "Licenciatura em Letras - Português (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unicamp-7-licenciatura-em-letras-portugues.json"
+    },
+    {
+      "id": "unicamp-57-licenciatura-em-letras-portugues",
+      "name": "Licenciatura em Letras - Português (Noturno)",
+      "shortName": "Licenciatura em Letras - Português (Noturno) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 216,
+      "curriculumFile": "curricula/unicamp-57-licenciatura-em-letras-portugues.json"
+    },
+    {
+      "id": "unicamp-29-licenciatura-em-matematica",
+      "name": "Licenciatura em Matemática",
+      "shortName": "Licenciatura em Matemática (Unicamp)",
+      "totalPeriods": 9,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/unicamp-29-licenciatura-em-matematica.json"
+    },
+    {
+      "id": "unicamp-56-licenciatura-integrada-quimica-fisica",
+      "name": "Licenciatura Integrada Química/Física",
+      "shortName": "Licenciatura Integrada Química/Física (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 230,
+      "curriculumFile": "curricula/unicamp-56-licenciatura-integrada-quimica-fisica.json"
+    },
+    {
+      "id": "unicamp-18-linguistica",
+      "name": "Linguística",
+      "shortName": "Linguística (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 144,
+      "curriculumFile": "curricula/unicamp-18-linguistica.json"
+    },
+    {
+      "id": "unicamp-1-matematica",
+      "name": "Matemática",
+      "shortName": "Matemática (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/unicamp-1-matematica.json"
+    },
+    {
+      "id": "unicamp-28-matematica-aplicada-e-computacional",
+      "name": "Matemática Aplicada e Computacional",
+      "shortName": "Matemática Aplicada e Computacional (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/unicamp-28-matematica-aplicada-e-computacional.json"
+    },
+    {
+      "id": "unicamp-51-matematica-fisica-matematica-aplicada-e-computacional",
+      "name": "Matemática/Física/Matemática Aplicada e Computacional",
+      "shortName": "Matemática/Física/Matemática Aplicada e Computacional (Unicamp)",
+      "totalPeriods": 3,
+      "totalCredits": 64,
+      "curriculumFile": "curricula/unicamp-51-matematica-fisica-matematica-aplicada-e-computacional.json"
+    },
+    {
+      "id": "unicamp-15-medicina",
+      "name": "Medicina",
+      "shortName": "Medicina (Unicamp)",
+      "totalPeriods": 11,
+      "totalCredits": 577,
+      "curriculumFile": "curricula/unicamp-15-medicina.json"
+    },
+    {
+      "id": "unicamp-22-musica",
+      "name": "Música",
+      "shortName": "Música (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 166,
+      "curriculumFile": "curricula/unicamp-22-musica.json"
+    },
+    {
+      "id": "unicamp-107-nutricao",
+      "name": "Nutrição",
+      "shortName": "Nutrição (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 236,
+      "curriculumFile": "curricula/unicamp-107-nutricao.json"
+    },
+    {
+      "id": "unicamp-14-odontologia",
+      "name": "Odontologia",
+      "shortName": "Odontologia (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 326,
+      "curriculumFile": "curricula/unicamp-14-odontologia.json"
+    },
+    {
+      "id": "unicamp-20-pedagogia",
+      "name": "Pedagogia (Integral)",
+      "shortName": "Pedagogia (Integral) (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/unicamp-20-pedagogia.json"
+    },
+    {
+      "id": "unicamp-38-pedagogia",
+      "name": "Pedagogia (Noturno)",
+      "shortName": "Pedagogia (Noturno) (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 233,
+      "curriculumFile": "curricula/unicamp-38-pedagogia.json"
+    },
+    {
+      "id": "unicamp-207-profiivi-artes-artes-cenicas",
+      "name": "ProFIIVI - Artes/Artes Cênicas",
+      "shortName": "ProFIIVI - Artes/Artes Cênicas (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 30,
+      "curriculumFile": "curricula/unicamp-207-profiivi-artes-artes-cenicas.json"
+    },
+    {
+      "id": "unicamp-206-profiivi-artes-artes-visuais",
+      "name": "ProFIIVI - Artes/Artes Visuais",
+      "shortName": "ProFIIVI - Artes/Artes Visuais (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 34,
+      "curriculumFile": "curricula/unicamp-206-profiivi-artes-artes-visuais.json"
+    },
+    {
+      "id": "unicamp-208-profiivi-artes-comunicacao-social-midialogia",
+      "name": "ProFIIVI - Artes/Comunicação Social - Midialogia",
+      "shortName": "ProFIIVI - Artes/Comunicação Social - Midialogia (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 34,
+      "curriculumFile": "curricula/unicamp-208-profiivi-artes-comunicacao-social-midialogia.json"
+    },
+    {
+      "id": "unicamp-205-profiivi-artes-danca",
+      "name": "ProFIIVI - Artes/Dança",
+      "shortName": "ProFIIVI - Artes/Dança (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 38,
+      "curriculumFile": "curricula/unicamp-205-profiivi-artes-danca.json"
+    },
+    {
+      "id": "unicamp-204-profiivi-artes-musica",
+      "name": "ProFIIVI - Artes/Música",
+      "shortName": "ProFIIVI - Artes/Música (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 30,
+      "curriculumFile": "curricula/unicamp-204-profiivi-artes-musica.json"
+    },
+    {
+      "id": "unicamp-201-profiivi-ciencias-biologicas-e-profissoes-da-saude",
+      "name": "ProFIIVI - Ciências Biológicas e Profissões da Saúde",
+      "shortName": "ProFIIVI - Ciências Biológicas e Profissões da Saúde (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 40,
+      "curriculumFile": "curricula/unicamp-201-profiivi-ciencias-biologicas-e-profissoes-da-saude.json"
+    },
+    {
+      "id": "unicamp-202-profiivi-ciencias-exatas-tecnologicas-e-da-terra",
+      "name": "ProFIIVI - Ciências Exatas, Tecnológicas e da Terra",
+      "shortName": "ProFIIVI - Ciências Exatas, Tecnológicas e da Terra (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 48,
+      "curriculumFile": "curricula/unicamp-202-profiivi-ciencias-exatas-tecnologicas-e-da-terra.json"
+    },
+    {
+      "id": "unicamp-203-profiivi-ciencias-humanas",
+      "name": "ProFIIVI - Ciências Humanas",
+      "shortName": "ProFIIVI - Ciências Humanas (Unicamp)",
+      "totalPeriods": 2,
+      "totalCredits": 36,
+      "curriculumFile": "curricula/unicamp-203-profiivi-ciencias-humanas.json"
+    },
+    {
+      "id": "unicamp-200-programa-de-formacao-interdisciplinar-superior-profis",
+      "name": "Programa de Formação Interdisciplinar Superior - ProFIS",
+      "shortName": "Programa de Formação Interdisciplinar Superior - ProFIS (Unicamp)",
+      "totalPeriods": 4,
+      "totalCredits": 100,
+      "curriculumFile": "curricula/unicamp-200-programa-de-formacao-interdisciplinar-superior-profis.json"
+    },
+    {
+      "id": "unicamp-5-quimica",
+      "name": "Química",
+      "shortName": "Química (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 194,
+      "curriculumFile": "curricula/unicamp-5-quimica.json"
+    },
+    {
+      "id": "unicamp-50-quimica-tecnologica",
+      "name": "Química Tecnológica",
+      "shortName": "Química Tecnológica (Unicamp)",
+      "totalPeriods": 10,
+      "totalCredits": 194,
+      "curriculumFile": "curricula/unicamp-50-quimica-tecnologica.json"
+    },
+    {
+      "id": "unicamp-114-relacoes-internacionais",
+      "name": "Relações Internacionais",
+      "shortName": "Relações Internacionais (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 218,
+      "curriculumFile": "curricula/unicamp-114-relacoes-internacionais.json"
+    },
+    {
+      "id": "unicamp-94-sistemas-de-informacao",
+      "name": "Sistemas de Informação",
+      "shortName": "Sistemas de Informação (Unicamp)",
+      "totalPeriods": 8,
+      "totalCredits": 200,
+      "curriculumFile": "curricula/unicamp-94-sistemas-de-informacao.json"
+    }
+  ]
+}
